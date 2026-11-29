@@ -24,10 +24,11 @@ Endzeit-Roadtrip: Mit einem gepanzerten Wagen über verlassene Highways, durch Z
 - Hindernisse: Autowracks, Barrikaden, umgestürzte Laster, Minenfelder, brennende Fässer, Schlaglöcher.
 - Waffen: Rammbock, Dachgeschütz (Schaden/Feuerrate), Stachelräder, Flammenwerfer – alle sichtbar am Fahrzeug.
 - Tag/Nacht: nachts mehr und schnellere Zombies, nur der Scheinwerfer leuchtet, Zombie-Augen glimmen.
-- Überlebende am Straßenrand retten → 8 dauerhafte Perks im **Lager**.
+- Überlebende am Straßenrand retten (blauer Wegweiser-Pfeil mit Entfernung) → 8 dauerhafte Perks im **Lager**.
 - 7 Fahrzeuge (Pick-up, Schulbus, Militär-Jeep, Krankenwagen, Müllwagen mit Schaufel, Panzerwagen, Monster-Truck als Karriere-Belohnung), 8 Upgrades à 10 Stufen, Lack/Finish (inkl. Rost & Tarnmuster)/Licht/Dekor.
 - Karriere: 4 Gebiete (Vorstadt, Industriegebiet, Wüstenstraße, Verschneiter Pass) × 10 Level, Ziele wie „Erreiche das Lager“, „Rette X Überlebende“, „Überlebe die Nacht“, „Fahre ohne nachzutanken“; Bosse: Koloss / Horden-Welle / Eis-Koloss.
-- Events: Nebelwand, Hubschrauber-Abwurf, Tankstelle (Boxenstopp), Horden-Ansturm, Blutmond (doppelte Zombies & Beute), Minenfeld.
+- Eigener Endzeit-Look: genietete Stahlplatten, Stencil- und Horror-Schrift, Schleimtropfen, Sechskant-Knöpfe.
+- Events: Nebelwand, Hubschrauber-Abwurf, Tankstelle (Boxenstopp: rechts in die Zone fahren, der Wagen hält automatisch), Horden-Ansturm, Blutmond (doppelte Zombies & Beute), Minenfeld.
 - Freie Fahrt (Endlos oder Lager-Hopping, 4 Schwierigkeiten, Boosts), Tages-Challenge, tägliche Belohnung, Missionen, 21 Erfolge, Kisten, Level/XP, Statistik.
 - Admin-Menü vollständig eingebaut; Freischaltung in `adminFreigeschaltet()` (gibt `false` zurück, TODO).
 - Assets: `assets/zombie-highway_logo_628.png`, `assets/zombie-highway_banner_1280x720.png`, Hörprobe `assets/zombie-highway_hoerprobe.mp3`.
