@@ -1222,6 +1222,28 @@ window.MOKI_GAMES = [
     description: "Baue mit Pokerkarten Kombinationen und Joker-Karten, um Punkte zu erreichen.",
     added: "2026-11-19",
     featured: false
+  },
+  {
+    id: "zombie-highway",
+    title: "Zombie-Highway",
+    url: "#/play/zombie-highway",
+    category: "Kampf & Schießen",
+    image: "zombie-highway.jpg",
+    colors: ["#b03a2e", "#4a1a14"],
+    description: "Endzeit-Roadtrip von oben: Fahre über den Highway und lass die Zombies hinter dir.",
+    added: "2026-11-29",
+    featured: false
+  },
+  {
+    id: "keyboard-escape",
+    title: "Keyboard Escape",
+    url: "#/play/keyboard-escape",
+    category: "Geschicklichkeit",
+    image: "keyboard-escape.jpg",
+    colors: ["#e84393", "#3b1f5e"],
+    description: "Renne über riesige Tastaturen und weiche den Hindernissen aus, um zu entkommen.",
+    added: "2026-11-29",
+    featured: false
   }
 ];
 
@@ -1235,18 +1257,6 @@ window.MOKI_GONE = [
 
 // Spiele, die nicht in der Liste stehen: nur fuer Admins (Tim, Anton) oder ueber den Adventskalender freigeschaltet
 window.MOKI_PRIVATE_GAMES = [
-  {
-    id: "zombie-highway",
-    title: "Zombie-Highway",
-    url: "#/play/zombie-highway",
-    category: "Kampf & Schießen",
-    image: "zombie-highway.jpg",
-    colors: ["#b03a2e", "#4a1a14"],
-    description: "Endzeit-Roadtrip von oben: Fahre über den Highway und lass die Zombies hinter dir.",
-    added: "2026-11-29",
-    access: "owner",   // nur das Konto, das der Server als Besitzer bestaetigt (Anton)
-    featured: false
-  },
   {
     id: "flucht",
     title: "Flucht!",
