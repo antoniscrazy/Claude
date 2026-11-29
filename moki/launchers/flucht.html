@@ -4291,7 +4291,7 @@ function drawToasts(){
    Ideen: Passwort-Abfrage, geheime Tastenkombination, Login, URL-Parameter …
    ===================================================================== */
 function adminFreigeschaltet(){
-  // Nur Moki-Konten, die der Server als Admin bestaetigt hat (Tim und Anton). Ausserhalb von Moki immer false.
+  // Nur Moki-Konten, die der Server bestaetigt hat. Ausserhalb von Moki immer false.
   try{ var a=window.parent&&window.parent!==window&&window.parent.MOKI_ACC; return !!(a&&a.admin); }catch(e){ return false; }
 }
 const ADM={god:false,startStars:0,timeScale:1,forceEvent:null,unlock:false};
@@ -4666,7 +4666,7 @@ function onBtn(id){
     case'up':{
       const lvl=S.up[gi][n],cost=UPG[n].base*UMULT[lvl];
       if(!S.owned[gi]){toast('Erst das Auto kaufen!','#ff5252','lock');SFX.deny();}
-      else if(lvl>=5){toast('Schon auf Maximum!','#ffd600','star');}
+      else if(lvl>=UMAX){toast('Schon auf Maximum!','#ffd600','star');}
       else if(S.money<cost){toast('Nicht genug Geld!','#ff5252','coin','Dir fehlen $ '+fmt(cost-S.money));SFX.deny();}
       else{S.money-=cost;S.up[gi][n]++;save();SFX.upgrade();garageCelebrate('#69f0ae');toast(UPG[n].name+' → Stufe '+(lvl+1),'#69f0ae',UPG[n].icon);checkAch();}
       break;

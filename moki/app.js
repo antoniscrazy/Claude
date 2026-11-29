@@ -361,7 +361,8 @@ function releasedPrivate(pg) {   // ab dem Veroeffentlichungstag (deutsche Zeit)
   return berlinDay() >= Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000);
 }
 function privateOk(id) {
-  try { const pg = (window.MOKI_PRIVATE_GAMES || []).find(p => p.id === id); if (pg && releasedPrivate(pg)) return "public"; } catch (e) {}
+  try { const pg = (window.MOKI_PRIVATE_GAMES || []).find(p => p.id === id); if (pg && pg.access !== "owner" && releasedPrivate(pg)) return "public"; } catch (e) {}
+  try { const pg0 = (window.MOKI_PRIVATE_GAMES || []).find(q => q.id === id); if (pg0 && pg0.access === "owner") return window.MOKI_ACC && window.MOKI_ACC.owner ? "admin" : ""; } catch (e) {}   // nur der Besitzer: auch kein Adventskalender, kein Geschenk, keine Freigabe per Datum
   try { if (window.MOKI_ACC && window.MOKI_ACC.admin) return "admin"; } catch (e) {}
   try { if (window.MOKI_GIFT_OK === id) return "gift"; if (window.MOKI_XMAS_PRIVATE_OK && window.MOKI_XMAS_PRIVATE_OK(id)) return "xmas"; } catch (e) {}
   return "";

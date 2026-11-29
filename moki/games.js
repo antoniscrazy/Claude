@@ -1236,6 +1236,18 @@ window.MOKI_GONE = [
 // Spiele, die nicht in der Liste stehen: nur fuer Admins (Tim, Anton) oder ueber den Adventskalender freigeschaltet
 window.MOKI_PRIVATE_GAMES = [
   {
+    id: "zombie-highway",
+    title: "Zombie-Highway",
+    url: "#/play/zombie-highway",
+    category: "Kampf & Schießen",
+    image: "zombie-highway.jpg",
+    colors: ["#b03a2e", "#4a1a14"],
+    description: "Endzeit-Roadtrip von oben: Fahre über den Highway und lass die Zombies hinter dir.",
+    added: "2026-11-29",
+    access: "owner",   // nur das Konto, das der Server als Besitzer bestaetigt (Anton)
+    featured: false
+  },
+  {
     id: "flucht",
     title: "Flucht!",
     url: "#/play/flucht",
