@@ -55,9 +55,32 @@ const BLOCK = '<script>(' + (function (ALLOW) {
   window.open = function () { return null; };
 }).toString() + ')(' + JSON.stringify(ALLOW) + ')<\/script>';
 
-fetch(ENTRY)
-  .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
-  .then(html => {
+// raw.githubusercontent.com liefert .js/.css als text/plain (der Browser blockiert sie als Skript/Stylesheet).
+// Darum holt der Launcher alles per fetch und gibt es dem Spiel als blob:-Adressen bzw. inline. Die "*.br"-Dateien im Repo sind in Wahrheit unkomprimiert.
+const LOADER = BASEDIR + "Build/216b33d740757b84cc974d3af6d36007.loader.js", CSS = BASEDIR + "style.css";
+const BUILD = { data: "11ad0298567dafbbcda15e50b53784d1.data.br", fw: "8fa15f404faac852c51b5afd32fc4429.framework.js.br", wasm: "6276e9ff81a93ab586f3d2fd409ea7f7.wasm.br" };
+const ldEl = document.getElementById("ld");
+const get = (u, kind) => fetch(u).then(r => { if (!r.ok) throw new Error(u.split("/").pop() + ": HTTP " + r.status); return r[kind](); });
+const say = t => { ldEl.textContent = t; };
+let got = 0; say("Lade Spiel …");
+const bump = () => say("Lade Spiel … " + (++got) + "/4");
+(async () => {
+  const [html, loaderTxt, cssTxt, dataBuf, fwBuf, wasmBuf] = await Promise.all([
+    get(ENTRY, "text").then(x => { bump(); return x; }), get(LOADER, "text"), get(CSS, "text"),
+    get(BASEDIR + "Build/" + BUILD.data, "arrayBuffer").then(x => { bump(); return x; }),
+    get(BASEDIR + "Build/" + BUILD.fw, "arrayBuffer").then(x => { bump(); return x; }),
+    get(BASEDIR + "Build/" + BUILD.wasm, "arrayBuffer").then(x => { bump(); return x; })
+  ]);
+  const unpack = (buf, type) => URL.createObjectURL(new Blob([buf], { type }));
+  const dataUrl = unpack(dataBuf, "application/octet-stream"), fwUrl = unpack(fwBuf, "text/javascript"), wasmUrl = unpack(wasmBuf, "application/wasm");
+  return { html, loaderTxt, cssTxt, dataUrl, fwUrl, wasmUrl };
+})()
+  .then(({ html, loaderTxt, cssTxt, dataUrl, fwUrl, wasmUrl }) => {
+    html = html.replace(/<link rel="stylesheet" href="\.\/style\.css"\s*\/?>/i, () => "<style>" + cssTxt + "</style>");
+    html = html.replace('const loaderUrl = buildUrl + "/216b33d740757b84cc974d3af6d36007.loader.js";', "const loaderUrl = 'data:text/javascript,';");
+    html = html.replace('dataUrl: buildUrl + "/' + BUILD.data + '"', 'dataUrl: "' + dataUrl + '"')
+      .replace('frameworkUrl: buildUrl + "/' + BUILD.fw + '"', 'frameworkUrl: "' + fwUrl + '"')
+      .replace('codeUrl: buildUrl + "/' + BUILD.wasm + '"', 'codeUrl: "' + wasmUrl + '"');
     // Die eingebaute Content-Security-Policy erlaubt nur Yandex-Hosts; sie wird ersetzt (die Netz-Sperre oben schuetzt).
     html = html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, "");
     // Der Build-Pfad wird absolut gemacht, sonst rechnet das Spiel im srcdoc-Frame gegen about: und scheitert (Invalid URL).
@@ -78,11 +101,11 @@ fetch(ENTRY)
       + 'return y;});};})();<\/script>';
     const tags = '<script>window.__GX_CONFIG__={disableServiceWorker:true};<\/script>'
       + INJECT.map(s => '<script src="' + s + '"><\/script>').join('') + PATCH;
-    html = html.replace(/<head[^>]*>/i, m => m + '<base href="' + BASEDIR + '">' + BLOCK + tags);
+    html = html.replace(/<head[^>]*>/i, m => m + '<base href="' + BASEDIR + '">' + BLOCK + tags + '<script>' + loaderTxt.replace(/<\/script/gi, "<\\/script") + '<\/script>');
     document.getElementById("game").srcdoc = html;
     document.getElementById("ld").remove();
   })
-  .catch(e => { document.getElementById("ld").textContent = "Fehler beim Laden: " + e.message; });
+  .catch(e => { document.getElementById("ld").textContent = "Fehler beim Laden: " + (e && e.message || e); });
 </script>
 </body>
 </html>
