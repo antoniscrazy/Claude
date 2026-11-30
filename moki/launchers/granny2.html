@@ -73,7 +73,7 @@ document.addEventListener('dblclick',function(e){ e.preventDefault(); },{passive
 #pad .e{visibility:hidden}
 </style></head>
 <body>
-<div id="bar"><a id="moki-back" href="https://mokiorg.netlify.app">&larr; Back to Moki</a></div>
+<div id="bar"><a id="moki-back" href="https://mokiorg.netlify.app" onclick="if(parent!==window){parent.postMessage('moki-close','*');return false;}">&larr; Back to Moki</a></div>
 <div id="wrap"><canvas id="c" tabindex="-1"></canvas><div id="ld"><div id="tx">Lade Spiel …</div><div id="pb"><div id="pf"></div></div></div></div>
 <script>
 // Laedt das Spiel aus dem GitHub-Repo (raw.githubusercontent.com, fester Commit). Keine Werbung, keine Tracker.
