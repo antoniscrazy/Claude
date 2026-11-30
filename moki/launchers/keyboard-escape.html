@@ -67,11 +67,11 @@ const bump = () => say("Lade Spiel … " + (++got) + "/4");
 (async () => {
   const [html, loaderTxt, cssTxt, dataBuf, fwBuf, wasmBuf] = await Promise.all([
     get(ENTRY, "text").then(x => { bump(); return x; }), get(LOADER, "text"), get(CSS, "text"),
-    get(BASEDIR + "Build/" + BUILD.data, "arrayBuffer").then(x => { bump(); return x; }),
-    get(BASEDIR + "Build/" + BUILD.fw, "arrayBuffer").then(x => { bump(); return x; }),
-    get(BASEDIR + "Build/" + BUILD.wasm, "arrayBuffer").then(x => { bump(); return x; })
+    get(BASEDIR + "Build/" + BUILD.data, "blob").then(x => { bump(); return x; }),
+    get(BASEDIR + "Build/" + BUILD.fw, "blob").then(x => { bump(); return x; }),
+    get(BASEDIR + "Build/" + BUILD.wasm, "blob").then(x => { bump(); return x; })
   ]);
-  const unpack = (buf, type) => URL.createObjectURL(new Blob([buf], { type }));
+  const unpack = (blob, type) => URL.createObjectURL(blob.slice(0, blob.size, type));   // Blob statt ArrayBuffer: spart auf dem iPad Arbeitsspeicher
   const dataUrl = unpack(dataBuf, "application/octet-stream"), fwUrl = unpack(fwBuf, "text/javascript"), wasmUrl = unpack(wasmBuf, "application/wasm");
   return { html, loaderTxt, cssTxt, dataUrl, fwUrl, wasmUrl };
 })()
