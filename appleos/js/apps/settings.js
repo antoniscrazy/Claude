@@ -15,7 +15,7 @@
   .st-row .val{margin-left:auto;color:rgba(235,235,245,.55);font-size:17px}
   .st-row.sel .val{color:rgba(255,255,255,.85)}
   .tile{width:29px;height:29px;border-radius:7px;display:grid;place-items:center;flex:none}
-  .tile svg{width:19px;height:19px;fill:#fff}
+  .tile svg{width:19px;height:19px;color:#fff}
   .st-det{position:absolute;left:317px;right:0;top:0;bottom:0;overflow:hidden;background:#000}
   .st-pg{position:absolute;inset:0;background:#000;overflow:hidden}
   .st-in{padding:116px 34px 80px;width:100%}
@@ -24,7 +24,7 @@
   .st-back{position:absolute;left:24px;top:40px;z-index:6;color:#0a84ff;font-size:18px;display:flex;align-items:center;gap:4px;cursor:pointer}
   .st-hd{background:#1c1c1e;border-radius:34px;padding:26px 30px 28px;margin-bottom:34px}
   .st-hd .big{width:100px;height:100px;border-radius:22px;margin-bottom:22px;display:grid;place-items:center}
-  .st-hd .big svg{width:62px;height:62px;fill:#fff}
+  .st-hd .big svg{width:62px;height:62px;color:#fff}
   .st-hd h2{margin:0 0 6px;font-size:24px;font-weight:700}
   .st-hd p{margin:0;font-size:19px;line-height:1.35;color:rgba(235,235,245,.6)}
   .st-card{background:#1c1c1e;border-radius:28px;margin-bottom:34px;overflow:hidden}
@@ -38,27 +38,10 @@
   .st-foot{font-size:14px;color:rgba(235,235,245,.5);padding:0 20px;margin:-22px 0 30px;line-height:1.35}`;
   const sty = document.createElement('style'); sty.textContent = CSS; document.head.appendChild(sty);
 
-  const G = {
-    gear: '<circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2.6 2.6"/><circle cx="12" cy="12" r="5.5"/>',
-    plane: '<path d="M21 14v-2l-8-5V3.500a1.500 1.500 0 0 0-3 0V7l-8 5v2l8-2.500V17l-2 1.500V20l3.500-1 3.500 1v-1.500L13 17v-5.500z"/>',
-    wifi: '<path d="M12 6c3.400 0 6.400 1.300 8.600 3.500l1.400-1.500A14 14 0 0 0 12 4 14 14 0 0 0 2 8l1.400 1.500A12 12 0 0 1 12 6zm0 5c2.100 0 4 .8 5.400 2.100l1.400-1.500A9.500 9.500 0 0 0 12 9a9.500 9.500 0 0 0-6.800 2.600l1.400 1.500A7.500 7.500 0 0 1 12 11zm0 5a3.800 3.800 0 0 1 2.400 1l-2.400 2.500L9.600 17A3.800 3.800 0 0 1 12 16z"/>',
-    bt: '<path d="M7 7l10 10-5 4V3l5 4L7 17" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>',
-    batt: '<rect x="2" y="7" width="18" height="10" rx="3"/><rect x="21" y="10" width="2" height="4" rx="1"/>',
-    access: '<circle cx="12" cy="12" r="9.500" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="7.500" r="1.600"/><path d="M6.500 10h11M12 10v4l-2.500 4.500M12 14l2.500 4.500" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/>',
-    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2 2M17 17l2 2M4.900 19l2-2M17 7l2-2" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
-    pencil: '<path d="M4 20l1-5L16 4l4 4L9 19z"/>',
-    cam: '<path d="M8 6l1.500-2h5L16 6h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3.500" fill="#555"/>',
-    ctrl: '<rect x="3" y="5" width="18" height="5" rx="2.500"/><rect x="3" y="14" width="18" height="5" rx="2.500"/><circle cx="16" cy="7.500" r="1.800" fill="#555"/><circle cx="8" cy="16.500" r="1.800" fill="#555"/>',
-    grid: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
-    lock: '<rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7.500 10V7.500a4.500 4.500 0 0 1 9 0V10" fill="none" stroke="#fff" stroke-width="2"/>',
-    hand: '<path d="M12 22c-4 0-7-3-7-7V9l2-1v-3a1.500 1.500 0 0 1 3 0V4a1.500 1.500 0 0 1 3 0v1a1.500 1.500 0 0 1 3 0v6l1.500-2.500 1.500 1c-1 2-1.500 4-1.500 6 0 4-2.500 6.500-5.500 6.500z"/>',
-    info: '<rect x="6" y="2" width="12" height="20" rx="2.500" fill="none" stroke="#fff" stroke-width="2"/>',
-    dl: '<path d="M12 3v12m-4-4l4 4 4-4M4 20h16" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>',
-    disk: '<rect x="3" y="8" width="18" height="10" rx="3"/><path d="M6 5h12l3 3H3z"/>',
-    dot: '<circle cx="12" cy="12" r="6"/>',
-  };
+  const GMAP = { gear: 'gearshape', plane: 'airplane', wifi: 'wifi', bt: 'bluetooth', batt: 'battery.100', access: 'accessibility', sun: 'sun.max.fill', pencil: 'pencil.tip', cam: 'camera.fill', ctrl: 'switch.2', grid: 'square.grid.2x2.fill', lock: 'lock.fill', hand: 'hand.raised.fill', info: 'iphone', dl: 'arrow.down.circle', disk: 'ipad', dot: 'circle.fill', airdrop: 'airplayaudio' };
+  const G = new Proxy({}, { get: (_, k) => A.symInner(GMAP[k] || 'iphone') });
   const tile = (c, g) => `<div class="tile" style="background:${c}"><svg viewBox="0 0 24 24">${G[g] || G.dot}</svg></div>`;
-  const chev = '<span class="chev"><svg width="10" height="17" viewBox="0 0 10 17" fill="none" stroke="rgba(235,235,245,.35)" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l6.500 6.500L2 15"/></svg></span>';
+  const chev = '<span class="chev">' + A.sym('chevron.right', 15, 'color:rgba(235,235,245,.35)') + '</span>';
   const gray = 'linear-gradient(#a0a0a6,#7a7a80)';
 
   const SIDE = [
@@ -69,7 +52,7 @@
   const PAGES = {
     general: { head: { c: gray, g: 'gear', t: 'Allgemein', d: 'Verwalte Konfiguration und Einstellungen allgemein für das iPad, wie Softwareupdates, Gerätesprache, AirDrop und mehr.' },
       groups: [[{ t: 'Info', c: gray, g: 'info', to: 'info' }, { t: 'Softwareupdate', c: gray, g: 'gear', to: 'update' }, { t: 'iPad-Speicher', c: gray, g: 'disk', to: 'storage' }],
-        [{ t: 'AppleCare & Garantie', c: '#ff3b30', g: 'dot' }], [{ t: 'AirDrop', c: '#0a84ff', g: 'wifi' }, { t: 'AirPlay & Integration', c: '#0a84ff', g: 'grid' }, { t: 'Bildschirmfoto', c: gray, g: 'cam' }],
+        [{ t: 'AppleCare & Garantie', c: '#ff3b30', g: 'dot' }], [{ t: 'AirDrop', c: '#0a84ff', g: 'airdrop' }, { t: 'AirPlay & Integration', c: '#0a84ff', g: 'grid' }, { t: 'Bildschirmfoto', c: gray, g: 'cam' }],
         [{ t: 'Hintergrundaktualisierung', c: gray, g: 'gear' }, { t: 'Datum & Uhrzeit', c: gray, g: 'dot' }, { t: 'Tastatur', c: gray, g: 'dot' }, { t: 'Sprache & Region', c: '#0a84ff', g: 'dot' }]] },
     info: { title: 'Info', groups: [[{ t: 'Name', val: 'iPad' }, { t: 'iPadOS-Version', val: '26.1' }, { t: 'Modellname', val: 'iPad Pro 11 Zoll (M4)' }, { t: 'Modellnummer', val: 'MVV93FD/A' }, { t: 'Seriennummer', val: 'F9XQ2LK7H4' }], [{ t: 'Kapazität', val: '256 GB' }, { t: 'Verfügbar', val: '131,4 GB' }]] },
     update: { title: 'Softwareupdate', groups: [[{ t: 'Automatische Updates', val: 'Ein' }], [{ t: 'iPadOS 26.1', val: 'Aktuell' }]], foot: 'iPadOS ist auf dem neuesten Stand.' },
@@ -88,7 +71,7 @@
 
   A.registerApp({ id: 'settings', name: 'Einstellungen', icon: 'settings', mount(root) {
     root.innerHTML = `<div class="st"><div class="st-side"><div class="st-sl">
-      <div class="st-search"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round"><circle cx="9.500" cy="9.500" r="6.500"/><path d="M14.500 14.500L20 20"/></svg><span style="flex:1">Suchen</span><svg width="16" height="22" viewBox="0 0 16 22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="4.500" y="1.500" width="7" height="12" rx="3.500" fill="#fff"/><path d="M1.500 10a6.500 6.500 0 0 0 13 0M8 16.500V20"/></svg></div>
+      <div class="st-search">${A.sym('magnifyingglass',22,'color:#fff')}<span style="flex:1">Suchen</span>${A.sym('mic.fill',20,'color:#fff')}</div>
       <div class="st-acc"><div class="av"><svg width="26" height="26" viewBox="0 0 24 24" fill="#0a84ff"><circle cx="12" cy="8" r="4.500"/><path d="M3.500 21c1-5 4.500-7 8.500-7s7.500 2 8.500 7z"/></svg></div><div><b>Apple Account</b><span>Melde dich an, um auf deine iCloud-Daten, den App Store, Apple-Dienste und mehr zuzugreifen.</span></div></div></div></div>
       <div class="st-det"></div></div>`;
     const sl = root.querySelector('.st-sl'), det = root.querySelector('.st-det'), sideEl = root.querySelector('.st-side');
@@ -110,7 +93,7 @@
       });
       if (spec.foot) inn.insertAdjacentHTML('beforeend', `<div class="st-foot">${spec.foot}</div>`);
       pg.appendChild(inn);
-      if (!isRoot) pg.insertAdjacentHTML('beforeend', `<div class="st-nav"><div class="t">${spec.title}</div></div><div class="st-back"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="#0a84ff" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 10l8 8"/></svg>Zurück</div>`);
+      if (!isRoot) pg.insertAdjacentHTML('beforeend', `<div class="st-nav"><div class="t">${spec.title}</div></div><div class="st-back">${A.sym('chevron.left',22)}Zurück</div>`);
       pg.scroller = new A.Scroller(pg, { axis: 'y', content: inn });
       return pg;
     }

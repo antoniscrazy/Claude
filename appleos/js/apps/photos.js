@@ -7,7 +7,7 @@
   .ph-list{position:absolute;left:0;right:0;top:0;padding:92px 20px 40px}
   .ph-it{display:flex;align-items:center;gap:13px;height:48px;padding:0 15px;border-radius:16px;font-size:18px;cursor:pointer;color:#fff}
   .ph-it.sel{background:rgba(255,255,255,.1)}
-  .ph-it svg{width:26px;height:26px;flex:none;fill:none;stroke:#0a84ff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .ph-it svg{width:26px;height:26px;flex:none;color:#0a84ff}
   .ph-sec{display:flex;justify-content:space-between;align-items:center;height:48px;padding:0 15px;font-size:18px;color:rgba(235,235,245,.55);font-weight:500;margin-top:8px}
   .ph-main{position:absolute;left:328px;right:0;top:0;bottom:0;overflow:hidden;background:#000}
   .ph-vp{position:absolute;inset:0;overflow:hidden}
@@ -28,20 +28,20 @@
 
   const ic = (d) => `<svg viewBox="0 0 26 26">${d}</svg>`;
   const SIDE = [
-    ['Mediathek', ic('<rect x="3" y="5" width="16" height="13" rx="2.5"/><path d="M7 3h14a2 2 0 0 1 2 2v11M3 15l5-4 4 3 3-2 4 3"/><circle cx="8" cy="9.5" r="1.2"/>')],
-    ['Sammlungen', ic('<rect x="3" y="8" width="20" height="14" rx="3"/><path d="M6 4.5h14M8 1.5h10"/>')],
+    ['Mediathek', A.sym('photo.on.rectangle', 26)],
+    ['Sammlungen', A.sym('rectangle.stack', 26)],
     ['__', 'Angepinnt'],
-    ['Favoriten', ic('<path d="M13 22S3 15.5 3 9a5 5 0 0 1 10-1.5A5 5 0 0 1 23 9c0 6.500-10 13-10 13z"/>')],
-    ['Zuletzt gesichert', ic('<path d="M7 20a5 5 0 0 1-.7-9.900 6.500 6.500 0 0 1 12.500 1.500A4 4 0 0 1 18 20"/><path d="M13 10v8m-3-3l3 3 3-3"/>')],
-    ['Karte', ic('<path d="M3 6l6-2.500 8 3L23 4v16l-6 2.500-8-3L3 22zM9 3.500v16M17 6.500v16"/>')],
-    ['Videos', ic('<rect x="3" y="6" width="14" height="14" rx="3"/><path d="M17 11l6-3v10l-6-3"/>')],
-    ['Bildschirmfotos', ic('<path d="M3 8V5a2 2 0 0 1 2-2h3M18 3h3a2 2 0 0 1 2 2v3M23 18v3a2 2 0 0 1-2 2h-3M8 23H5a2 2 0 0 1-2-2v-3"/><rect x="6" y="8" width="14" height="10" rx="2"/><circle cx="13" cy="13" r="2.500"/>')],
-    ['Personen & Haustiere', ic('<circle cx="13" cy="13" r="10"/><circle cx="13" cy="10.500" r="3.500"/><path d="M6.500 19.500c1.500-3 4-4 6.500-4s5 1 6.500 4"/>')],
-    ['Zuletzt gelöscht', ic('<path d="M4 7h18M10 7V4h6v3M6 7l1 15h12l1-15M10.500 11v7M15.500 11v7"/>'), true],
+    ['Favoriten', A.sym('heart', 26)],
+    ['Zuletzt gesichert', A.sym('tray.arrow.down.clock', 26)],
+    ['Karte', A.sym('map', 26)],
+    ['Videos', A.sym('video', 26)],
+    ['Bildschirmfotos', A.sym('camera.viewfinder', 26)],
+    ['Personen & Haustiere', A.sym('person.crop.circle', 26)],
+    ['Zuletzt gelöscht', A.sym('trash', 26), true],
     ['__', 'Alben', 1], ['__', 'Medienarten', 1], ['__', 'Sonstige', 1],
   ];
-  const lockI = '<svg width="16" height="16" viewBox="0 0 16 16" style="margin-left:auto;fill:rgba(235,235,245,.5)"><rect x="2" y="7" width="12" height="8" rx="2"/><path d="M4.500 7V5a3.500 3.500 0 0 1 7 0v2" fill="none" stroke="rgba(235,235,245,.5)" stroke-width="1.600"/></svg>';
-  const chev = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="rgba(235,235,245,.5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5l4 4 4-4"/></svg>';
+  const lockI = A.sym('lock.fill', 16, 'margin-left:auto;color:rgba(235,235,245,.5)');
+  const chev = A.sym('chevron.down', 15, 'color:rgba(235,235,245,.5)');
 
   function tileBg(n) {
     let s = (n * 9301 + 49297) % 233280; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
@@ -56,10 +56,10 @@
   A.registerApp({ id: 'photos', name: 'Fotos', icon: 'photos', mount(root) {
     root.innerHTML = `<div class="ph">
       <div class="ph-side"><div class="ph-list"></div>
-        <div class="ph-top"><span class="btn-glass">Bearbeiten</span><span class="btn-glass sq"><svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="#0a84ff" stroke-width="2"><rect x="2" y="2" width="22" height="18" rx="4"/></svg></span></div></div>
+        <div class="ph-top"><span class="btn-glass">Bearbeiten</span><span class="btn-glass sq">${A.sym('sidebar.left',24,'color:#0a84ff')}</span></div></div>
       <div class="ph-main"><div class="ph-vp"><div class="ph-grid"></div></div><div class="ph-fade"></div>
         <div class="ph-title"><h1>Mediathek</h1><p>98 Fotos</p></div>
-        <div class="ph-tools"><span class="btn-glass sq"><svg width="24" height="20" viewBox="0 0 24 20" stroke="#0a84ff" stroke-width="2" stroke-linecap="round"><path d="M3 4h18M6 10h12M10 16h4"/></svg></span><span class="btn-glass">Auswählen</span><span class="btn-glass sq"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#0a84ff" stroke-width="2.200" stroke-linecap="round"><circle cx="9.500" cy="9.500" r="6.500"/><path d="M14.500 14.500L20 20"/></svg></span></div>
+        <div class="ph-tools"><span class="btn-glass sq">${A.sym('line.3.horizontal.decrease',24,'color:#0a84ff')}</span><span class="btn-glass">Auswählen</span><span class="btn-glass sq">${A.sym('magnifyingglass',24,'color:#0a84ff')}</span></div>
         <div class="ph-seg"><b></b><span>Jahre</span><span>Monate</span><span class="on">Alle Fotos</span></div></div></div>`;
     const list = root.querySelector('.ph-list'), grid = root.querySelector('.ph-grid'), vp = root.querySelector('.ph-vp');
     let g = ''; for (let i = 0; i < 98; i++) g += `<i style="background:${tileBg(i)}"></i>`; grid.innerHTML = g;

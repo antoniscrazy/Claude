@@ -55,11 +55,7 @@ window.AOS = window.AOS || {};
   }
 
   /* ============================ Statusleiste ============================ */
-  const SVG = {
-    moon: '<svg width="13" height="14" viewBox="0 0 13 14"><path d="M12 9.6A6 6 0 0 1 4.3.9a.4.4 0 0 0-.5-.5A6.6 6.6 0 1 0 12.5 10a.4.4 0 0 0-.5-.4z"/></svg>',
-    rot: '<svg width="17" height="17" viewBox="0 0 17 17"><path d="M8.5 1.2a7.3 7.3 0 1 0 5.2 12.5l-1.2-1.2A5.6 5.6 0 1 1 8.5 2.9c1 0 1.9.3 2.7.7L9.9 5l5 .6-.6-5-1.5 1.4A7.2 7.2 0 0 0 8.5 1.2z" opacity=".95"/><rect x="6.2" y="7.9" width="4.6" height="3.7" rx=".9"/><path d="M7.1 7.9V6.8a1.4 1.4 0 0 1 2.8 0v1.1" fill="none" stroke="#fff" stroke-width="1"/></svg>',
-    wifi: '<svg width="18" height="13" viewBox="0 0 18 13"><path d="M9 2.6c2.6 0 4.9 1 6.6 2.7l1.1-1.2A11.3 11.3 0 0 0 9 .9C6 .9 3.3 2 1.3 4.1l1.1 1.2A9.3 9.3 0 0 1 9 2.6z"/><path d="M9 6.3c1.6 0 3 .6 4.1 1.7l1.1-1.2A7.6 7.6 0 0 0 9 4.6c-2.1 0-4 .8-5.2 2.2L4.9 8A5.7 5.7 0 0 1 9 6.3z"/><path d="M9 10c.8 0 1.5.3 2.1.8L9 13 6.9 10.8c.6-.5 1.3-.8 2.1-.8z"/></svg>',
-  };
+  const SVG = { moon: A.sym('moon.fill', 14), rot: A.sym('lock.rotation', 17), wifi: A.sym('wifi', 19) };
   function buildStatus() {
     const sb = $('#statusbar');
     sb.innerHTML = `<div class="l"><span id="sbT"></span><span id="sbD"></span><span id="sbA"></span></div>
@@ -81,10 +77,10 @@ window.AOS = window.AOS || {};
   function buildLock() {
     lockEl.innerHTML = `<div class="lk-bg"></div><div class="lk-ui">
       <div class="touchid"><i></i><span>Touch ID</span></div>
-      <svg class="lk-lock" viewBox="0 0 18 22"><rect x="1.5" y="9" width="15" height="12" rx="3" fill="#fff"/><path d="M4.6 9V6.2a4.4 4.4 0 0 1 8.8 0V9" fill="none" stroke="#fff" stroke-width="2"/></svg>
+      ${A.sym('lock.fill', 22, 'position:absolute;left:50%;top:24px;margin-left:-11px')}
       <div class="lk-hint">Zum Entsperren nach oben streichen</div>
       <div class="lk-clock"></div>
-      <div class="lk-dnd"><svg width="22" height="22" viewBox="0 0 13 14" fill="#fff"><path d="M12 9.6A6 6 0 0 1 4.3.9a.4.4 0 0 0-.5-.5A6.6 6.6 0 1 0 12.5 10a.4.4 0 0 0-.5-.4z"/></svg>Nicht stören</div>
+      <div class="lk-dnd">${A.sym('moon.fill', 22)}Nicht stören</div>
       <div class="lk-sup">${A.config.lockFooter}</div>
       <div class="lk-bar"></div></div>`;
     lockUI = lockEl.querySelector('.lk-ui'); lockBg = lockEl.querySelector('.lk-bg');

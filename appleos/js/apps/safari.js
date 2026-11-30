@@ -64,18 +64,18 @@
 
   A.registerApp({ id: 'safari', name: 'Safari', icon: 'safari', mount(root) {
     root.innerHTML = `<div class="sf">
-      <div class="sf-side"><div class="hd"><span class="btn-glass sq"><svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2L3 11l8 9"/></svg></span><span class="tt">Verlauf</span><span class="btn-glass sq">${ic('<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>')}</span><span class="btn-glass sq sf-tg">${ic('<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M9 4v16"/>')}</span></div>
-        <div class="sf-sq"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round"><circle cx="10" cy="10" r="6.500"/><path d="M15 15l6 6"/></svg><span style="flex:1">wetter</span><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="#fff"/><path d="M9 9l8 8M17 9l-8 8" stroke="#222" stroke-width="2.200" stroke-linecap="round"/></svg></div>
+      <div class="sf-side"><div class="hd"><span class="btn-glass sq">${A.sym('chevron.left',22)}</span><span class="tt">Verlauf</span><span class="btn-glass sq">${A.sym('ellipsis',24)}</span><span class="btn-glass sq sf-tg">${A.sym('sidebar.left',24)}</span></div>
+        <div class="sf-sq">${A.sym('magnifyingglass',22)}<span style="flex:1">wetter</span>${A.sym('xmark.circle.fill',26,'color:#fff')}</div>
         <div class="sf-hl"><div class="in"></div></div></div>
       <div class="sf-main">
-        <div class="sf-tb"><span class="btn-glass sq sf-open">${ic('<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M9 4v16"/>')}</span><span class="btn-glass sq" style="opacity:.45">${ic('<path d="M15 4l-8 8 8 8"/>')}</span>
-          <div class="sf-url"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(235,235,245,.6)" stroke-width="2.200" stroke-linecap="round"><circle cx="10" cy="10" r="6.500"/><path d="M15 15l6 6"/></svg><input placeholder="Website suchen oder öffnen" spellcheck="false" autocapitalize="off"><svg width="18" height="24" viewBox="0 0 18 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="5.500" y="2" width="7" height="12" rx="3.500" fill="#fff"/><path d="M2 11a7 7 0 0 0 14 0M9 18v4"/></svg></div>
-          <div class="sf-right"><span>${ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v8m-3.500-3.500L12 15l3.500-3.500"/>')}</span><span style="opacity:.45">${ic('<path d="M12 3v12M8 7l4-4 4 4M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/>')}</span><span>${ic('<path d="M12 4v16M4 12h16"/>')}</span><span>${ic('<rect x="7" y="3" width="14" height="14" rx="3"/><path d="M4 7v10a4 4 0 0 0 4 4h10"/>')}</span></div></div>
+        <div class="sf-tb"><span class="btn-glass sq sf-open">${A.sym('sidebar.left',24)}</span><span class="btn-glass sq" style="opacity:.45">${A.sym('chevron.left',24)}</span>
+          <div class="sf-url">${A.sym('magnifyingglass',22,'color:rgba(235,235,245,.6)')}<input placeholder="Website suchen oder öffnen" spellcheck="false" autocapitalize="off">${A.sym('mic.fill',22)}</div>
+          <div class="sf-right"><span>${A.sym('arrow.down.circle',24)}</span><span style="opacity:.45">${A.sym('square.and.arrow.up',24)}</span><span>${A.sym('plus',24)}</span><span>${A.sym('square.on.square',24)}</span></div></div>
         <div class="sf-tabs"></div>
         <div class="sf-vp"><div class="sf-in">
           <div class="sf-card"><div class="sf-art"><b style="left:50px;top:42px;width:240px;height:130px;opacity:.55;transform:scale(.96)"></b><b style="left:30px;top:62px;width:240px;height:130px;opacity:.8;background:linear-gradient(135deg,#e99a7e,#9a7ac4)"></b><b style="left:10px;top:82px;width:240px;height:120px;background:linear-gradient(180deg,#8fa7ff,#4e8be0 60%,#2d6aa8)"></b></div>
             <div class="tx"><h3>Startseite</h3><p>Personalisiere deinen Hintergrund und die Abschnitte, die beim Erstellen neuer Tabs angezeigt werden.</p><span class="sf-btn">Startseite anpassen</span></div>
-            <div class="sf-x"><svg width="14" height="14" viewBox="0 0 14 14" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></div></div>
+            <div class="sf-x">${A.sym('xmark',14)}</div></div>
           <div class="sf-h">Favoriten</div><div class="sf-fav"></div>
           <div class="sf-h" style="margin-top:36px">Vorschläge</div><div class="sf-sug"></div>
           <div class="sf-h">Datenschutzbericht</div><div style="height:120px;border-radius:24px;background:#2c2c2e;margin-bottom:20px"></div>
@@ -86,7 +86,7 @@
     $('.sf-fav').innerHTML = FAV.map(([n, bg, t, col]) => `<div><i style="background:${bg};color:${col || '#fff'}">${t}</i>${n}</div>`).join('');
     $('.sf-sug').innerHTML = SUG.map(([t, u, d, bg, fg, thb]) => `<div class="sf-s" style="background:${bg};color:${fg}"><div class="th" style="background:${thb}">${t.split(' ')[0].slice(0, 9)}</div><div class="in"><b>${t}</b><span>${u}</span><em>${d}</em></div></div>`).join('');
     $('.sf-tabs').innerHTML = TABS.map(([f, t]) => `<div class="sf-tab"><i>${f}</i>${t}</div>`).join('') + '<div class="sf-tab on"><i>✕</i>Startseite</div>';
-    $('.sf-hl .in').innerHTML = HIST.map(([t, u, f]) => t === '__' ? `<div class="sf-day">${u}<svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="rgba(235,235,245,.5)" stroke-width="2" stroke-linecap="round"><path d="M2 2l6 6 6-6"/></svg></div>` : `<div class="sf-hi"><i>${f}</i><div><b>${t}</b><span>${u}</span></div></div>`).join('');
+    $('.sf-hl .in').innerHTML = HIST.map(([t, u, f]) => t === '__' ? `<div class="sf-day">${u}${A.sym('chevron.down',16,'color:rgba(235,235,245,.5)')}</div>` : `<div class="sf-hi"><i>${f}</i><div><b>${t}</b><span>${u}</span></div></div>`).join('');
     new A.Scroller($('.sf-vp'), { axis: 'y', content: $('.sf-in') });
     new A.Scroller($('.sf-hl'), { axis: 'y', content: $('.sf-hl .in'), max: () => Math.max(0, $('.sf-hl .in').offsetHeight - 688) });
     // Seitenleiste ein/aus mit Feder

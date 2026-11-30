@@ -366,6 +366,128 @@ window.AOS = window.AOS || {};
     if (A.IMG[name]) { const [src, z] = A.IMG[name]; return `<img src="${src}" alt="" draggable="false" style="display:block;width:100%;height:100%;object-fit:cover;transform:scale(${z});pointer-events:none">`; } const f = ICONS[name] || ICONS.placeholder; const i = ++uid; return `<svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${f(i)}</svg>`; };
 })(window.AOS);
 </script>
+<script>/* =====================================================================
+   AppleOS · symbols.js — selbst gezeichnete UI-Symbole im Stil von SF Symbols
+   24×24-Raster · Strichstärke ~1.8 (Regular) · runde Enden · currentColor
+   Benutzung:  A.sym('wifi', 17)   → <svg> als String
+               A.symInner('wifi')  → nur der Inhalt (für eigene <svg>)
+   ===================================================================== */
+window.AOS = window.AOS || {};
+(function (A) {
+  const f2 = (n) => +n.toFixed(2);
+  const pol = (cx, cy, r, deg) => [cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180)];
+  // Kreisbogen (Winkel in Grad, y nach unten; wachsender Winkel = im Uhrzeigersinn)
+  const arc = (cx, cy, r, a0, a1) => {
+    const [x0, y0] = pol(cx, cy, r, a0), [x1, y1] = pol(cx, cy, r, a1);
+    return `M${f2(x0)} ${f2(y0)}A${r} ${r} 0 ${Math.abs(a1 - a0) > 180 ? 1 : 0} ${a1 > a0 ? 1 : 0} ${f2(x1)} ${f2(y1)}`;
+  };
+  const O = (d, w = 1.8) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const F = (d, j = 0) => `<path d="${d}" fill="currentColor" stroke="currentColor" stroke-width="${j}" stroke-linejoin="round"/>`;
+  const R = (x, y, w, h, r, o) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" ${o || 'fill="currentColor"'}/>`;
+  const RO = (x, y, w, h, r, sw = 1.8) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="none" stroke="currentColor" stroke-width="${sw}"/>`;
+  const C = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="currentColor"/>`;
+  const CO = (cx, cy, r, sw = 1.8) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="currentColor" stroke-width="${sw}"/>`;
+
+  // Mondsichel = große Scheibe minus verschobene Scheibe (Schnittpunkte exakt berechnet)
+  function crescent(c1, r1, c2, r2) {
+    const dx = c2[0] - c1[0], dy = c2[1] - c1[1], d = Math.hypot(dx, dy);
+    const a = (r1 * r1 - r2 * r2 + d * d) / (2 * d), h = Math.sqrt(r1 * r1 - a * a);
+    const mx = c1[0] + (a * dx) / d, my = c1[1] + (a * dy) / d;
+    const p1 = [mx + (h * dy) / d, my - (h * dx) / d], p2 = [mx - (h * dy) / d, my + (h * dx) / d];
+    return `M${f2(p1[0])} ${f2(p1[1])}A${r1} ${r1} 0 1 0 ${f2(p2[0])} ${f2(p2[1])}A${r2} ${r2} 0 0 1 ${f2(p1[0])} ${f2(p1[1])}Z`;
+  }
+  // Aus Rechteck-Kreis-Mix: Segmente der WLAN-Anzeige
+  const wifi = (dim = 1) => {
+    const cx = 12, cy = 19.6, s = (r, op) => `<path d="${arc(cx, cy, r, -135, -45)}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity="${op}"/>`;
+    const [x0, y0] = pol(cx, cy, 3.3, -135), [x1, y1] = pol(cx, cy, 3.3, -45);
+    return s(11.6, dim) + s(7.3, 1) + `<path d="M${cx} ${cy}L${f2(x0)} ${f2(y0)}A3.3 3.3 0 0 1 ${f2(x1)} ${f2(y1)}Z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`;
+  };
+  // Zeiger-Ring mit Pfeil (lock.rotation)
+  const rotLock = () => {
+    const cx = 12, cy = 12, r = 8.7, e = 8, [ex, ey] = pol(cx, cy, r, e), th = (e * Math.PI) / 180;
+    const dir = [-Math.sin(th), Math.cos(th)], nrm = [Math.cos(th), Math.sin(th)];
+    const tip = [ex + dir[0] * 2.6, ey + dir[1] * 2.6], b0 = [ex - dir[0] * 0.6 + nrm[0] * 2.9, ey - dir[1] * 0.6 + nrm[1] * 2.9], b1 = [ex - dir[0] * 0.6 - nrm[0] * 2.9, ey - dir[1] * 0.6 - nrm[1] * 2.9];
+    return O(arc(cx, cy, r, 58, e + 360), 1.8) + F(`M${f2(tip[0])} ${f2(tip[1])}L${f2(b0[0])} ${f2(b0[1])}L${f2(b1[0])} ${f2(b1[1])}Z`, 0.8) +
+      R(8.6, 11.3, 6.8, 5.4, 1.3) + O('M9.9 11.3V9.9a2.1 2.1 0 0 1 4.2 0V11.3', 1.4);
+  };
+  const bars = () => [0, 1, 2, 3].map((i) => R(3.2 + i * 4.6, 17 - (i + 1) * 3.2 - 0.6, 3, (i + 1) * 3.2 + 0.6, 1.1)).join('');
+  const sun = (rays = 1.9, rr = 4.2) => C(12, 12, rr) + Array.from({ length: 8 }, (_, i) => { const a = i * 45, [x0, y0] = pol(12, 12, 7.1, a), [x1, y1] = pol(12, 12, 9.3, a); return `<line x1="${f2(x0)}" y1="${f2(y0)}" x2="${f2(x1)}" y2="${f2(y1)}" stroke="currentColor" stroke-width="${rays}" stroke-linecap="round"/>`; }).join('');
+  const goTen = (back) => {
+    const ring = O(arc(12, 13.3, 7.6, -90, 235), 1.7) + O('M12 2.6L8.5 5.7 12 8.8', 1.7);
+    const txt = `<text x="12" y="16.5" text-anchor="middle" font-family="SF Pro,-apple-system,sans-serif" font-size="7.8" font-weight="700" fill="currentColor">10</text>`;
+    return (back ? `<g>${ring}</g>` : `<g transform="translate(24 0) scale(-1 1)">${ring}</g>`) + txt;
+  };
+
+  const S = {
+    /* --- Statusleiste & Sperrbildschirm --- */
+    'moon.fill': F(crescent([12.2, 12.2], 9.4, [16.9, 8.1], 8)),
+    'lock.rotation': rotLock(),
+    wifi: wifi(1),
+    'wifi.dim': wifi(0.35),
+    'lock.fill': R(4.6, 10.2, 14.8, 11.4, 3) + O('M7.7 10.2V7.6a4.3 4.3 0 0 1 8.6 0V10.2', 2.2),
+    /* --- allgemein --- */
+    'chevron.right': O('M9 4.8L16.2 12 9 19.2', 2.3),
+    'chevron.left': O('M15 4.8L7.8 12 15 19.2', 2.3),
+    'chevron.down': O('M4.8 9L12 16.2 19.2 9', 2.3),
+    plus: O('M12 4.6V19.4M4.6 12H19.4', 2.1),
+    xmark: O('M6 6L18 18M18 6L6 18', 2.1),
+    magnifyingglass: CO(10.3, 10.3, 6.5, 2) + O('M15.2 15.2L20.2 20.2', 2.2),
+    'mic.fill': R(8.9, 2.8, 6.2, 11.6, 3.1) + O('M5.6 11.2a6.4 6.4 0 0 0 12.8 0M12 17.6V21', 1.8),
+    ellipsis: C(5.2, 12, 1.7) + C(12, 12, 1.7) + C(18.8, 12, 1.7),
+    'sidebar.left': RO(3, 4.4, 18, 15.2, 3.6, 1.8) + O('M9.6 4.8V19.2', 1.8) + O('M5.4 8.6h2.2M5.4 11.2h2.2M5.4 13.8h2.2', 1.1),
+    'square.and.arrow.up': O('M12 14.4V3.6M8.2 7.3L12 3.5l3.8 3.8', 1.9) + O('M8.4 10H7.2a2.4 2.4 0 0 0-2.4 2.4v6.2a2.4 2.4 0 0 0 2.4 2.4h9.6a2.4 2.4 0 0 0 2.4-2.4v-6.2a2.4 2.4 0 0 0-2.4-2.4h-1.2', 1.9),
+    'square.on.square': RO(3.4, 8.2, 12.4, 12.4, 3, 1.8) + O('M8.4 8.2V7.2a3 3 0 0 1 3-3h6.4a3 3 0 0 1 3 3v6.4a3 3 0 0 1-3 3h-1.2', 1.8),
+    'arrow.down.circle': CO(12, 12, 9.1, 1.8) + O('M12 7.2V16.2M8.4 12.7L12 16.3l3.6-3.6', 1.9),
+    'xmark.circle.fill': C(12, 12, 10) + `<path d="M8.2 8.2l7.6 7.6M15.8 8.2l-7.6 7.6" stroke="#1c1c1e" stroke-width="2" stroke-linecap="round"/>`,
+    power: O('M12 3v8.4', 2.2) + O('M7.2 6.5a8 8 0 1 0 9.6 0', 2.2),
+    /* --- Einstellungen / Kontrollzentrum --- */
+    airplane: F('M21.4 12C21.4 11.1 20.6 10.5 19.4 10.5H14.2L9.4 3.9C9.2 3.6 8.9 3.4 8.5 3.4H7.6L10.6 10.5H6.2L4.4 8.2C4.2 7.9 3.9 7.8 3.6 7.8H2.8L3.6 12L2.8 16.2H3.6C3.9 16.2 4.2 16.1 4.4 15.8L6.2 13.5H10.6L7.6 20.6H8.5C8.9 20.6 9.2 20.4 9.4 20.1L14.2 13.5H19.4C20.6 13.5 21.4 12.9 21.4 12Z', 0.5),
+    bluetooth: O('M6.8 7.6l10.4 8.800L12 20.800V3.200l5.200 4.400L6.800 16.400', 1.9),
+    'battery.100': R(1.8, 6.9, 18.6, 10.2, 3.2) + R(21.2, 10.2, 1.6, 3.6, 0.8),
+    gearshape: `<circle cx="12" cy="12" r="9.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="1.95 1.76"/>` + CO(12, 12, 8.6, 1.4) + CO(12, 12, 6.9, 1.3) + O('M12 12V6.2M12 12l-5 2.9M12 12l5 2.9', 1.6),
+    accessibility: CO(12, 12, 9.2, 1.7) + C(12, 7.3, 1.7) + O('M6.9 10.3q5.100 1.100 10.200 0M12 11V14.600M12 14.600l-2.600 4.200M12 14.600l2.600 4.200', 1.7),
+    'sun.max.fill': sun(),
+    'pencil.tip': F('M4.800 19.200l.9-4.100L16.300 4.500a1.800 1.800 0 0 1 2.600 0l.7.7a1.800 1.800 0 0 1 0 2.600L9 18.400z', 0.6),
+    'camera.fill': F('M8.700 5.200l.8-1.200c.2-.3.600-.5 1-.5h3c.4 0 .8.2 1 .5l.8 1.200h2.400a2.600 2.600 0 0 1 2.600 2.600v9.200a2.600 2.600 0 0 1-2.600 2.600H6.300a2.600 2.600 0 0 1-2.600-2.600V7.800a2.600 2.600 0 0 1 2.600-2.600z') + `<circle cx="12" cy="12.600" r="3.700" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.700"/>`,
+    'switch.2': R(2.600, 4.400, 18.800, 6.600, 3.300) + R(2.600, 13, 18.800, 6.600, 3.300) + `<circle cx="17.200" cy="7.700" r="2.200" fill="#000" fill-opacity=".5"/><circle cx="6.800" cy="16.300" r="2.200" fill="#000" fill-opacity=".5"/>`,
+    'square.grid.2x2.fill': R(3.200, 3.200, 7.800, 7.800, 2.200) + R(13, 3.200, 7.800, 7.800, 2.200) + R(3.200, 13, 7.800, 7.800, 2.200) + R(13, 13, 7.800, 7.800, 2.200),
+    'hand.raised.fill': F('M7.400 12.400V6.300a1.300 1.300 0 0 1 2.600 0v4.400V4.200a1.300 1.300 0 0 1 2.600 0v6.500V5a1.300 1.300 0 0 1 2.600 0v6.200V7.600a1.300 1.300 0 0 1 2.600 0v6.800c0 3.800-2.500 7.200-6.200 7.200-2.600 0-4.100-1.200-5.400-3.200l-2.200-3.600c-.5-.9.600-1.900 1.500-1.300z', 0.4),
+    iphone: RO(6.600, 2.400, 10.800, 19.200, 2.800, 1.800) + O('M10.400 18.800h3.200', 1.5),
+    ipad: RO(3.600, 3.600, 16.800, 16.800, 2.600, 1.800),
+    'cellularbars': bars(),
+    globe: CO(12, 12, 9.200, 1.700) + O('M2.900 12h18.200M12 2.800c-3.200 3-3.200 15.600 0 18.400M12 2.800c3.200 3 3.200 15.600 0 18.400', 1.500),
+    airplayaudio: O(arc(12, 11.200, 4.300, 150, 390), 1.700) + O(arc(12, 11.200, 7.800, 150, 390), 1.700) + F('M12 14.800l5 6.400H7z', 0.8),
+    'rectangle.on.rectangle': RO(2.800, 8.200, 13.600, 11.200, 2.600, 1.800) + O('M7.200 8.200V7.400a2.600 2.600 0 0 1 2.600-2.600h8.200a2.600 2.600 0 0 1 2.600 2.600v6.600a2.600 2.600 0 0 1-2.600 2.600h-1.600', 1.800),
+    'bell.slash.fill': F('M12 3.600c-3.200 0-5.400 2.400-5.400 5.600 0 3.200-.8 4.600-1.900 5.800-.6.600-.1 1.600.8 1.600h13c.9 0 1.400-1 .8-1.600-1.100-1.200-1.900-2.600-1.900-5.800 0-3.200-2.200-5.600-5.400-5.600z', 0.2) + R(9.800, 18.200, 4.400, 2.200, 1.100) + `<path d="M3.600 3.600L20.400 20.400" stroke="#fff" stroke-opacity="0" stroke-width="0"/>` + O('M3.800 3.800l16.400 16.400', 2.300),
+    calculator: R(4.600, 2.600, 14.800, 18.800, 3.200) + R(7.200, 5.200, 9.600, 3.600, 1, 'fill="#000" fill-opacity=".5"') + [0, 1, 2].map((r) => [0, 1, 2].map((c) => `<circle cx="${8.600 + c * 3.400}" cy="${12 + r * 3.200}" r="1.150" fill="#000" fill-opacity=".5"/>`).join('')).join(''),
+    'rectangle.split.2x1': RO(3, 4.200, 18, 15.600, 3, 1.800) + O('M11.200 4.400v15.200', 1.700),
+    'stage.manager': R(2.800, 5, 11.800, 5.600, 1.900) + R(2.800, 13, 11.800, 5.600, 1.900) + R(16.400, 5, 4.800, 13.600, 1.900),
+    'record.circle': CO(12, 12, 9.200, 2) + C(12, 12, 5),
+    'sun.horizon': O('M3 18h18M7.6 18a4.4 4.4 0 0 1 8.8 0M12 6.8V4.6M5.6 10.4L4 8.8M18.4 10.4L20 8.8M9 21h6', 1.8),
+    'circle.grid.2x4': [0, 1, 2, 3].map((r) => `<circle cx="9" cy="${4.600 + r * 5.100}" r="1.700" fill="currentColor"/><circle cx="15" cy="${4.600 + r * 5.100}" r="1.700" fill="currentColor"/>`).join(''),
+    'rectangle.dashed': `<rect x="3.600" y="3.600" width="16.800" height="16.800" rx="3.800" fill="none" stroke="currentColor" stroke-width="2.100" stroke-dasharray="3.600 3.100" stroke-linecap="round"/>`,
+    'speaker.wave.3.fill': F('M3.600 9.600h3.200l4.600-4.100c.5-.4 1.200-.1 1.200.6v11.800c0 .7-.7 1-1.200.6l-4.600-4.100H3.600c-.6 0-1-.4-1-1v-3.800c0-.6.400-1 1-1z', 0.3) + O('M15.800 9.200a4.200 4.200 0 0 1 0 5.600M18.200 6.800a7.600 7.600 0 0 1 0 10.400M20.400 4.800a10.600 10.600 0 0 1 0 14.400', 1.800),
+    'play.fill': F('M7.600 4.800c0-.9 1-1.400 1.800-.9l10.400 6.400c.7.400.7 1.500 0 1.900L9.400 18.600c-.8.500-1.800 0-1.800-.9z', 1.2),
+    'gobackward.10': goTen(true),
+    'goforward.10': goTen(false),
+    /* --- Fotos --- */
+    'photo.on.rectangle': RO(2.800, 6.800, 14.400, 12.400, 2.400, 1.700) + O('M6.400 6.800V6.200A2.400 2.400 0 0 1 8.800 3.800h10a2.400 2.400 0 0 1 2.400 2.400v8.200a2.400 2.400 0 0 1-2.400 2.400h-1.600', 1.700) + `<path d="M3.500 17.600l4.200-3.700 3 2.400 2.600-2.200 3.900 3.800v.9a1.800 1.800 0 0 1-1.800 1.800H5.300a1.800 1.800 0 0 1-1.800-1.800z" fill="currentColor"/><circle cx="13.400" cy="11.200" r="1.500" fill="currentColor"/>`,
+    'rectangle.stack': RO(3.400, 9.400, 17.200, 11.200, 2.600, 1.700) + O('M6 6.300h12M8.200 3.400h7.600', 1.700),
+    'line.3.horizontal.decrease': O('M3.6 6.4h16.8M7.2 12h9.6M10.8 17.6h2.4', 1.9),
+    'circle.fill': C(12, 12, 6.2),
+    heart: O('M12 20.200C6.200 16.100 3.200 12.800 3.200 9.100 3.200 6.400 5.200 4.600 7.500 4.600c1.800 0 3.400 1 4.500 2.700 1.100-1.700 2.700-2.700 4.500-2.700 2.300 0 4.300 1.800 4.300 4.500 0 3.700-3 7-8.800 11.100z', 1.8),
+    'tray.arrow.down.clock': O('M7.600 12.600H6.600a2.400 2.400 0 0 0-2.400 2.400v2.600a2.400 2.400 0 0 0 2.400 2.400h8.200M17.600 10.600V9.600M12 3.600v9M8.600 9.400L12 12.800l3.400-3.400', 1.7) + C(17.700, 17.700, 4.100) + O('M17.700 15.300v2.500h2', 1.4).replace('currentColor', '#1d2127'),
+    map: O('M3.400 6.800l5.400-2.400 6.400 2.600 5.400-2.200v13.400l-5.400 2.200-6.400-2.600-5.400 2.400z', 1.7) + O('M8.800 4.600v13.400M15.200 7v13.400', 1.7),
+    video: RO(2.800, 6.200, 13.600, 11.600, 3.200, 1.7) + O('M16.400 10.600l3.400-2.600c.7-.5 1.400 0 1.400.8v6.400c0 .8-.7 1.300-1.400.8l-3.400-2.600', 1.7),
+    'camera.viewfinder': O('M3.600 8V6.400a2.800 2.800 0 0 1 2.800-2.800H8M16 3.600h1.600a2.800 2.800 0 0 1 2.800 2.800V8M20.400 16v1.600a2.800 2.800 0 0 1-2.800 2.800H16M8 20.400H6.400a2.800 2.800 0 0 1-2.800-2.800V16', 1.7) + F('M9.200 8.400l.5-.9c.2-.3.500-.5.900-.5h2.800c.4 0 .7.200.900.5l.5.900h1a1.800 1.800 0 0 1 1.800 1.800v4.200a1.800 1.800 0 0 1-1.800 1.800H8.400a1.800 1.800 0 0 1-1.800-1.800v-4.200a1.800 1.800 0 0 1 1.800-1.800z') + CO(12, 12.500, 2, 1.300).replace('currentColor', '#1d2127'),
+    'person.crop.circle': CO(12, 12, 9.300, 1.800) + `<clipPath id="pcc"><circle cx="12" cy="12" r="9.300"/></clipPath><g clip-path="url(#pcc)"><circle cx="12" cy="9.600" r="3.700" fill="currentColor"/><path d="M4 21c0-4 3.600-6 8-6s8 2 8 6z" fill="currentColor"/></g>`,
+    trash: O('M4.200 6.600h15.600M9.200 6.600V4.400c0-.5.4-.8.8-.8h4c.4 0 .8.3.8.8v2.200', 1.7) + O('M5.800 6.600l.8 12.800a1.800 1.800 0 0 0 1.800 1.700h7.200a1.800 1.800 0 0 0 1.800-1.700l.8-12.800', 1.7) + O('M9.700 10.200v7M12 10.200v7M14.300 10.200v7', 1.4),
+  };
+  A.SYMS = S;
+  A.symInner = (n) => S[n] || CO(12, 12, 7, 1.8);
+  A.sym = (n, px = 24, style = '') => `<svg viewBox="0 0 24 24" width="${px}" height="${px}" style="display:block;${style}" xmlns="http://www.w3.org/2000/svg">${A.symInner(n)}</svg>`;
+})(window.AOS);
+</script>
 <script>/* AppleOS · Kontrollzentrum (Wisch von oben rechts herunter oder Tippen auf die Statusleiste rechts) */
 (function (A) {
   const W = 1210, H = 834, { clamp, lerp } = A;
@@ -379,7 +501,7 @@ window.AOS = window.AOS || {};
   .cc-g{background:rgba(72,72,76,.58);-webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8);box-shadow:inset 0 0 0 2px rgba(255,255,255,.13),inset 0 3px 0 rgba(255,255,255,.18),0 10px 30px rgba(0,0,0,.25)}
   .cc-a{position:absolute;display:grid;place-items:center;border-radius:50%;cursor:pointer;transition:transform .38s cubic-bezier(.3,1.7,.5,1),background .2s;color:#fff}
   .cc-a:active{transform:scale(.9);transition-duration:.08s}
-  .cc-a svg{width:56px;height:56px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+  .cc-a svg{width:56px;height:56px}
   .cc-a.on{background:#f5f5f7;color:#222}
   .cc-a.blue.on{background:#2f7cf6;color:#fff}.cc-a.orange.on{background:#ff9f0a;color:#fff}
   .cc-a.red.on{color:#f0605e}.cc-a.bl.on{color:#3b8cf5}.cc-a.rd{color:#f0605e}
@@ -390,35 +512,17 @@ window.AOS = window.AOS || {};
   .cc-sl svg{width:56px;height:56px}
   #cc .txt{position:absolute;color:#fff;white-space:nowrap}
   #cc .top{position:absolute;display:grid;place-items:center;border-radius:50%;width:58px;height:58px;cursor:pointer}
-  #cc .top svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:3.6;stroke-linecap:round}
+  #cc .top{color:#fff}
   #cc .side{position:absolute;right:-86px;width:50px;text-align:center;opacity:.7}
   #dimmer{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:65}`;
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   const dimmer = document.createElement('div'); dimmer.id = 'dimmer'; screen.appendChild(dimmer);
 
-  const S = (d, fill) => `<svg viewBox="0 0 48 48" ${fill ? 'style="fill:currentColor;stroke:none"' : ''}>${d}</svg>`;
-  const G = {
-    plane: S('<path d="M43 29v-3L28 16V8a4 4 0 0 0-8 0v8L5 26v3l15-4.500V34l-5 3.500V41l9-2.500 9 2.500v-3.500L28 34v-9.500z"/>', 1),
-    airdrop: S('<circle cx="24" cy="24" r="4" /><path d="M16 24a8 8 0 0 1 16 0M10 24a14 14 0 0 1 28 0M4 24a20 20 0 0 1 40 0" style="stroke-width:4" />'),
-    wifi: S('<path d="M4 18a28 28 0 0 1 40 0M10 25a19 19 0 0 1 28 0M16 32a10 10 0 0 1 16 0"/><circle cx="24" cy="38.500" r="2" fill="currentColor"/>'),
-    cell: S('<path d="M10 36V30M18 36V24M26 36V18M34 36V12" style="stroke-width:5"/>'),
-    bt: S('<path d="M14 15l20 18-10 8V7l10 8-20 18"/>'),
-    globe: S('<circle cx="24" cy="24" r="16"/><path d="M8 24h32M24 8c-8 9-8 23 0 32M24 8c8 9 8 23 0 32"/>'),
-    rot: S('<path d="M24 8a16 16 0 1 0 14 9" /><path d="M32 8l6 9-10 2"/><rect x="18" y="22" width="12" height="10" rx="2.500" fill="currentColor" stroke="none"/><path d="M20.500 22v-3a3.500 3.500 0 0 1 7 0v3"/>'),
-    mirror: S('<rect x="14" y="8" width="26" height="20" rx="4"/><rect x="6" y="16" width="26" height="22" rx="4" style="fill:rgba(60,60,64,.9)"/>'),
-    moon: S('<path d="M38 28A15 15 0 0 1 20 10a15 15 0 1 0 18 18z" style="fill:#7b5cf0;stroke:none"/>'),
-    bell: S('<path d="M12 34V22a12 12 0 0 1 24 0v12l3 3H9zM20 41h8M8 8l32 32" style="stroke-width:4.500"/>'),
-    cam: S('<path d="M14 15l3-5h14l3 5h6a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V18a3 3 0 0 1 3-3z" style="fill:currentColor;stroke:none"/><circle cx="24" cy="26" r="7" style="stroke:#444;fill:#444" />'),
-    calc: S('<rect x="9" y="4" width="30" height="40" rx="5" style="fill:currentColor;stroke:none"/><rect x="14" y="9" width="20" height="8" rx="2" style="fill:#444;stroke:none"/>' + [0, 1, 2].map((r) => [0, 1, 2].map((c) => `<circle cx="${17 + c * 7}" cy="${24 + r * 7}" r="2" style="fill:#444;stroke:none"/>`).join('')).join('')),
-    stage: S('<rect x="6" y="8" width="22" height="12" rx="3"/><rect x="6" y="26" width="22" height="12" rx="3"/><rect x="32" y="8" width="10" height="30" rx="3"/>'),
-    rec: S('<circle cx="24" cy="24" r="18" style="stroke-width:5"/><circle cx="24" cy="24" r="9" style="fill:currentColor;stroke:none"/>'),
-    torch: S('<path d="M10 40h28M6 28h8M34 28h8M13 16l5 5M35 16l-5 5M24 8v8"/>'),
-    dots: S('<g style="fill:currentColor;stroke:none">' + [0, 1, 2, 3].map((r) => [0, 1].map((c) => `<circle cx="${17 + c * 14}" cy="${11 + r * 9.500}" r="2.800"/>`).join('')).join('') + '</g>'),
-    shot: S('<path d="M7 18V9a2 2 0 0 1 2-2h9M30 7h9a2 2 0 0 1 2 2v9M41 30v9a2 2 0 0 1-2 2h-9M18 41H9a2 2 0 0 1-2-2v-9" style="stroke-width:5"/>'),
-    sun: S('<circle cx="24" cy="24" r="8" style="fill:#f7c946;stroke:none"/><path d="M24 6v6M24 36v6M6 24h6M36 24h6M11 11l4 4M33 33l4 4M11 37l4-4M33 15l4-4" style="stroke:#f7c946;stroke-width:3.500"/>'),
-    vol: S('<path d="M6 19h8l10-8v26l-10-8H6z" style="fill:#3b8cf5;stroke:none"/><path d="M30 17a10 10 0 0 1 0 14M35 12a17 17 0 0 1 0 24" style="stroke:#3b8cf5;stroke-width:4"/>'),
-  };
-  const topI = { plus: '<svg viewBox="0 0 30 30"><path d="M15 5v20M5 15h20"/></svg>', power: '<svg viewBox="0 0 30 30"><path d="M15 4v10M9 8a9 9 0 1 0 12 0"/></svg>' };
+  const g = (n, px = 56, st = '') => A.sym(n, px, st);
+  const G = { plane: g('airplane'), airdrop: g('airplayaudio'), wifi: g('wifi'), cell: g('cellularbars', 30), bt: g('bluetooth', 30), globe: g('globe', 30), rot: g('lock.rotation'), mirror: g('rectangle.on.rectangle'),
+    moon: g('moon.fill', 46, 'color:#7b5cf0'), bell: g('bell.slash.fill'), cam: g('camera.fill'), calc: g('calculator'), stage: g('stage.manager'), rec: g('record.circle'), torch: g('sun.horizon'), dots: g('circle.grid.2x4'), shot: g('rectangle.dashed'),
+    sun: g('sun.max.fill', 56, 'color:#f7c946'), vol: g('speaker.wave.3.fill', 56, 'color:#3b8cf5') };
+  const topI = { plus: g('plus', 30), power: g('power', 30) };
 
   let cc, panel, open = false, anim, t = 0;
   function build() {
@@ -427,19 +531,19 @@ window.AOS = window.AOS || {};
     const n = A.config.battery;
     cc.innerHTML = `<div class="dim"></div><div class="panel"><div class="in">
       <div class="top cc-g" style="left:62px;top:20px">${topI.plus}</div><div class="top cc-g" style="left:592px;top:20px">${topI.power}</div>
-      <div class="txt" style="left:76px;top:135px">${G.wifi.replace('<svg', '<svg width="34" height="34"')}</div>
-      <div class="txt" style="right:225px;top:127px;font-size:30px;font-weight:600;display:flex;gap:14px;align-items:center"><svg width="26" height="26" viewBox="0 0 13 14" fill="#fff"><path d="M12 9.600A6 6 0 0 1 4.300.900a.4.4 0 0 0-.5-.5A6.600 6.600 0 1 0 12.500 10a.4.4 0 0 0-.5-.4z"/></svg><span>${n} %</span></div>
+      <div class="txt" style="left:76px;top:135px">${g('wifi', 34)}</div>
+      <div class="txt" style="right:225px;top:127px;font-size:30px;font-weight:600;display:flex;gap:14px;align-items:center">${g('moon.fill', 26)}<span>${n} %</span></div>
       <div class="txt" style="left:560px;top:130px"><div style="width:56px;height:26px;border-radius:9px;background:rgba(255,255,255,.35);overflow:hidden"><div style="width:${n}%;height:100%;background:#fff"></div></div></div>
       <div class="cc-t cc-g" style="left:62px;top:212px;width:285px;height:280px;border-radius:56px"></div>
       ${a(90, 237, 100, G.plane, 'orange')}${a(218, 237, 100, G.airdrop)}${a(90, 367, 100, G.wifi, 'blue', true)}
-      <div class="cc-a cc-g" data-t style="left:218px;top:367px;width:47px;height:47px;opacity:.7">${G.cell.replace('<svg', '<svg style="width:28px;height:28px"')}</div>
-      <div class="cc-a cc-g blue on" data-t style="left:274px;top:367px;width:47px;height:47px">${G.bt.replace('<svg', '<svg style="width:28px;height:28px"')}</div>
-      <div class="cc-a cc-g" data-t style="left:218px;top:420px;width:47px;height:47px;opacity:.7">${G.globe.replace('<svg', '<svg style="width:28px;height:28px"')}</div>
+      <div class="cc-a cc-g" data-t style="left:218px;top:367px;width:47px;height:47px;opacity:.7">${g('cellularbars', 28)}</div>
+      <div class="cc-a cc-g blue on" data-t style="left:274px;top:367px;width:47px;height:47px">${g('bluetooth', 28)}</div>
+      <div class="cc-a cc-g" data-t style="left:218px;top:420px;width:47px;height:47px;opacity:.7">${g('globe', 28)}</div>
       <div class="cc-t cc-g" style="left:367px;top:212px;width:281px;height:280px"></div>
       <div style="position:absolute;left:394px;top:258px;width:100px;height:56px;border-radius:12px;background:linear-gradient(135deg,#7a8a9a,#3a4654)"></div>
-      <div class="cc-a cc-g" style="left:546px;top:238px;width:77px;height:77px">${G.airdrop.replace('<svg', '<svg style="width:40px;height:40px"')}</div>
+      <div class="cc-a cc-g" style="left:546px;top:238px;width:77px;height:77px">${g('airplayaudio', 40)}</div>
       <div class="txt" style="left:398px;top:340px;font-size:28px;font-weight:700">Kein Titel</div><div class="txt" style="left:398px;top:376px;font-size:28px;color:rgba(235,235,245,.5)">Musik</div>
-      <div class="txt cc-play" style="left:408px;top:418px;font-size:0;display:flex;align-items:center;gap:44px"><svg width="46" height="46" viewBox="0 0 46 46" fill="none" stroke="#fff" stroke-width="3.500"><path d="M23 6a17 17 0 1 0 17 17M23 2l-6 4 6 4" stroke-linecap="round" stroke-linejoin="round"/><text x="23" y="29" font-size="14" font-weight="700" fill="#fff" stroke="none" text-anchor="middle">10</text></svg><svg class="pp" width="50" height="54" viewBox="0 0 50 54" fill="#fff"><path d="M8 4l38 23L8 50z"/></svg><svg width="46" height="46" viewBox="0 0 46 46" fill="none" stroke="#fff" stroke-width="3.500"><path d="M23 6a17 17 0 1 1-17 17M23 2l6 4-6 4" stroke-linecap="round" stroke-linejoin="round"/><text x="23" y="29" font-size="14" font-weight="700" fill="#fff" stroke="none" text-anchor="middle">10</text></svg></div>
+      <div class="txt cc-play" style="left:408px;top:414px;font-size:0;display:flex;align-items:center;gap:40px">${g('gobackward.10', 50)}<span class="pp">${g('play.fill', 54)}</span>${g('goforward.10', 50)}</div>
       ${a(62, 515, 131, G.rot, 'red', true)}${a(215, 515, 131, G.mirror)}
       <div class="cc-t cc-g" style="left:62px;top:668px;width:283px;height:129px;border-radius:65px"></div>
       <div class="cc-a" data-t style="left:90px;top:696px;width:75px;height:75px;background:#f5f5f7">${G.moon}</div><div class="txt" style="left:184px;top:700px;font-size:25px;font-weight:500;line-height:32px;white-space:normal;width:110px">Nicht<br>stören</div>
@@ -451,7 +555,7 @@ window.AOS = window.AOS || {};
     screen.appendChild(cc); panel = cc.querySelector('.panel');
     cc.querySelector('.dim').addEventListener('pointerdown', (e) => { e.stopPropagation(); close(); });
     cc.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => b.classList.toggle('on')));
-    cc.querySelector('.pp').parentNode.addEventListener('click', (e) => { const p = cc.querySelector('.pp'); p.innerHTML = p.dataset.p ? '<path d="M8 4l38 23L8 50z"/>' : '<rect x="9" y="5" width="11" height="44" rx="3"/><rect x="30" y="5" width="11" height="44" rx="3"/>'; p.dataset.p = p.dataset.p ? '' : '1'; });
+    cc.querySelector('.pp').addEventListener('click', () => { const p = cc.querySelector('.pp'); p.dataset.p = p.dataset.p ? '' : '1'; p.innerHTML = p.dataset.p ? '<svg viewBox="0 0 24 24" width="54" height="54"><rect x="6" y="4.500" width="4.200" height="15" rx="1.300" fill="currentColor"/><rect x="13.800" y="4.500" width="4.200" height="15" rx="1.300" fill="currentColor"/></svg>' : g('play.fill', 54); });
     slider(cc.querySelector('#slB'), 0.85, (v) => { dimmer.style.opacity = (1 - v) * 0.5; });
     slider(cc.querySelector('#slV'), 0.3, () => {});
   }
@@ -551,11 +655,7 @@ window.AOS = window.AOS || {};
   }
 
   /* ============================ Statusleiste ============================ */
-  const SVG = {
-    moon: '<svg width="13" height="14" viewBox="0 0 13 14"><path d="M12 9.6A6 6 0 0 1 4.3.9a.4.4 0 0 0-.5-.5A6.6 6.6 0 1 0 12.5 10a.4.4 0 0 0-.5-.4z"/></svg>',
-    rot: '<svg width="17" height="17" viewBox="0 0 17 17"><path d="M8.5 1.2a7.3 7.3 0 1 0 5.2 12.5l-1.2-1.2A5.6 5.6 0 1 1 8.5 2.9c1 0 1.9.3 2.7.7L9.9 5l5 .6-.6-5-1.5 1.4A7.2 7.2 0 0 0 8.5 1.2z" opacity=".95"/><rect x="6.2" y="7.9" width="4.6" height="3.7" rx=".9"/><path d="M7.1 7.9V6.8a1.4 1.4 0 0 1 2.8 0v1.1" fill="none" stroke="#fff" stroke-width="1"/></svg>',
-    wifi: '<svg width="18" height="13" viewBox="0 0 18 13"><path d="M9 2.6c2.6 0 4.9 1 6.6 2.7l1.1-1.2A11.3 11.3 0 0 0 9 .9C6 .9 3.3 2 1.3 4.1l1.1 1.2A9.3 9.3 0 0 1 9 2.6z"/><path d="M9 6.3c1.6 0 3 .6 4.1 1.7l1.1-1.2A7.6 7.6 0 0 0 9 4.6c-2.1 0-4 .8-5.2 2.2L4.9 8A5.7 5.7 0 0 1 9 6.3z"/><path d="M9 10c.8 0 1.5.3 2.1.8L9 13 6.9 10.8c.6-.5 1.3-.8 2.1-.8z"/></svg>',
-  };
+  const SVG = { moon: A.sym('moon.fill', 14), rot: A.sym('lock.rotation', 17), wifi: A.sym('wifi', 19) };
   function buildStatus() {
     const sb = $('#statusbar');
     sb.innerHTML = `<div class="l"><span id="sbT"></span><span id="sbD"></span><span id="sbA"></span></div>
@@ -577,10 +677,10 @@ window.AOS = window.AOS || {};
   function buildLock() {
     lockEl.innerHTML = `<div class="lk-bg"></div><div class="lk-ui">
       <div class="touchid"><i></i><span>Touch ID</span></div>
-      <svg class="lk-lock" viewBox="0 0 18 22"><rect x="1.5" y="9" width="15" height="12" rx="3" fill="#fff"/><path d="M4.6 9V6.2a4.4 4.4 0 0 1 8.8 0V9" fill="none" stroke="#fff" stroke-width="2"/></svg>
+      ${A.sym('lock.fill', 22, 'position:absolute;left:50%;top:24px;margin-left:-11px')}
       <div class="lk-hint">Zum Entsperren nach oben streichen</div>
       <div class="lk-clock"></div>
-      <div class="lk-dnd"><svg width="22" height="22" viewBox="0 0 13 14" fill="#fff"><path d="M12 9.6A6 6 0 0 1 4.3.9a.4.4 0 0 0-.5-.5A6.6 6.6 0 1 0 12.5 10a.4.4 0 0 0-.5-.4z"/></svg>Nicht stören</div>
+      <div class="lk-dnd">${A.sym('moon.fill', 22)}Nicht stören</div>
       <div class="lk-sup">${A.config.lockFooter}</div>
       <div class="lk-bar"></div></div>`;
     lockUI = lockEl.querySelector('.lk-ui'); lockBg = lockEl.querySelector('.lk-bg');
@@ -888,7 +988,7 @@ window.AOS = window.AOS || {};
   .ph-list{position:absolute;left:0;right:0;top:0;padding:92px 20px 40px}
   .ph-it{display:flex;align-items:center;gap:13px;height:48px;padding:0 15px;border-radius:16px;font-size:18px;cursor:pointer;color:#fff}
   .ph-it.sel{background:rgba(255,255,255,.1)}
-  .ph-it svg{width:26px;height:26px;flex:none;fill:none;stroke:#0a84ff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .ph-it svg{width:26px;height:26px;flex:none;color:#0a84ff}
   .ph-sec{display:flex;justify-content:space-between;align-items:center;height:48px;padding:0 15px;font-size:18px;color:rgba(235,235,245,.55);font-weight:500;margin-top:8px}
   .ph-main{position:absolute;left:328px;right:0;top:0;bottom:0;overflow:hidden;background:#000}
   .ph-vp{position:absolute;inset:0;overflow:hidden}
@@ -909,20 +1009,20 @@ window.AOS = window.AOS || {};
 
   const ic = (d) => `<svg viewBox="0 0 26 26">${d}</svg>`;
   const SIDE = [
-    ['Mediathek', ic('<rect x="3" y="5" width="16" height="13" rx="2.5"/><path d="M7 3h14a2 2 0 0 1 2 2v11M3 15l5-4 4 3 3-2 4 3"/><circle cx="8" cy="9.5" r="1.2"/>')],
-    ['Sammlungen', ic('<rect x="3" y="8" width="20" height="14" rx="3"/><path d="M6 4.5h14M8 1.5h10"/>')],
+    ['Mediathek', A.sym('photo.on.rectangle', 26)],
+    ['Sammlungen', A.sym('rectangle.stack', 26)],
     ['__', 'Angepinnt'],
-    ['Favoriten', ic('<path d="M13 22S3 15.5 3 9a5 5 0 0 1 10-1.5A5 5 0 0 1 23 9c0 6.500-10 13-10 13z"/>')],
-    ['Zuletzt gesichert', ic('<path d="M7 20a5 5 0 0 1-.7-9.900 6.500 6.500 0 0 1 12.500 1.500A4 4 0 0 1 18 20"/><path d="M13 10v8m-3-3l3 3 3-3"/>')],
-    ['Karte', ic('<path d="M3 6l6-2.500 8 3L23 4v16l-6 2.500-8-3L3 22zM9 3.500v16M17 6.500v16"/>')],
-    ['Videos', ic('<rect x="3" y="6" width="14" height="14" rx="3"/><path d="M17 11l6-3v10l-6-3"/>')],
-    ['Bildschirmfotos', ic('<path d="M3 8V5a2 2 0 0 1 2-2h3M18 3h3a2 2 0 0 1 2 2v3M23 18v3a2 2 0 0 1-2 2h-3M8 23H5a2 2 0 0 1-2-2v-3"/><rect x="6" y="8" width="14" height="10" rx="2"/><circle cx="13" cy="13" r="2.500"/>')],
-    ['Personen & Haustiere', ic('<circle cx="13" cy="13" r="10"/><circle cx="13" cy="10.500" r="3.500"/><path d="M6.500 19.500c1.500-3 4-4 6.500-4s5 1 6.500 4"/>')],
-    ['Zuletzt gelöscht', ic('<path d="M4 7h18M10 7V4h6v3M6 7l1 15h12l1-15M10.500 11v7M15.500 11v7"/>'), true],
+    ['Favoriten', A.sym('heart', 26)],
+    ['Zuletzt gesichert', A.sym('tray.arrow.down.clock', 26)],
+    ['Karte', A.sym('map', 26)],
+    ['Videos', A.sym('video', 26)],
+    ['Bildschirmfotos', A.sym('camera.viewfinder', 26)],
+    ['Personen & Haustiere', A.sym('person.crop.circle', 26)],
+    ['Zuletzt gelöscht', A.sym('trash', 26), true],
     ['__', 'Alben', 1], ['__', 'Medienarten', 1], ['__', 'Sonstige', 1],
   ];
-  const lockI = '<svg width="16" height="16" viewBox="0 0 16 16" style="margin-left:auto;fill:rgba(235,235,245,.5)"><rect x="2" y="7" width="12" height="8" rx="2"/><path d="M4.500 7V5a3.500 3.500 0 0 1 7 0v2" fill="none" stroke="rgba(235,235,245,.5)" stroke-width="1.600"/></svg>';
-  const chev = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="rgba(235,235,245,.5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5l4 4 4-4"/></svg>';
+  const lockI = A.sym('lock.fill', 16, 'margin-left:auto;color:rgba(235,235,245,.5)');
+  const chev = A.sym('chevron.down', 15, 'color:rgba(235,235,245,.5)');
 
   function tileBg(n) {
     let s = (n * 9301 + 49297) % 233280; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
@@ -937,10 +1037,10 @@ window.AOS = window.AOS || {};
   A.registerApp({ id: 'photos', name: 'Fotos', icon: 'photos', mount(root) {
     root.innerHTML = `<div class="ph">
       <div class="ph-side"><div class="ph-list"></div>
-        <div class="ph-top"><span class="btn-glass">Bearbeiten</span><span class="btn-glass sq"><svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="#0a84ff" stroke-width="2"><rect x="2" y="2" width="22" height="18" rx="4"/></svg></span></div></div>
+        <div class="ph-top"><span class="btn-glass">Bearbeiten</span><span class="btn-glass sq">${A.sym('sidebar.left',24,'color:#0a84ff')}</span></div></div>
       <div class="ph-main"><div class="ph-vp"><div class="ph-grid"></div></div><div class="ph-fade"></div>
         <div class="ph-title"><h1>Mediathek</h1><p>98 Fotos</p></div>
-        <div class="ph-tools"><span class="btn-glass sq"><svg width="24" height="20" viewBox="0 0 24 20" stroke="#0a84ff" stroke-width="2" stroke-linecap="round"><path d="M3 4h18M6 10h12M10 16h4"/></svg></span><span class="btn-glass">Auswählen</span><span class="btn-glass sq"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#0a84ff" stroke-width="2.200" stroke-linecap="round"><circle cx="9.500" cy="9.500" r="6.500"/><path d="M14.500 14.500L20 20"/></svg></span></div>
+        <div class="ph-tools"><span class="btn-glass sq">${A.sym('line.3.horizontal.decrease',24,'color:#0a84ff')}</span><span class="btn-glass">Auswählen</span><span class="btn-glass sq">${A.sym('magnifyingglass',24,'color:#0a84ff')}</span></div>
         <div class="ph-seg"><b></b><span>Jahre</span><span>Monate</span><span class="on">Alle Fotos</span></div></div></div>`;
     const list = root.querySelector('.ph-list'), grid = root.querySelector('.ph-grid'), vp = root.querySelector('.ph-vp');
     let g = ''; for (let i = 0; i < 98; i++) g += `<i style="background:${tileBg(i)}"></i>`; grid.innerHTML = g;
@@ -985,7 +1085,7 @@ window.AOS = window.AOS || {};
   .st-row .val{margin-left:auto;color:rgba(235,235,245,.55);font-size:17px}
   .st-row.sel .val{color:rgba(255,255,255,.85)}
   .tile{width:29px;height:29px;border-radius:7px;display:grid;place-items:center;flex:none}
-  .tile svg{width:19px;height:19px;fill:#fff}
+  .tile svg{width:19px;height:19px;color:#fff}
   .st-det{position:absolute;left:317px;right:0;top:0;bottom:0;overflow:hidden;background:#000}
   .st-pg{position:absolute;inset:0;background:#000;overflow:hidden}
   .st-in{padding:116px 34px 80px;width:100%}
@@ -994,7 +1094,7 @@ window.AOS = window.AOS || {};
   .st-back{position:absolute;left:24px;top:40px;z-index:6;color:#0a84ff;font-size:18px;display:flex;align-items:center;gap:4px;cursor:pointer}
   .st-hd{background:#1c1c1e;border-radius:34px;padding:26px 30px 28px;margin-bottom:34px}
   .st-hd .big{width:100px;height:100px;border-radius:22px;margin-bottom:22px;display:grid;place-items:center}
-  .st-hd .big svg{width:62px;height:62px;fill:#fff}
+  .st-hd .big svg{width:62px;height:62px;color:#fff}
   .st-hd h2{margin:0 0 6px;font-size:24px;font-weight:700}
   .st-hd p{margin:0;font-size:19px;line-height:1.35;color:rgba(235,235,245,.6)}
   .st-card{background:#1c1c1e;border-radius:28px;margin-bottom:34px;overflow:hidden}
@@ -1008,27 +1108,10 @@ window.AOS = window.AOS || {};
   .st-foot{font-size:14px;color:rgba(235,235,245,.5);padding:0 20px;margin:-22px 0 30px;line-height:1.35}`;
   const sty = document.createElement('style'); sty.textContent = CSS; document.head.appendChild(sty);
 
-  const G = {
-    gear: '<circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2.6 2.6"/><circle cx="12" cy="12" r="5.5"/>',
-    plane: '<path d="M21 14v-2l-8-5V3.500a1.500 1.500 0 0 0-3 0V7l-8 5v2l8-2.500V17l-2 1.500V20l3.500-1 3.500 1v-1.500L13 17v-5.500z"/>',
-    wifi: '<path d="M12 6c3.400 0 6.400 1.300 8.600 3.500l1.400-1.500A14 14 0 0 0 12 4 14 14 0 0 0 2 8l1.400 1.500A12 12 0 0 1 12 6zm0 5c2.100 0 4 .8 5.400 2.100l1.400-1.500A9.500 9.500 0 0 0 12 9a9.500 9.500 0 0 0-6.800 2.600l1.400 1.500A7.500 7.500 0 0 1 12 11zm0 5a3.800 3.800 0 0 1 2.400 1l-2.400 2.500L9.600 17A3.800 3.800 0 0 1 12 16z"/>',
-    bt: '<path d="M7 7l10 10-5 4V3l5 4L7 17" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>',
-    batt: '<rect x="2" y="7" width="18" height="10" rx="3"/><rect x="21" y="10" width="2" height="4" rx="1"/>',
-    access: '<circle cx="12" cy="12" r="9.500" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="7.500" r="1.600"/><path d="M6.500 10h11M12 10v4l-2.500 4.500M12 14l2.500 4.500" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/>',
-    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2 2M17 17l2 2M4.900 19l2-2M17 7l2-2" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
-    pencil: '<path d="M4 20l1-5L16 4l4 4L9 19z"/>',
-    cam: '<path d="M8 6l1.500-2h5L16 6h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3.500" fill="#555"/>',
-    ctrl: '<rect x="3" y="5" width="18" height="5" rx="2.500"/><rect x="3" y="14" width="18" height="5" rx="2.500"/><circle cx="16" cy="7.500" r="1.800" fill="#555"/><circle cx="8" cy="16.500" r="1.800" fill="#555"/>',
-    grid: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
-    lock: '<rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7.500 10V7.500a4.500 4.500 0 0 1 9 0V10" fill="none" stroke="#fff" stroke-width="2"/>',
-    hand: '<path d="M12 22c-4 0-7-3-7-7V9l2-1v-3a1.500 1.500 0 0 1 3 0V4a1.500 1.500 0 0 1 3 0v1a1.500 1.500 0 0 1 3 0v6l1.500-2.500 1.500 1c-1 2-1.500 4-1.500 6 0 4-2.500 6.500-5.500 6.500z"/>',
-    info: '<rect x="6" y="2" width="12" height="20" rx="2.500" fill="none" stroke="#fff" stroke-width="2"/>',
-    dl: '<path d="M12 3v12m-4-4l4 4 4-4M4 20h16" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>',
-    disk: '<rect x="3" y="8" width="18" height="10" rx="3"/><path d="M6 5h12l3 3H3z"/>',
-    dot: '<circle cx="12" cy="12" r="6"/>',
-  };
+  const GMAP = { gear: 'gearshape', plane: 'airplane', wifi: 'wifi', bt: 'bluetooth', batt: 'battery.100', access: 'accessibility', sun: 'sun.max.fill', pencil: 'pencil.tip', cam: 'camera.fill', ctrl: 'switch.2', grid: 'square.grid.2x2.fill', lock: 'lock.fill', hand: 'hand.raised.fill', info: 'iphone', dl: 'arrow.down.circle', disk: 'ipad', dot: 'circle.fill', airdrop: 'airplayaudio' };
+  const G = new Proxy({}, { get: (_, k) => A.symInner(GMAP[k] || 'iphone') });
   const tile = (c, g) => `<div class="tile" style="background:${c}"><svg viewBox="0 0 24 24">${G[g] || G.dot}</svg></div>`;
-  const chev = '<span class="chev"><svg width="10" height="17" viewBox="0 0 10 17" fill="none" stroke="rgba(235,235,245,.35)" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l6.500 6.500L2 15"/></svg></span>';
+  const chev = '<span class="chev">' + A.sym('chevron.right', 15, 'color:rgba(235,235,245,.35)') + '</span>';
   const gray = 'linear-gradient(#a0a0a6,#7a7a80)';
 
   const SIDE = [
@@ -1039,7 +1122,7 @@ window.AOS = window.AOS || {};
   const PAGES = {
     general: { head: { c: gray, g: 'gear', t: 'Allgemein', d: 'Verwalte Konfiguration und Einstellungen allgemein für das iPad, wie Softwareupdates, Gerätesprache, AirDrop und mehr.' },
       groups: [[{ t: 'Info', c: gray, g: 'info', to: 'info' }, { t: 'Softwareupdate', c: gray, g: 'gear', to: 'update' }, { t: 'iPad-Speicher', c: gray, g: 'disk', to: 'storage' }],
-        [{ t: 'AppleCare & Garantie', c: '#ff3b30', g: 'dot' }], [{ t: 'AirDrop', c: '#0a84ff', g: 'wifi' }, { t: 'AirPlay & Integration', c: '#0a84ff', g: 'grid' }, { t: 'Bildschirmfoto', c: gray, g: 'cam' }],
+        [{ t: 'AppleCare & Garantie', c: '#ff3b30', g: 'dot' }], [{ t: 'AirDrop', c: '#0a84ff', g: 'airdrop' }, { t: 'AirPlay & Integration', c: '#0a84ff', g: 'grid' }, { t: 'Bildschirmfoto', c: gray, g: 'cam' }],
         [{ t: 'Hintergrundaktualisierung', c: gray, g: 'gear' }, { t: 'Datum & Uhrzeit', c: gray, g: 'dot' }, { t: 'Tastatur', c: gray, g: 'dot' }, { t: 'Sprache & Region', c: '#0a84ff', g: 'dot' }]] },
     info: { title: 'Info', groups: [[{ t: 'Name', val: 'iPad' }, { t: 'iPadOS-Version', val: '26.1' }, { t: 'Modellname', val: 'iPad Pro 11 Zoll (M4)' }, { t: 'Modellnummer', val: 'MVV93FD/A' }, { t: 'Seriennummer', val: 'F9XQ2LK7H4' }], [{ t: 'Kapazität', val: '256 GB' }, { t: 'Verfügbar', val: '131,4 GB' }]] },
     update: { title: 'Softwareupdate', groups: [[{ t: 'Automatische Updates', val: 'Ein' }], [{ t: 'iPadOS 26.1', val: 'Aktuell' }]], foot: 'iPadOS ist auf dem neuesten Stand.' },
@@ -1058,7 +1141,7 @@ window.AOS = window.AOS || {};
 
   A.registerApp({ id: 'settings', name: 'Einstellungen', icon: 'settings', mount(root) {
     root.innerHTML = `<div class="st"><div class="st-side"><div class="st-sl">
-      <div class="st-search"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round"><circle cx="9.500" cy="9.500" r="6.500"/><path d="M14.500 14.500L20 20"/></svg><span style="flex:1">Suchen</span><svg width="16" height="22" viewBox="0 0 16 22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="4.500" y="1.500" width="7" height="12" rx="3.500" fill="#fff"/><path d="M1.500 10a6.500 6.500 0 0 0 13 0M8 16.500V20"/></svg></div>
+      <div class="st-search">${A.sym('magnifyingglass',22,'color:#fff')}<span style="flex:1">Suchen</span>${A.sym('mic.fill',20,'color:#fff')}</div>
       <div class="st-acc"><div class="av"><svg width="26" height="26" viewBox="0 0 24 24" fill="#0a84ff"><circle cx="12" cy="8" r="4.500"/><path d="M3.500 21c1-5 4.500-7 8.500-7s7.500 2 8.500 7z"/></svg></div><div><b>Apple Account</b><span>Melde dich an, um auf deine iCloud-Daten, den App Store, Apple-Dienste und mehr zuzugreifen.</span></div></div></div></div>
       <div class="st-det"></div></div>`;
     const sl = root.querySelector('.st-sl'), det = root.querySelector('.st-det'), sideEl = root.querySelector('.st-side');
@@ -1080,7 +1163,7 @@ window.AOS = window.AOS || {};
       });
       if (spec.foot) inn.insertAdjacentHTML('beforeend', `<div class="st-foot">${spec.foot}</div>`);
       pg.appendChild(inn);
-      if (!isRoot) pg.insertAdjacentHTML('beforeend', `<div class="st-nav"><div class="t">${spec.title}</div></div><div class="st-back"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="#0a84ff" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 10l8 8"/></svg>Zurück</div>`);
+      if (!isRoot) pg.insertAdjacentHTML('beforeend', `<div class="st-nav"><div class="t">${spec.title}</div></div><div class="st-back">${A.sym('chevron.left',22)}Zurück</div>`);
       pg.scroller = new A.Scroller(pg, { axis: 'y', content: inn });
       return pg;
     }
@@ -1180,18 +1263,18 @@ window.AOS = window.AOS || {};
 
   A.registerApp({ id: 'safari', name: 'Safari', icon: 'safari', mount(root) {
     root.innerHTML = `<div class="sf">
-      <div class="sf-side"><div class="hd"><span class="btn-glass sq"><svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2L3 11l8 9"/></svg></span><span class="tt">Verlauf</span><span class="btn-glass sq">${ic('<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>')}</span><span class="btn-glass sq sf-tg">${ic('<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M9 4v16"/>')}</span></div>
-        <div class="sf-sq"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round"><circle cx="10" cy="10" r="6.500"/><path d="M15 15l6 6"/></svg><span style="flex:1">wetter</span><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="#fff"/><path d="M9 9l8 8M17 9l-8 8" stroke="#222" stroke-width="2.200" stroke-linecap="round"/></svg></div>
+      <div class="sf-side"><div class="hd"><span class="btn-glass sq">${A.sym('chevron.left',22)}</span><span class="tt">Verlauf</span><span class="btn-glass sq">${A.sym('ellipsis',24)}</span><span class="btn-glass sq sf-tg">${A.sym('sidebar.left',24)}</span></div>
+        <div class="sf-sq">${A.sym('magnifyingglass',22)}<span style="flex:1">wetter</span>${A.sym('xmark.circle.fill',26,'color:#fff')}</div>
         <div class="sf-hl"><div class="in"></div></div></div>
       <div class="sf-main">
-        <div class="sf-tb"><span class="btn-glass sq sf-open">${ic('<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M9 4v16"/>')}</span><span class="btn-glass sq" style="opacity:.45">${ic('<path d="M15 4l-8 8 8 8"/>')}</span>
-          <div class="sf-url"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(235,235,245,.6)" stroke-width="2.200" stroke-linecap="round"><circle cx="10" cy="10" r="6.500"/><path d="M15 15l6 6"/></svg><input placeholder="Website suchen oder öffnen" spellcheck="false" autocapitalize="off"><svg width="18" height="24" viewBox="0 0 18 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="5.500" y="2" width="7" height="12" rx="3.500" fill="#fff"/><path d="M2 11a7 7 0 0 0 14 0M9 18v4"/></svg></div>
-          <div class="sf-right"><span>${ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v8m-3.500-3.500L12 15l3.500-3.500"/>')}</span><span style="opacity:.45">${ic('<path d="M12 3v12M8 7l4-4 4 4M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/>')}</span><span>${ic('<path d="M12 4v16M4 12h16"/>')}</span><span>${ic('<rect x="7" y="3" width="14" height="14" rx="3"/><path d="M4 7v10a4 4 0 0 0 4 4h10"/>')}</span></div></div>
+        <div class="sf-tb"><span class="btn-glass sq sf-open">${A.sym('sidebar.left',24)}</span><span class="btn-glass sq" style="opacity:.45">${A.sym('chevron.left',24)}</span>
+          <div class="sf-url">${A.sym('magnifyingglass',22,'color:rgba(235,235,245,.6)')}<input placeholder="Website suchen oder öffnen" spellcheck="false" autocapitalize="off">${A.sym('mic.fill',22)}</div>
+          <div class="sf-right"><span>${A.sym('arrow.down.circle',24)}</span><span style="opacity:.45">${A.sym('square.and.arrow.up',24)}</span><span>${A.sym('plus',24)}</span><span>${A.sym('square.on.square',24)}</span></div></div>
         <div class="sf-tabs"></div>
         <div class="sf-vp"><div class="sf-in">
           <div class="sf-card"><div class="sf-art"><b style="left:50px;top:42px;width:240px;height:130px;opacity:.55;transform:scale(.96)"></b><b style="left:30px;top:62px;width:240px;height:130px;opacity:.8;background:linear-gradient(135deg,#e99a7e,#9a7ac4)"></b><b style="left:10px;top:82px;width:240px;height:120px;background:linear-gradient(180deg,#8fa7ff,#4e8be0 60%,#2d6aa8)"></b></div>
             <div class="tx"><h3>Startseite</h3><p>Personalisiere deinen Hintergrund und die Abschnitte, die beim Erstellen neuer Tabs angezeigt werden.</p><span class="sf-btn">Startseite anpassen</span></div>
-            <div class="sf-x"><svg width="14" height="14" viewBox="0 0 14 14" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></div></div>
+            <div class="sf-x">${A.sym('xmark',14)}</div></div>
           <div class="sf-h">Favoriten</div><div class="sf-fav"></div>
           <div class="sf-h" style="margin-top:36px">Vorschläge</div><div class="sf-sug"></div>
           <div class="sf-h">Datenschutzbericht</div><div style="height:120px;border-radius:24px;background:#2c2c2e;margin-bottom:20px"></div>
@@ -1202,7 +1285,7 @@ window.AOS = window.AOS || {};
     $('.sf-fav').innerHTML = FAV.map(([n, bg, t, col]) => `<div><i style="background:${bg};color:${col || '#fff'}">${t}</i>${n}</div>`).join('');
     $('.sf-sug').innerHTML = SUG.map(([t, u, d, bg, fg, thb]) => `<div class="sf-s" style="background:${bg};color:${fg}"><div class="th" style="background:${thb}">${t.split(' ')[0].slice(0, 9)}</div><div class="in"><b>${t}</b><span>${u}</span><em>${d}</em></div></div>`).join('');
     $('.sf-tabs').innerHTML = TABS.map(([f, t]) => `<div class="sf-tab"><i>${f}</i>${t}</div>`).join('') + '<div class="sf-tab on"><i>✕</i>Startseite</div>';
-    $('.sf-hl .in').innerHTML = HIST.map(([t, u, f]) => t === '__' ? `<div class="sf-day">${u}<svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="rgba(235,235,245,.5)" stroke-width="2" stroke-linecap="round"><path d="M2 2l6 6 6-6"/></svg></div>` : `<div class="sf-hi"><i>${f}</i><div><b>${t}</b><span>${u}</span></div></div>`).join('');
+    $('.sf-hl .in').innerHTML = HIST.map(([t, u, f]) => t === '__' ? `<div class="sf-day">${u}${A.sym('chevron.down',16,'color:rgba(235,235,245,.5)')}</div>` : `<div class="sf-hi"><i>${f}</i><div><b>${t}</b><span>${u}</span></div></div>`).join('');
     new A.Scroller($('.sf-vp'), { axis: 'y', content: $('.sf-in') });
     new A.Scroller($('.sf-hl'), { axis: 'y', content: $('.sf-hl .in'), max: () => Math.max(0, $('.sf-hl .in').offsetHeight - 688) });
     // Seitenleiste ein/aus mit Feder
