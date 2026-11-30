@@ -49,7 +49,8 @@ window.AOS = window.AOS || {};
   };
   // Echte Icon-Bilder (von dir geliefert) haben Vorrang vor den gezeichneten SVGs.
   // Neues Icon hinzufügen: Datei nach assets/icons/ legen und hier eintragen.
-  A.IMG = { safari: ['assets/icons/safari.png', 1.03], camera: ['assets/icons/camera.png', 1.03], photos: ['assets/icons/photos.png', 1.03], settings: ['assets/icons/settings.jpg', 1.1] };
+  A.IMG = { safari: ['assets/icons/safari.png', 1.03], camera: ['assets/icons/camera.png', 1.03], photos: ['assets/icons/photos.png', 1.03], settings: ['assets/icons/settings.jpg', 1.1], store: ['assets/icons/store.jpg', 1.0],
+    voice: ['assets/icons/voice.png', 1.03], facetime: ['assets/icons/facetime.png', 1.03], health: ['assets/icons/health.png', 1.03], stocks: ['assets/icons/stocks.png', 1.03], tv: ['assets/icons/tv.png', 1.03], books: ['assets/icons/books.png', 1.03], shortcuts: ['assets/icons/shortcuts.png', 1.03], magnifier: ['assets/icons/magnifier.png', 1.03], notes: ['assets/icons/notes.png', 1.03], translate: ['assets/icons/translate.png', 1.03], tips: ['assets/icons/tips.png', 1.03], contacts: ['assets/icons/contacts.png', 1.03], calculator: ['assets/icons/calculator.png', 1.03], weather: ['assets/icons/weather.png', 1.03], maps: ['assets/icons/maps.png', 1.03], files: ['assets/icons/files.png', 1.03], reminders: ['assets/icons/reminders.png', 1.03], music: ['assets/icons/music.png', 1.03], mail: ['assets/icons/mail.png', 1.03], messages: ['assets/icons/messages.png', 1.03] };
   A.icon = (name) => {
     if (A.IMG[name]) { const [src, z] = A.IMG[name]; return `<img src="${src}" alt="" draggable="false" style="display:block;width:100%;height:100%;object-fit:cover;transform:scale(${z});pointer-events:none">`; } const f = ICONS[name] || ICONS.placeholder; const i = ++uid; return `<svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${f(i)}</svg>`; };
 })(window.AOS);
