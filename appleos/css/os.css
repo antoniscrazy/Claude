@@ -1,8 +1,10 @@
+@font-face{font-family:"SF Pro";src:url(../assets/fonts/SF-Pro.woff2) format("woff2");font-weight:1 1000;font-stretch:30% 150%;font-display:swap}
+@font-face{font-family:"SF Pro Rounded";src:url(../assets/fonts/SF-Pro-Rounded-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
 /* AppleOS · os.css — iPadOS 26 (Dark) · Bildschirm 1210×834 pt (iPad Pro 11") */
 :root{
   --W:1210px; --H:834px; --bz:22px;
-  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter","Helvetica Neue",Arial,sans-serif;
-  --rounded:ui-rounded,"SF Pro Rounded","Nunito","Varela Round",-apple-system,"Inter",sans-serif;
+  --font:"SF Pro",-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter","Helvetica Neue",Arial,sans-serif;
+  --rounded:"SF Pro Rounded",ui-rounded,"Nunito","Varela Round",-apple-system,"Inter",sans-serif;
   --blue:#0a84ff; --green:#30d158; --label2:rgba(235,235,245,.6); --label3:rgba(235,235,245,.3);
   --cell:#1c1c1e; --sep:rgba(84,84,88,.65);
   --glass:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.07));
