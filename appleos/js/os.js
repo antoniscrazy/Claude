@@ -5,7 +5,7 @@
 window.AOS = window.AOS || {};
 (function (A) {
   const W = 1210, H = 834, ICON_R = 15.7, SCR_R = 24;
-  const { clamp, lerp } = A;
+  const { clamp, lerp, rub, CFG } = A;
   const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
   const $ = (s) => document.querySelector(s);
   A.W = W; A.H = H;
@@ -16,6 +16,7 @@ window.AOS = window.AOS || {};
   A.registerApp = (d) => { A.apps[d.id] = d; };
   const NAMES = { files: 'Dateien', reminders: 'Erinnerungen', maps: 'Karten', photos: 'Fotos', camera: 'Kamera', settings: 'Einstellungen', safari: 'Safari', weather: 'Wetter', clock: 'Uhr', calculator: 'Rechner', notes: 'Notizen', music: 'Musik', mail: 'Mail', calendar: 'Kalender', store: 'App Store',
     messages: 'Nachrichten', facetime: 'FaceTime', contacts: 'Kontakte', tips: 'Tipps', translate: 'Übersetzen', magnifier: 'Lupe', shortcuts: 'Kurzbefehle', books: 'Bücher', podcasts: 'Podcasts', tv: 'TV', stocks: 'Aktien', voice: 'Sprachmemos', health: 'Health' };
+  A.NAMES = NAMES;
   const nameOf = (id) => (A.apps[id] && A.apps[id].name) || NAMES[id] || id;
 
   let screen, homeEl, appsEl, switcherEl, lockEl, lockUI, lockBg, pager, track, dotsEl;
@@ -32,28 +33,6 @@ window.AOS = window.AOS || {};
     const k = Math.min((innerWidth - pad * 2) / (W + bz * 2), (innerHeight - pad * 2) / (H + bz * 2));
     dev.style.transform = `translate(-50%,-50%) scale(${k})`; A.scale = k;
   }
-  /** Pointer-Drag-Helfer mit Geschwindigkeit (px/ms in Bildschirm-Punkten) */
-  function drag(e, fn) {
-    const id = e.pointerId, x0 = e.clientX, y0 = e.clientY, k = () => A.scale;
-    const S = [{ t: e.timeStamp, x: x0, y: y0 }];
-    try { screen.setPointerCapture(id); } catch (_) {}
-    const mv = (ev) => {
-      if (ev.pointerId !== id) return;
-      S.push({ t: ev.timeStamp, x: ev.clientX, y: ev.clientY });
-      while (S.length > 2 && ev.timeStamp - S[0].t > 100) S.shift();
-      fn.move && fn.move((ev.clientX - x0) / k(), (ev.clientY - y0) / k(), ev);
-    };
-    const up = (ev) => {
-      if (ev.pointerId !== id) return;
-      screen.removeEventListener('pointermove', mv); screen.removeEventListener('pointerup', up); screen.removeEventListener('pointercancel', up);
-      const a = S[0], b = S[S.length - 1], dt = Math.max(1, b.t - a.t);
-      let vx = (b.x - a.x) / k() / dt, vy = (b.y - a.y) / k() / dt;
-      if (ev.timeStamp - b.t > 90) { vx = 0; vy = 0; }
-      fn.end && fn.end(vx, vy, (ev.clientX - x0) / k(), (ev.clientY - y0) / k());
-    };
-    screen.addEventListener('pointermove', mv); screen.addEventListener('pointerup', up); screen.addEventListener('pointercancel', up);
-  }
-
   /* ============================ Statusleiste ============================ */
   const SVG = { moon: A.sym('moon.fill', 14), rot: A.sym('lock.rotation', 17), wifi: A.sym('wifi.dim', 19) };
   function buildStatus() {
@@ -91,7 +70,7 @@ window.AOS = window.AOS || {};
     clock.style.backgroundPosition = `0 0,${-0.09 * W}px ${-0.09 * H - top}px`;
     lockEl.querySelector('.touchid i').addEventListener('click', () => unlock(0));
   }
-  let lockAnim = null;
+  const lp = new A.Spring(0, () => setLock(lp.x), 0.1);          // Entsperr-Fortschritt in pt (0 = gesperrt)
   function setLock(up) {
     const u = clamp(up / (H * 0.6), 0, 1);
     lockUI.style.transform = `translate3d(0,${-up}px,0) scale(${1 - 0.04 * u})`;
@@ -99,34 +78,18 @@ window.AOS = window.AOS || {};
     lockBg.style.opacity = 1 - clamp((u - 0.15) / 0.6, 0, 1);
     homeEl.style.opacity = u; homeEl.style.transform = `scale(${lerp(1.12, 1, u)})`;
     lockEl.style.pointerEvents = u > 0.98 ? 'none' : 'auto';
-    lockEl._up = up;
   }
-  function lockSpring(to, vel, resp, damp, done) {
-    if (lockAnim) lockAnim.stop();
-    lockAnim = A.spring({ from: lockEl._up || 0, to, velocity: vel, response: resp, damping: damp, eps: 0.1, onUpdate: setLock, onEnd: () => { lockAnim = null; done && done(); } });
-  }
-  function unlock(vy) {
+  function unlock() {
     if (mode !== 'lock') return; mode = 'anim';
-    lockSpring(H * 0.85, Math.max(0, -vy * 1000), 0.46, 1, () => { lockEl.style.display = 'none'; mode = 'home'; });
+    lp.to(H * 0.85, { om: 15, ze: 1, cb: () => { lockEl.style.display = 'none'; mode = 'home'; } });
   }
-  function relock(vy) { lockSpring(0, -vy * 1000, 0.5, 0.82, () => { mode = 'lock'; }); }
+  function lockBounce() { lp.set(0); lp.v = 520; lp.to(0, { om: 15, ze: 0.42 }); }
   A.lock = function () {
     if (mode === 'lock') return;
-    wins.forEach((w) => { w.el.style.display = 'none'; }); active = null; setSbApp('');
-    lockEl.style.display = 'block'; lockEl._up = H * 0.85; setLock(H * 0.85); mode = 'anim';
-    lockSpring(0, 0, 0.5, 0.9, () => { mode = 'lock'; });
+    wins.forEach((w) => w.set({ o: 0 })); setSbApp(''); mru = []; fwd = [];
+    lockEl.style.display = 'block'; lp.set(H * 0.85); mode = 'anim';
+    lp.to(0, { om: 14, ze: 0.9, cb: () => { mode = 'lock'; } });
   };
-  function lockGesture(e) {
-    e.stopPropagation(); if (lockAnim) { lockAnim.stop(); lockAnim = null; }
-    drag(e, {
-      move(dx, dy) { setLock(Math.max(0, -dy)); },
-      end(vx, vy, dx, dy) {
-        const up = -dy;
-        if (up < 6 && Math.abs(dx) < 6) { lockSpring(0, 520, 0.42, 0.42); return; }       // Tippen: Hüpfer
-        if (up > H * 0.26 || (-vy > 0.5 && up > 30)) unlock(vy); else relock(vy);
-      },
-    });
-  }
 
   /* ============================ Homescreen ============================ */
   const cx = (c) => 184 + c * 168.2, cy = (r) => 112 + r * 165.7;
@@ -163,9 +126,9 @@ window.AOS = window.AOS || {};
     rec.addEventListener('click', () => A.toggleSwitcher()); dock.appendChild(rec);
     homeEl.append(pagesEl, dotsEl, dock);
     pager = new A.Scroller(pagesEl, {
-      axis: 'x', content: track, max: () => (PAGES.length - 1) * W, pageSize: W,
-      snap: (pos, v, start) => { const sp = Math.round(start / W); return clamp(Math.round((pos + v * 220) / W), Math.max(0, sp - 1), Math.min(PAGES.length - 1, sp + 1)) * W; },
-      onScroll: (p) => { const n = Math.round(p / W); [...dotsEl.children].forEach((d, i) => d.classList.toggle('on', i === n)); dotsEl.style.opacity = clamp(1 - (p - (PAGES.length - 2) * W) / (W * 0.6), 0, 1); },
+      axis: 'x', content: track, manual: true, rubber: CFG.rubber.page, max: () => (PAGES.length - 1) * W, pageSize: W,
+      snap: (pos, v, start) => { const sp = Math.round(start / W); return clamp(Math.round((pos + v * CFG.project) / W), Math.max(0, sp - 1), Math.min(PAGES.length - 1, sp + 1)) * W; },
+      onScroll: (p) => { const n = clamp(Math.round(p / W), 0, PAGES.length - 1); [...dotsEl.children].forEach((d, i) => d.classList.toggle('on', i === n)); dotsEl.style.opacity = clamp(1 - (p - (PAGES.length - 2) * W) / (W * 0.6), 0, 1); },
     });
   }
   function buildLib(pg) {
@@ -192,189 +155,361 @@ window.AOS = window.AOS || {};
     return d;
   }
 
-  /* ============================ Fenster / Posen ============================ */
-  const FULL = { x: 0, y: 0, w: W, h: H, r: SCR_R, c: 0, op: 1 };
-  const lerpPose = (a, b, t) => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), w: lerp(a.w, b.w, t), h: lerp(a.h, b.h, t), r: Math.max(0, lerp(a.r, b.r, t)), c: lerp(a.c, b.c, t), op: clamp(lerp(a.op, b.op, t), 0, 1) });
-  function setPose(w, p) {
-    w.pose = p;
-    const c = clamp(p.c, 0, 1), lx = lerp(0, (W - H) / 2, c), lw = lerp(W, H, c), s = Math.max(0.001, p.w / lw), lh = p.h / s;
-    w.el.style.transform = `translate3d(${p.x - lx * s}px,${p.y}px,0) scale(${s})`;
-    w.el.style.clipPath = `inset(0px ${W - lx - lw}px ${Math.max(0, H - lh)}px ${lx}px round ${p.r / s}px)`;
-    w.el.style.opacity = p.op;
-    const io = clamp((c - 0.45) / 0.4, 0, 1);
-    w.li.style.cssText = `left:${lx}px;top:0;width:${lw}px;height:${lh}px;opacity:${io};display:${io > 0 ? 'block' : 'none'}`;
+  /* =====================================================================
+     Fenster: Pose = Mittelpunkt, Skalierung, Radius, Deckkraft, Zuschnitt (Icon-Quadrat).
+     Jeder Kanal ist eine eigene Feder: Position und Tempo bleiben bei jedem Zielwechsel erhalten.
+     ===================================================================== */
+  const FULL = { cx: W / 2, cy: H / 2, sc: 1, r: SCR_R, o: 1, k: 0 };
+  const CH = ['cx', 'cy', 'sc', 'r', 'o', 'k'];
+  class Win {
+    constructor(id) {
+      this.id = id; this.name = nameOf(id); this.dying = false; this.drag = 0;
+      this.el = el('div', 'win'); this.wc = el('div', 'wc'); this.li = el('div', 'li', A.icon(id));
+      this.li.style.cssText = `left:${(W - H) / 2}px;top:0;width:${H}px;height:${H}px;display:none`;
+      const root = el('div', 'app-root'); root.style.cssText = 'position:absolute;inset:0;background:#000'; this.wc.appendChild(root); this.root = root;
+      this.el.append(this.wc, this.li); appsEl.appendChild(this.el);
+      const u = () => this.render();
+      this.cx = new A.Spring(W / 2, u, 0.05); this.cy = new A.Spring(H / 2, u, 0.05); this.sc = new A.Spring(1, u, 0.0005);
+      this.r = new A.Spring(SCR_R, u, 0.05); this.o = new A.Spring(0, u, 0.002); this.k = new A.Spring(0, u, 0.002);
+      this.slot = new A.Spring(0, () => layoutCards(), 0.001); this.trk = { cx: new A.Tracker(), cy: new A.Tracker(), sc: new A.Tracker() };
+      const def = A.apps[id];
+      if (def && def.mount) def.mount(root, { os: A, win: this });
+      else root.innerHTML = `<div style="position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:#0a0a0c;text-align:center">
+        <div style="width:120px;height:120px;border-radius:27px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.5)">${A.icon(id)}</div>
+        <div style="font-size:28px;font-weight:700">${this.name}</div><div style="font-size:16px;color:rgba(235,235,245,.6)">Diese App ist im Prototyp noch nicht verfügbar.</div></div>`;
+      this.render();
+    }
+    render() {
+      const sc = Math.max(0.02, this.sc.x), k = clamp(this.k.x, 0, 1), crop = ((W - H) / 2) * k, o = clamp(this.o.x, 0, 1);
+      const st = this.el.style; st.display = o < 0.004 ? 'none' : 'block';
+      st.transform = `translate3d(${this.cx.x - W / 2}px,${this.cy.x - H / 2}px,0) scale(${sc})`;
+      st.clipPath = `inset(0px ${crop}px 0px ${crop}px round ${Math.max(0, this.r.x) / sc}px)`; st.opacity = o;
+      const io = clamp((k - 0.45) / 0.4, 0, 1); this.li.style.opacity = io; this.li.style.display = io > 0 ? 'block' : 'none';
+      this.wc.style.pointerEvents = k > 0.01 || sc < 0.97 || mode === 'switcher' ? 'none' : 'auto';
+      A.markDirty(homeFx);
+    }
+    pose() { return { cx: this.cx.x, cy: this.cy.x, sc: this.sc.x, r: this.r.x, o: this.o.x, k: this.k.x }; }
+    set(p) { for (const n of CH) if (p[n] != null) this[n].set(p[n]); }
+    /** sichtbaren Zustand übernehmen: Animationen halten an, Position bleibt */
+    grab() { for (const n of CH) this[n].grab(); }
+    /** Finger führt: Kanäle direkt setzen, Tempo für die spätere Übergabe mitschreiben */
+    drive(p) { for (const n of CH) if (p[n] != null) this[n].drive(p[n]); const t = A.now(); this.trk.cx.add(t, this.cx.x); this.trk.cy.add(t, this.cy.x); this.trk.sc.add(t, this.sc.x); }
+    visVel() { return { cx: this.trk.cx.vel().x, cy: this.trk.cy.vel().x, sc: this.trk.sc.vel().x }; }
+    go(p, o = {}) {
+      const om = o.om || CFG.panel.omega * 0.9, ze = o.ze == null ? 0.92 : o.ze, v = o.v || {};
+      if (CFG.reduced) { this.set({ ...p, o: this.o.x }); this.o.to(p.o, { om: 30, ze: 1, cb: o.cb }); return; }
+      let n = CH.length; const done = o.cb ? () => { if (--n === 0) o.cb(); } : null;
+      for (const nm of CH) { const s = this[nm]; s.to(p[nm] != null ? p[nm] : s.x, { om: nm === 'o' ? om * 1.3 : om, ze: nm === 'o' ? 1 : ze, v: v[nm] != null ? v[nm] : (nm === 'cx' || nm === 'cy' || nm === 'sc' ? s.v : 0), cb: done, rm: false }); }
+    }
   }
-  function animatePose(w, to, o = {}) {
-    if (w.anim) w.anim.stop();
-    const from = { ...w.pose };
-    w.anim = A.spring({ from: 0, to: 1, velocity: o.velocity || 0, response: o.response || 0.5, damping: o.damping == null ? 0.88 : o.damping, eps: 0.0008,
-      onUpdate: (t) => { setPose(w, lerpPose(from, to, t)); o.onUpdate && o.onUpdate(w.pose); },
-      onEnd: () => { w.anim = null; o.done && o.done(); } });
+  let mru = [], fwd = []; A.getMru = () => mru;              // mru[0] = vorderste App
+  const getWin = (id) => { let w = wins.get(id); if (!w) { w = new Win(id); wins.set(id, w); } return w; };
+  const front = () => (mru.length ? wins.get(mru[0]) : null);
+  function iconPose(w) {
+    let e = w.fromEl && document.contains(w.fromEl) ? w.fromEl : document.querySelector(`#home .page .app[data-id="${w.id}"] .ic`) || document.querySelector(`#home .dock .app[data-id="${w.id}"] .ic`);
+    if (e) { const pg = e.closest('.page'); if (pg && pager) pager.set(+pg.dataset.i * W); const r = rectOf(e); return { cx: r.x + r.w / 2, cy: r.y + r.h / 2, sc: r.w / H, r: r.w * 0.225, o: 1, k: 1 }; }
+    return { cx: W / 2, cy: H * 0.8, sc: 70 / H, r: ICON_R, o: 1, k: 1 };
   }
-  function homeFx(p) {
-    const f = clamp((p.w - 70) / (W - 70), 0, 1);
-    homeEl.style.transform = `scale(${lerp(1, 0.9, f)})`; homeEl.style.opacity = lerp(1, 0.35, f);
+  /* Home reagiert auf die Fensterabdeckung (Tiefenwechsel) */
+  function homeFx() {
+    if (mode === 'lock' || (mode === 'anim' && lp.x < H * 0.85 - 1 && !wins.size)) return;
+    let cover = 0; for (const w of wins.values()) if (w.o.x > 0.01) cover = Math.max(cover, clamp((w.sc.x - 0.3) / 0.7, 0, 1) * clamp(w.o.x, 0, 1));
+    const swf = SW.bg ? clamp(SW.bg.x, 0, 1) : 0; const f = CFG.reduced ? 0 : Math.max(cover, swf * 0.55); if (lp.x < H * 0.84) return;
+    homeEl.style.transform = f > 0.001 ? `scale(${1 - 0.1 * f})` : ''; homeEl.style.opacity = 1 - 0.65 * f; homeEl.style.filter = swf > 0.01 ? `saturate(${1 + 0.4 * swf})` : '';
+    homeEl.style.visibility = cover > 0.995 && mode === 'app' ? 'hidden' : 'visible';
   }
-  function zOrder() { order.forEach((id, i) => { wins.get(id).el.style.zIndex = order.length - i; }); }
-  function createWin(id) {
-    const def = A.apps[id], e = el('div', 'win'), wc = el('div', 'wc'), li = el('div', 'li', A.icon(id));
-    const root = el('div', 'app-root'); root.style.cssText = 'position:absolute;inset:0;background:#000'; wc.appendChild(root); e.append(wc, li); appsEl.appendChild(e);
-    const w = { id, el: e, li, root, name: nameOf(id), pose: { ...FULL }, anim: null, slot: 0, dragY: 0 };
-    if (def && def.mount) def.mount(root, { os: A, win: w });
-    else root.innerHTML = `<div style="position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:#0a0a0c;text-align:center">
-      <div style="width:120px;height:120px;border-radius:27px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.5)">${A.icon(id)}</div>
-      <div style="font-size:28px;font-weight:700">${nameOf(id)}</div><div style="font-size:16px;color:rgba(235,235,245,.6)">Diese App ist im Prototyp noch nicht verfügbar.</div></div>`;
-    return w;
-  }
+  function zOrder() { mru.forEach((id, i) => { wins.get(id).el.style.zIndex = 100 - i; }); }
 
   /* ----- App öffnen / schließen ----- */
   A.openApp = function (id, fromEl) {
     if (mode !== 'home') return;
-    mode = 'app';
-    let w = wins.get(id);
-    if (!w) { w = createWin(id); wins.set(id, w); }
-    order = [id, ...order.filter((x) => x !== id)]; zOrder();
-    w.from = fromEl; active = w;
-    const r = fromEl ? rectOf(fromEl) : { x: W / 2 - 35, y: H / 2 - 35, w: 70, h: 70 };
-    w.el.style.display = 'block'; setPose(w, { ...r, r: ICON_R, c: 1, op: 1 });
-    setSbApp(w.name); $('#grip').style.opacity = 0.9;
-    animatePose(w, FULL, { response: 0.5, damping: 0.88, onUpdate: homeFx, done: () => { homeEl.style.visibility = 'hidden'; } });
+    const w = getWin(id); mru = [id, ...mru.filter((x) => x !== id)]; fwd = []; zOrder(); w.fromEl = fromEl || null; w.dying = false;
+    const p0 = iconPose(w); w.set({ ...p0 }); mode = 'anim'; setSbApp(w.name); $('#grip').style.opacity = 0.9; homeEl.style.visibility = 'visible';
+    w.go({ ...FULL }, { om: 15, ze: 0.9, cb: () => { if (front() === w) mode = 'app'; homeFx(); } }); mode = 'app';
   };
-  function iconPose(w) {
-    let r = { x: W / 2 - 35, y: H / 2 - 35, w: 70, h: 70 };
-    if (w.from && document.contains(w.from)) {
-      const pg = w.from.closest('.page'); if (pg) pager.scrollTo(+pg.dataset.i * W, false);
-      r = rectOf(w.from);
-    }
-    return { ...r, r: ICON_R, c: 1, op: 1 };
-  }
   function goHome(w, vel) {
     mode = 'anim'; setSbApp(''); $('#grip').style.opacity = 0; homeEl.style.visibility = 'visible';
-    animatePose(w, iconPose(w), { response: 0.46, damping: 0.9, velocity: vel || 0, onUpdate: homeFx, done: () => { w.el.style.display = 'none'; homeEl.style.transform = ''; homeEl.style.opacity = 1; active = null; mode = 'home'; } });
+    if (dockP) dockP.p.to(0, { om: 20, ze: 1 });
+    w.go(iconPose(w), { om: 15, ze: 0.92, v: vel, cb: () => { w.set({ ...iconPose(w), o: 0 }); mode = 'home'; homeFx(); } });
   }
-  A.goHome = function () { if (mode === 'app' && active) goHome(active, 0); else if (mode === 'switcher') exitSwitcher(); };
+  A.goHome = function () { const op = openPanel(); if (op) { op.closeTo(); return; } if (mode === 'app' && front()) { front().grab(); goHome(front(), {}); } else if (mode === 'switcher') exitSwitcherHome(); };
 
-  function homeGesture(e) {
-    const w = active; if (!w) return;
-    e.stopPropagation(); e.preventDefault();
-    if (w.anim) { w.anim.stop(); w.anim = null; }
-    homeEl.style.visibility = 'visible'; mode = 'gesture';
-    drag(e, {
-      move(dx, dy) {
-        const up = clamp(-dy, 0, H), g = clamp(up / (H * 0.55), 0, 1), s = 1 - 0.5 * g, ww = W * s, hh = H * s;
-        setPose(w, { x: (W - ww) / 2 + dx * 0.8, y: (H - hh) * 0.62 - up * 0.12, w: ww, h: hh, r: lerp(SCR_R, 40, g), c: 0, op: 1 });
-        homeFx(w.pose);
-      },
-      end(vx, vy, dx, dy) {
-        const up = -dy;
-        if (-vy > 0.55 || up > H * 0.5) goHome(w, clamp(-vy * 0.6, 0, 3));
-        else if (up > H * 0.12) enterSwitcher();
-        else { mode = 'app'; animatePose(w, FULL, { response: 0.45, damping: 0.85, onUpdate: homeFx, done: () => { homeEl.style.visibility = 'hidden'; } }); }
-      },
-    });
+  /* =====================================================================
+     App-Umschalter (iPad): Karten waagerecht, ältere links
+     ===================================================================== */
+  let adock = null, dockP = null; const DOCK_H = 126;
+  const SW = { on: false, scroller: null, bg: null, labels: new Map() };
+  const cardW = () => W * CFG.switcher.cardW, cardH = () => H * CFG.switcher.cardW, cardStep = () => cardW() + CFG.switcher.gap;
+  /* iPadOS-Raster: Spalten mit je zwei Karten, waagerecht scrollbar; Zwischenwerte der Position (beim Nachrücken) werden gemischt */
+  function slotPos(i) {
+    const n = mru.length, cw = cardW(), step = cardStep(), cols = Math.ceil(n / 2), total = cols * step - CFG.switcher.gap;
+    if (n === 1) return { x: W / 2, y: H * 0.43 };
+    const x0 = total < W - 100 ? (W - total) / 2 : 76, col = Math.floor(i / 2), row = i % 2;
+    return { x: x0 + col * step + cw / 2, y: row ? CFG.switcher.row1 : CFG.switcher.row0 };
   }
-  function homeSwipe(e) {
-    e.stopPropagation(); e.preventDefault();
-    drag(e, { end(vx, vy, dx, dy) { if (-dy > 60 && order.length) enterSwitcher(); } });
+  function gridXY(sl) { const i0 = Math.max(0, Math.floor(sl)), i1 = Math.max(0, Math.ceil(sl)), t = clamp(sl - i0, 0, 1), a = slotPos(i0), b = slotPos(i1); return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) }; }
+  const cardPose = (slot, pos) => { const g = gridXY(slot); return { cx: g.x - pos, cy: g.y, sc: CFG.switcher.cardW, r: 18, o: 1, k: 0 }; };
+  const swMax = () => Math.max(0, (Math.ceil(mru.length / 2) - 3) * cardStep());
+  function placeLabel(w) {
+    const l = SW.labels.get(w.id); if (!l) return;
+    l.style.transform = `translate3d(${w.cx.x - cardW() / 2}px,${w.cy.x + (H * w.sc.x) / 2}px,0)`; l.style.opacity = clamp(w.o.x, 0, 1) * clamp((0.46 - w.sc.x) / 0.16, 0, 1);
   }
-
-  /* ============================ App-Wechsler ============================ */
-  const CW = W * 0.46, CH = (CW * H) / W, GAP = 64;
-  let sw = null;
-  const cardPose = (w) => ({ x: (W - CW) / 2 + w.slot * (CW + GAP) - sw.scroller.pos, y: (H - CH) / 2 + 12 + w.dragY, w: CW, h: CH, r: 30, c: 0, op: clamp(1 + Math.min(0, w.dragY) / 380, 0, 1) });
   function layoutCards() {
-    order.forEach((id) => {
-      const w = wins.get(id); if (!w) return;
-      const p = cardPose(w); if (!w.anim) setPose(w, p);
-      const q = w.anim ? w.pose : p;
-      w.lbl.style.transform = `translate3d(${q.x + 6}px,${q.y - 38}px,0)`; w.lbl.style.opacity = q.op;
+    if (!SW.on) return;
+    mru.forEach((id) => { const w = wins.get(id); if (!w || w.dying || w.drag || w.cx.on || w.cy.on) return; const p = cardPose(w.slot.x, SW.scroller.pos); w.cx.drive(p.cx); w.cy.drive(p.cy); placeLabel(w); });
+  }
+  function enterSwitcher(vel) {
+    if (!mru.length) { mode = 'home'; return; }
+    mode = 'anim'; SW.on = true; setSbApp(''); $('#grip').style.opacity = 0; homeEl.style.visibility = 'visible';
+    if (!SW.scroller) SW.scroller = new A.Scroller(appsEl, { axis: 'x', manual: true, rubber: CFG.rubber.page, max: swMax, render: () => layoutCards(), snap: (pos, v, start) => { const st = cardStep(), s0 = Math.round(start / st), mx = swMax() / st; return clamp(Math.round((pos + v * CFG.project) / st), Math.max(0, s0 - 3), Math.min(mx, s0 + 3)) * st; } });
+    SW.scroller.set(0); switcherEl.classList.add('on'); SW.labels.clear(); $('#swlbls').innerHTML = '';
+    if (!SW.bg) SW.bg = new A.Spring(0, () => { switcherEl.style.opacity = clamp(SW.bg.x, 0, 1); }, 0.002);
+    SW.bg.to(1, { om: 16, ze: 1 }); if (dockP) dockP.p.to(1, { om: 17, ze: 0.95 });
+    let n = mru.length;
+    mru.forEach((id, i) => {
+      const w = wins.get(id), tp = cardPose(i, 0); w.slot.set(i); w.dying = false; w.drag = 0;
+      const sub = w.subtitle ? w.subtitle() : ''; const l = el('div', 'swl', `<div class="swi">${A.icon(id)}</div><b>${w.name}</b><small>${sub}</small>`); $('#swlbls').appendChild(l); SW.labels.set(id, l);
+      if (w.o.x < 0.5) w.set({ ...tp, o: 0, cx: tp.cx + 40 });
+      w.go(tp, { om: 15, ze: 0.9, v: i === 0 && vel ? vel : undefined, cb: () => { if (--n === 0) { mode = 'switcher'; appsEl.classList.add('switching'); } } });
     });
+    const keep = A.onFrame(() => { mru.forEach((id) => { const w = wins.get(id); w && placeLabel(w); }); if (!SW.on && switcherEl.style.opacity < 0.01) keep(); });
   }
-  function enterSwitcher() {
-    if (!order.length) { mode = 'home'; return; }
-    mode = 'anim'; $('#grip').style.opacity = 0; setSbApp('');
-    homeEl.style.visibility = 'visible';
-    if (!sw) sw = { scroller: new A.Scroller(appsEl, { axis: 'x', manual: true, max: () => Math.max(0, (order.length - 1) * (CW + GAP)), render: () => layoutCards() }) };
-    sw.scroller.stop(); sw.scroller.pos = 0;
-    switcherEl.innerHTML = ''; switcherEl.classList.add('on');
-    order.forEach((id, i) => {
-      const w = wins.get(id); w.slot = i; w.dragY = 0;
-      w.lbl = el('div', 'lbl', `<span>${A.icon(id)}</span>${w.name}`); switcherEl.appendChild(w.lbl);
-      const target = cardPose(w);
-      if (w !== active) { w.el.style.display = 'block'; setPose(w, { ...target, op: 0, x: target.x + 40 }); }
-      animatePose(w, target, { response: 0.52, damping: 0.88, onUpdate: () => layoutCards(), done: () => { if (i === order.length - 1) { mode = 'switcher'; appsEl.classList.add('switching'); } } });
-    });
-    homeEl.style.transform = 'scale(.94)'; homeEl.style.opacity = 1;
-    active = null;
+  A.openWhenHome = function (id) { let n = 0; const t = setInterval(() => { if (mode === 'home') { clearInterval(t); A.openApp(id, null); } else if (++n > 60) clearInterval(t); }, 60); };
+  function buildAppDock() {
+    adock = el('div', ''); adock.id = 'appdock'; const d = el('div', 'dock'); adock.appendChild(d); $('#screen').appendChild(adock);
+    ['messages', 'safari', 'music', 'mail', 'calendar', 'reminders', 'photos'].forEach((id) => { const a = el('div', 'app'); a.dataset.id = id; a.innerHTML = `<div class="ic">${A.icon(id)}</div>`; a.addEventListener('click', () => dockTap(id)); d.appendChild(a); });
+    d.appendChild(el('div', 'div')); const rec = el('div', 'app'); rec.innerHTML = `<div class="recents">${['files', 'settings', 'camera', 'notes'].map((i) => `<div>${A.icon(i)}</div>`).join('')}</div>`; rec.addEventListener('click', () => { dockP.closeTo(); A.switcher(); }); d.appendChild(rec);
+    dockP = new A.Panel('dock', () => DOCK_H, (p) => { const t = clamp(p, 0, 1.04); adock.style.transform = `translate3d(0,${(1 - t) * (DOCK_H + 14)}px,0)`; adock.style.visibility = p > 0.002 ? 'visible' : 'hidden'; adock.style.pointerEvents = p > 0.5 ? 'auto' : 'none'; });
   }
-  A.toggleSwitcher = function () { if (mode === 'home') enterSwitcher(); else if (mode === 'switcher') exitSwitcher(); };
-  function leaveSwitcherUI() { switcherEl.classList.remove('on'); appsEl.classList.remove('switching'); setTimeout(() => { if (mode !== 'switcher') switcherEl.innerHTML = ''; }, 380); }
-  function exitSwitcher() {
-    mode = 'anim'; leaveSwitcherUI(); homeEl.style.transform = ''; homeEl.style.opacity = 1;
-    let n = order.length; if (!n) { mode = 'home'; return; }
-    order.forEach((id) => { const w = wins.get(id), p = w.pose;
-      animatePose(w, { ...p, x: p.x + p.w * 0.1, y: p.y + p.h * 0.1, w: p.w * 0.8, h: p.h * 0.8, op: 0 }, { response: 0.4, damping: 1, done: () => { w.el.style.display = 'none'; if (--n === 0) mode = 'home'; } }); });
+  function dockTap(id) { dockP.closeTo(); if (mode === 'switcher') { exitSwitcherHome(); A.openWhenHome(id); return; } const f = front(); if (!f || f.id === id || mode !== 'app') return; f.grab(); goHome(f, {}); A.openWhenHome(id); }
+  A.toggleSwitcher = function () { if (mode === 'home') { if (mru.length) enterSwitcher(); } else if (mode === 'switcher') exitSwitcherHome(); };
+  function leaveSwitcherUI() { SW.on = false; if (dockP) dockP.p.to(0, { om: 18, ze: 1 }); appsEl.classList.remove('switching'); SW.bg.to(0, { om: 18, ze: 1 }); SW.labels.forEach((l) => (l.style.opacity = 0)); setTimeout(() => { if (!SW.on) switcherEl.classList.remove('on'); }, 450); }
+  function exitSwitcherTo(id) {
+    if (!SW.on) return; leaveSwitcherUI(); mode = 'anim'; const w = wins.get(id);
+    mru = [id, ...mru.filter((x) => x !== id)]; zOrder(); setSbApp(w.name);
+    mru.slice(1).forEach((x) => { const o = wins.get(x); o.go({ ...o.pose(), o: 0 }, { om: 20, ze: 1 }); });
+    w.go({ ...FULL }, { om: 15, ze: 0.92, cb: () => { mode = 'app'; homeFx(); $('#grip').style.opacity = 0.9; } });
   }
-  function selectCard(w) {
-    mode = 'anim'; leaveSwitcherUI();
-    order = [w.id, ...order.filter((x) => x !== w.id)]; zOrder(); active = w; w.from = w.from && document.contains(w.from) ? w.from : null;
-    order.forEach((id) => { const o = wins.get(id); if (o !== w) animatePose(o, { ...o.pose, op: 0 }, { response: 0.3, damping: 1, done: () => { o.el.style.display = 'none'; } }); });
-    setSbApp(w.name);
-    animatePose(w, FULL, { response: 0.5, damping: 0.9, onUpdate: homeFx, done: () => { mode = 'app'; $('#grip').style.opacity = 0.9; homeEl.style.visibility = 'hidden'; } });
+  function exitSwitcherHome() {
+    if (!SW.on) return; leaveSwitcherUI(); mode = 'anim'; setSbApp(''); let n = mru.length;
+    mru.forEach((id) => { const w = wins.get(id), p = w.pose(); w.go({ ...p, sc: p.sc * 0.7, cy: p.cy + 50, o: 0 }, { om: 16, ze: 1, cb: () => { if (--n === 0) { mode = 'home'; homeFx(); } } }); });
   }
   function killCard(w, vy) {
-    order = order.filter((x) => x !== w.id); wins.delete(w.id);
-    animatePose(w, { ...w.pose, y: -H * 0.7, op: 0 }, { response: 0.42, damping: 1, velocity: clamp(-vy * 0.8, 0, 6), done: () => { w.el.remove(); w.lbl.remove(); } });
-    order.forEach((id, i) => { const o = wins.get(id); if (o.slotAnim) o.slotAnim.stop(); o.slotAnim = A.spring({ from: o.slot, to: i, response: 0.45, damping: 0.9, eps: 0.001, onUpdate: (x) => { o.slot = x; layoutCards(); } }); });
-    const m = Math.max(0, (order.length - 1) * (CW + GAP)); if (sw.scroller.pos > m) sw.scroller.springTo(m, 0, 0.45, 1);
-    if (!order.length) setTimeout(exitSwitcher, 260);
+    w.dying = true; w.drag = 0; mru = mru.filter((x) => x !== w.id); wins.delete(w.id);
+    w.go({ ...w.pose(), cy: -H * 0.4, o: 0 }, { om: 15, ze: 1, v: { cy: clamp(vy, -3000, 0) }, cb: () => { w.el.remove(); } });
+    const l = SW.labels.get(w.id); if (l) l.style.opacity = 0; SW.labels.delete(w.id);
+    mru.forEach((id, i) => wins.get(id).slot.to(i, { om: 16, ze: 1 }));
+    const m = swMax(); if (SW.scroller.pos > m) SW.scroller.springTo(m, 0, 0.4, 1);
+    if (!mru.length) setTimeout(exitSwitcherHome, 200);
   }
-  function swDown(e) {
-    e.stopPropagation(); e.preventDefault();
-    const cardEl = e.target.closest('.win'); const w = cardEl ? [...wins.values()].find((x) => x.el === cardEl) : null;
-    let axis = null; const k = A.scale; let started = false;
-    drag(e, {
-      move(dx, dy, ev) {
-        if (!axis) {
-          if (Math.hypot(dx, dy) < 6) return;
-          axis = w && dy < 0 && Math.abs(dy) > Math.abs(dx) ? 'v' : 'h';
-          if (axis === 'h') sw.scroller.beginDrag();
-        }
-        if (axis === 'h') sw.scroller.dragTo(dx, ev.timeStamp);
-        else { w.dragY = dy; layoutCards(); }
-      },
-      end(vx, vy, dx, dy) {
-        if (!axis) { if (w) selectCard(w); else exitSwitcher(); return; }
-        if (axis === 'h') { sw.scroller.endDrag(); return; }
-        if (dy < -130 || vy < -0.45) killCard(w, vy);
-        else { const from = w.dragY; if (w.slotAnim) w.slotAnim.stop(); w.slotAnim = A.spring({ from, to: 0, velocity: 0, response: 0.4, damping: 0.8, eps: 0.05, onUpdate: (x) => { w.dragY = x; layoutCards(); } }); }
-      },
-    });
+
+  /* =====================================================================
+     Gesten-Arbiter: Startzone + Richtung + UI-Zustand → genau ein Handler
+     ===================================================================== */
+  const G = { c: null }; let suppress = false; A.suppress = () => suppress;
+  const zoneOf = (p) => (p.y < CFG.edge.top ? (p.x > W * CFG.edge.topSplit ? 'tr' : 'tm') : p.y > H - CFG.edge.bottom ? 'b' : p.x < CFG.edge.back ? 'l' : 'mid');
+  const P = () => A.panels || {};
+  const allPanels = () => [P().cc, P().notif, P().spot].filter(Boolean);
+  const openPanel = () => allPanels().find((x) => x.isOpen());
+  A.openPanel = openPanel;
+  const pt = (e) => { const r = screen.getBoundingClientRect(); return { x: (e.clientX - r.left) / A.scale, y: (e.clientY - r.top) / A.scale }; };
+  function onDown(e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (G.c || (A.expander && A.expander.open)) return;
+    if (dockP && dockP.p.x > 0.5 && mode === 'app' && !e.target.closest('#appdock')) dockP.closeTo();
+    const p = pt(e), z = zoneOf(p), claim = e.target.closest('[data-claim]'), grabbing = allPanels().some((x) => x.busy());
+    if (grabbing) e.stopPropagation();                                   // laufendes Panel: Greifen hat Vorrang, Bedienelemente sehen das Ereignis nicht
+    else if (claim && z === 'mid') return;                               // Inhalte mit eigener Geste: Listen, Regler, Karten …
+    else if (claim && claim.dataset.claim === 'all' && z !== 'b' && z !== 'l') return;
+    const c = { id: e.pointerId, x0: p.x, y0: p.y, t0: e.timeStamp / 1000, z, tr: new A.Tracker(), h: null, dead: false, ox: 0, oy: 0, tx: 0, ty: 0 };
+    c.tr.add(e.timeStamp / 1000, p.x, p.y); G.c = c; suppress = false;
+    addEventListener('pointermove', onMove, { passive: false }); addEventListener('pointerup', onUp); addEventListener('pointercancel', onCancel); addEventListener('blur', onCancel);
   }
+  function onMove(e) {
+    const c = G.c; if (!c || e.pointerId !== c.id) return;
+    const p = pt(e); c.tr.add(e.timeStamp / 1000, p.x, p.y); c.tx = p.x - c.x0; c.ty = p.y - c.y0;
+    if (!c.h) {
+      if (c.dead || Math.hypot(c.tx, c.ty) < CFG.slop) return;
+      const h = pick(c, c.tx, c.ty); if (!h) { c.dead = true; return; }
+      c.h = h; c.ox = p.x; c.oy = p.y; suppress = true; if (h.start) h.start(c); return;          // Übernahme: Wege zählen ab hier
+    }
+    e.preventDefault(); c.h.move(p.x - c.ox, p.y - c.oy, c, e);
+  }
+  function finish(cancel) {
+    const c = G.c; if (!c) return; removeEventListener('pointermove', onMove); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onCancel); removeEventListener('blur', onCancel); G.c = null;
+    if (c.h) { const v = cancel ? { x: 0, y: 0 } : c.tr.vel(); c.h.end(v.x, v.y, c, cancel); }
+    else if (!cancel && mode === 'lock' && Math.hypot(c.tx, c.ty) < CFG.slop) lockBounce();           // Tippen: Hüpfer
+    setTimeout(() => { suppress = false; }, 30);
+  }
+  const onUp = (e) => { if (G.c && e.pointerId === G.c.id) finish(false); };
+  const onCancel = () => finish(true);
+
+  function pick(c, dx, dy) {
+    const vert = Math.abs(dy) > Math.abs(dx), down = dy > 0, up = dy < 0, pn = P();
+    for (const x of allPanels()) if (x.busy()) return new PanelDrag(x);                         // laufende Bewegung übernehmen
+    const op = openPanel();
+    if (op) { if ((c.z === 'b' || c.y0 > H * (1 - CFG.edge.closeFrac)) && up && vert) return new PanelDrag(op); if (op === pn.spot && up && vert && c.z === 'mid') return new PanelDrag(op); return null; }
+    if (mode === 'lock') {
+      if (c.z === 'tr' && down && vert && pn.cc) return new PanelDrag(pn.cc);
+      if (c.z === 'tm' && down && vert && pn.notif) return new PanelDrag(pn.notif);
+      if (up && vert) return new UnlockDrag();
+      return null;
+    }
+    if (c.z === 'tr' && down && vert && pn.cc) return new PanelDrag(pn.cc);
+    if (c.z === 'tm' && down && vert && pn.notif) return new PanelDrag(pn.notif);
+    if (mode === 'home') {
+      if (c.z === 'b' && up && vert) return mru.length ? new HomeEdge() : null;
+      if (c.z === 'mid' || c.z === 'l') { if (!vert) return new PagerDrag(); if (down && c.y0 > CFG.edge.midTop && c.y0 < H - CFG.edge.midBottom && pn.spot) return new PanelDrag(pn.spot); }
+      return null;
+    }
+    if (mode === 'app') {
+      if (dockP && dockP.p.x > 0.02 && (c.z === 'b' || c.y0 > H - DOCK_H - 14) && down && vert) return new DockDrag();
+      if (c.z === 'b' || (dockP && dockP.p.x > 0.5 && c.y0 > H - DOCK_H - 14 && up && vert)) return new HomeEdge();
+      if (c.z === 'l' && dx > 0 && !vert) { const w = front(); return w && w.api && w.api.canBack && w.api.canBack() ? new BackDrag(w) : null; }
+      return null;
+    }
+    if (mode === 'switcher') return new SwitcherDrag(c, dx, dy);
+    return null;
+  }
+  class PanelDrag { constructor(x) { this.P = x; } start() { this.P.begin(); } move(dx, dy) { this.P.drag(dy, A.now()); } end() { this.P.release(); } }
+  class PagerDrag { start() { pager.beginDrag(); } move(dx) { pager.dragTo(dx, A.now()); } end() { pager.endDrag(); } }
+  class UnlockDrag {
+    start() { lp.grab(); this.b = lp.x; this.vt = new A.Tracker(); this.vt.add(A.now(), lp.x); mode = 'gesture'; }
+    move(dx, dy) { const raw = this.b - dy, v = raw < 0 ? -rub(-raw, 60) : raw; lp.drive(v); this.vt.add(A.now(), v); }
+    end(vx, vy, c, cancel) {
+      const pv = this.vt.vel().x, proj = lp.x + pv * CFG.project, to = !cancel && proj > H * 0.3;
+      lp.to(to ? H * 0.85 : 0, { om: 15, ze: to ? 1 : 0.85, v: pv, cb: () => { if (to) { lockEl.style.display = 'none'; mode = 'home'; } else mode = 'lock'; } });
+    }
+  }
+  /* Unterer Rand: ein Zug, drei Ziele – Home, Umschalter, Schnellwechsel; Umlenken vor dem Loslassen */
+  class HomeEdge {
+    start(c) {
+      this.fw = mode === 'app' ? front() : null; mru.forEach((id) => wins.get(id).grab()); dockP.p.grab(); this.base = dockP.p.x > 0.5 ? DOCK_H : 0;       // Dock schon offen: Zug zählt ab Dock-Oberkante
+      this.m = Math.abs(c.tx) > Math.abs(c.ty) * 1.4 && -c.ty < 24 ? 'h' : 'v'; mode = 'gesture'; this.n = null; this.pause = 0; this.vis = new A.Tracker(); this.ft = new A.Tracker(); this.dsm = clamp(1 - Math.abs(c.tr.vel().y) / CFG.home.vDock, 0, 1);
+      if (this.fw) this.fw.drive(this.fw.pose());
+    }
+    neighbor(dx) { return dx > 0 ? (mru[1] ? wins.get(mru[1]) : null) : (fwd.length ? wins.get(fwd[fwd.length - 1]) : null); }
+    move(dx, dy) {
+      const up = -dy, w = this.fw; if (!w) { homeEl.style.transform = `scale(${1 - 0.06 * clamp(up / 220, 0, 1)})`; return; }
+      if (this.m === 'v' && up < 26 && Math.abs(dx) > 30 && Math.abs(dx) > up * 1.8) this.m = 'h';
+      else if (this.m === 'h' && up > 70 && up > Math.abs(dx) * 0.75) this.m = 'v';
+      if (this.m === 'h') { if (!this.base) dockP.p.drive(0); this.quick(dx, dy); } else this.vertical(dx, up);
+    }
+    vertical(dx, upRaw) {
+      const w = this.fw, upT = upRaw + this.base, up = Math.max(0, upT - DOCK_H), lim = H * 0.36, g = clamp(up / lim, 0, 1), cw = CFG.switcher.cardW;
+      // Dock: folgt dem Finger nur bei langsamem Zug; bei schnellem Wisch bleibt er verborgen
+      this.ft.add(A.now(), upRaw, 0); const fs = Math.abs(this.ft.vel().x); this.dsm = lerp(this.dsm, clamp(1 - fs / CFG.home.vDock, 0, 1), 0.3);
+      dockP.p.drive(clamp(upT / DOCK_H, 0, 1) * (this.base ? 1 : this.dsm));
+      const sc = up < lim ? lerp(1, cw, A.smooth(g)) : lerp(cw, 0.3, clamp((up - lim) / (H * 0.4), 0, 1));
+      const cy = H / 2 - Math.min(up, lim) * 0.62 - Math.max(0, up - lim) * 0.95;
+      const cx = W / 2 + dx * 0.7 * (1 - 0.3 * g), r = lerp(SCR_R, 30, A.smooth(g));
+      w.drive({ cx, cy, sc, r, o: 1, k: 0 });
+      this.vis.add(A.now(), cy, 0); const sp = Math.abs(this.vis.vel().x);                          // Pause erkennen: beim Abbremsen erscheinen die Nachbarkarten
+      const target = up > CFG.home.minUp * 0.35 ? clamp(1 - sp / CFG.home.vPause, 0, 1) : 0; this.pause = lerp(this.pause, target, 0.35);
+      const nb = mru[1] ? wins.get(mru[1]) : null;
+      if (nb) { const o = this.pause * A.smooth((up - 30) / 60) * 0.95; if (o > 0.01) nb.drive({ cx: cx - cardStep(), cy, sc: Math.max(sc, cw), r: 30, o, k: 0 }); else if (nb.o.x > 0) nb.drive({ o: 0 }); }
+    }
+    quick(dx, dy) {
+      const w = this.fw, nb = this.neighbor(dx), dxv = nb ? dx : rub(dx, CFG.rubber.page), a = clamp(Math.abs(dxv) / W, 0, 1);
+      const sc = lerp(1, 0.9, A.smooth(a)), r = lerp(SCR_R, 34, A.smooth(a)), gap = 36, cx = W / 2 + dxv, cy = H / 2 + Math.min(0, dy) * 0.25;
+      w.drive({ cx, cy, sc, r, o: 1, k: 0 });
+      if (nb) nb.drive({ cx: cx + (dx > 0 ? -1 : 1) * (W * sc + gap), cy, sc, r, o: 1, k: 0 });
+      if (this.n && this.n !== nb) this.n.drive({ o: 0 }); this.n = nb;
+    }
+    end(vx, vy, c, cancel) {
+      const w = this.fw; if (!w) { const upH = -c.ty; if (!cancel && mru.length && (upH > 90 || -vy > 600)) enterSwitcher(0); else { homeEl.style.transform = ''; mode = 'home'; } return; }
+      const nb = this.m === 'h' ? this.neighbor(c.tx) : null, vis = w.visVel();
+      if (this.m === 'h') {
+        const dx = w.cx.x - W / 2, proj = dx + vx * CFG.project;
+        if (nb && Math.abs(proj) > W * CFG.home.quick && !cancel) { dockP.p.to(0, { om: 20, ze: 1 }); return this.commitQuick(w, nb, dx > 0 ? 1 : -1); }
+        w.go({ ...FULL }, { om: 17, ze: 1, v: { cx: vx } }); if (nb) nb.go({ ...nb.pose(), o: 0, cx: nb.cx.x + (dx > 0 ? -60 : 60) }, { om: 20, ze: 1 });
+        dockP.p.to(this.base ? 1 : 0, { om: 18, ze: 1 }); mode = 'app'; return;
+      }
+      const upT = -c.ty + this.base, vyUp = -vy, dur = Math.max(A.now() - c.t0, 0.05), avg = -c.ty / dur, projT = upT + vyUp * CFG.project, v = { cy: vis.cy, sc: vis.sc, cx: vis.cx }, dv = dockP.vt ? 0 : 0;
+      if (!cancel && (vyUp > CFG.home.vFast || projT > H * CFG.home.projHome || (avg > 800 && -c.ty > 160 && vyUp > 250))) { this.hideNb(); dockP.p.to(0, { om: 20, ze: 1 }); goHome(w, v); return; }             // schneller Wisch: App schließen
+      if (!cancel && projT >= CFG.home.minUp && vyUp > -300) { this.hideNb(); dockP.p.to(0, { om: 20, ze: 1 }); enterSwitcher(vis.cy); return; }                      // hochziehen & abbremsen: Umschalter
+      this.hideNb(); w.go({ ...FULL }, { om: CFG.panel.omega, ze: 0.95, v, cb: () => { mode = 'app'; } });
+      const keep = !cancel && vyUp < CFG.home.vDock && avg < CFG.home.vDock * 1.3 && (upT > DOCK_H * 0.45 || projT > DOCK_H * 0.55 || (this.base && upT > DOCK_H * 0.55));                          // langsam & weit genug: Dock bleibt sichtbar
+      dockP.p.to(keep ? 1 : 0, { om: 17, ze: 0.9, v: A.clamp(vyUp / DOCK_H, -6, 6) * (keep ? 1 : 0) });
+    }
+    hideNb() { mru.slice(1).forEach((id) => { const n = wins.get(id); if (n.o.x > 0) n.go({ ...n.pose(), o: 0 }, { om: 20, ze: 1 }); }); }
+    commitQuick(w, nb, dir) {
+      if (dir > 0) fwd.push(w.id); else fwd.pop(); mru = [nb.id, ...mru.filter((x) => x !== nb.id)]; zOrder(); setSbApp(nb.name);
+      w.go({ ...w.pose(), cx: W / 2 + (dir > 0 ? 1 : -1) * (W * 0.9 + 36), o: 0 }, { om: 17, ze: 1 }); nb.go({ ...FULL }, { om: 17, ze: 1, cb: () => { mode = 'app'; } });
+    }
+  }
+  /* Dock in der App: nach unten ziehen (oder tippen außerhalb) versteckt ihn wieder */
+  class DockDrag { start() { dockP.begin(); } move(dx, dy) { dockP.drag(-dy, A.now()); } end() { dockP.release(); } }
+  /* Rückwärts-Wischen: aktuelle Seite fährt zur Seite, Vorgänger kommt hervor; Abbruch aus der Zwischenposition */
+  class BackDrag { constructor(w) { this.w = w; } start() { this.w.api.backBegin(); } move(dx) { this.w.api.backMove(dx); } end(vx, vy, c, cancel) { this.w.api.backEnd(vx, cancel); } }
+  /* Umschalter: Blättern mit Schwung, Karte hochwischen, vom unteren Rand nach Home */
+  class SwitcherDrag {
+    constructor(c, dx, dy) {
+      this.card = mru.map((id) => wins.get(id)).find((w) => Math.abs(c.x0 - w.cx.x) < (W * w.sc.x) / 2 && Math.abs(c.y0 - w.cy.x) < (H * w.sc.x) / 2 && w.o.x > 0.3) || null;
+      const vert = Math.abs(dy) > Math.abs(dx);
+      this.axis = c.z === 'b' && dy < 0 && vert ? 'home' : this.card && dy < 0 && vert && Math.abs(dy) > Math.abs(dx) * 1.1 ? 'close' : 'scroll';
+    }
+    start() {
+      if (this.axis === 'scroll') SW.scroller.beginDrag();
+      if (this.axis === 'close') { this.card.grab(); this.card.drag = 1; this.by = this.card.cy.x; this.ctr = new A.Tracker(); }
+      if (this.axis === 'home') this.hp = 0;
+    }
+    move(dx, dy) {
+      if (this.axis === 'scroll') SW.scroller.dragTo(dx, A.now());
+      if (this.axis === 'close') { const w = this.card, d = dy < 0 ? dy : rub(dy, 60); w.cy.drive(this.by + d); w.o.drive(clamp(1 + Math.min(0, d) / 460, 0.3, 1)); this.ctr.add(A.now(), d); }
+      if (this.axis === 'home') { this.hp = -dy; const g = clamp(this.hp / 260, 0, 1); mru.forEach((id) => wins.get(id).sc.drive(A.lerp(CFG.switcher.cardW, 0.5, g))); }
+    }
+    end(vx, vy, c, cancel) {
+      if (this.axis === 'scroll') { SW.scroller.endDrag(); return; }
+      if (this.axis === 'close') {
+        const w = this.card, upd = -(w.cy.x - this.by), v = this.ctr.vel().x;
+        if (!cancel && (upd > 130 || -v > 600)) { killCard(w, v); return; }
+        w.drag = 0; w.cy.to(this.by, { om: 17, ze: 1, v }); w.o.to(1, { om: 17, ze: 1 }); return;
+      }
+      if (!cancel && (this.hp > 90 || -vy > 700)) exitSwitcherHome(); else mru.forEach((id) => wins.get(id).sc.to(CFG.switcher.cardW, { om: 17, ze: 1 }));
+    }
+  }
+  /* Tippen im Umschalter */
+  function swClick(e) {
+    if (mode !== 'switcher' || suppress) return; const p = pt(e);
+    const w = mru.map((id) => wins.get(id)).find((x) => Math.abs(p.x - x.cx.x) < (W * x.sc.x) / 2 && Math.abs(p.y - x.cy.x) < (H * x.sc.x) / 2);
+    if (w) exitSwitcherTo(w.id); else exitSwitcherHome();
+  }
+
+  /* Bedienung ohne Randswipe: Schnellwechsel per Taste/Knopf */
+  A.quick = function (dir) {
+    if (mode !== 'app') return; const w = front(), nb = dir > 0 ? (mru[1] ? wins.get(mru[1]) : null) : (fwd.length ? wins.get(fwd[fwd.length - 1]) : null); if (!w || !nb) return;
+    nb.set({ cx: W / 2 - dir * (W * 0.9 + 36), cy: H / 2, sc: 0.9, r: 34, o: 1, k: 0 }); w.grab(); const h = new HomeEdge(); h.fw = w; mode = 'gesture'; h.commitQuick(w, nb, dir);
+  };
+  A.switcher = function () { if (mode === 'switcher') exitSwitcherHome(); else if (['app', 'home'].includes(mode) && mru.length) { const f = front(); if (f && mode === 'app') f.grab(); enterSwitcher(0); } };
+  A.toggleLock = function () { if (mode === 'lock') unlock(); else if (['home', 'app'].includes(mode)) A.lock(); };
+  A.state = () => ({ mode, mru: mru.slice(), fwd: fwd.slice(), lock: lp.x, dock: dockP ? dockP.p.x : 0, gesture: G.c && G.c.h ? G.c.h.constructor.name : G.c ? 'wartet' : '-', pager: pager ? pager.pos : 0 });
+  A.winOf = (id) => wins.get(id); A.front = front; A.pager = () => pager;
 
   /* ============================ Start ============================ */
   A.boot = function () {
     const coarse = matchMedia('(pointer:coarse)').matches;
     if (/[?&]bare/.test(location.search) || innerWidth < 800 || (coarse && innerWidth >= 900)) document.body.classList.add('bare');
+    const mq = matchMedia('(prefers-reduced-motion: reduce)'); CFG.reduced = mq.matches; mq.addEventListener && mq.addEventListener('change', () => { CFG.reduced = mq.matches; });
     screen = $('#screen'); homeEl = $('#home'); appsEl = $('#apps'); switcherEl = $('#switcher'); lockEl = $('#lock');
-    appsEl.style.pointerEvents = 'none'; // Fenster selbst fangen Eingaben (CSS: .win)
-    buildStatus(); buildHome(); buildLock(); tick(); setInterval(tick, 1000);
+    appsEl.style.pointerEvents = 'none'; switcherEl.style.pointerEvents = 'none';
+    buildStatus(); buildHome(); buildLock(); buildAppDock(); tick(); setInterval(tick, 1000);
     setLock(0); fit(); addEventListener('resize', fit);
-    screen.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
-      const s = screen.getBoundingClientRect(), y = (e.clientY - s.top) / (s.width / W);
-      if (mode === 'lock') lockGesture(e);
-      else if (mode === 'switcher') swDown(e);
-      else if (mode === 'app' && y > H - 40) homeGesture(e);
-      else if (mode === 'home' && y > H - 40) homeSwipe(e);
-    }, true);
-    switcherEl.style.pointerEvents = 'none';
-    new MutationObserver(() => {}).observe(document.body, { childList: true });
+    if (A.initPanels) A.initPanels();
+    screen.addEventListener('pointerdown', onDown, true);
+    screen.addEventListener('click', (e) => { if (suppress) { e.stopPropagation(); e.preventDefault(); } }, true);
+    screen.addEventListener('click', swClick);
     addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && mode === 'lock') unlock(0);
-      else if (e.key === 'Escape') A.goHome();
-      else if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); A.lock(); }
+      if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+      const k = e.key.toLowerCase();
+      if (e.key === 'Enter' && mode === 'lock') unlock();
+      else if (e.key === 'Escape') { if (A.expander && A.expander.node) A.expander.node.close(); else A.goHome(); }
+      else if (k === 'l' && !e.ctrlKey && !e.metaKey) A.toggleLock();
+      else if (k === 'c' && A.panels) togglePanel(A.panels.cc); else if (k === 'n' && A.panels) togglePanel(A.panels.notif); else if (k === 's' && A.panels && mode === 'home') { e.preventDefault(); togglePanel(A.panels.spot); }
+      else if (k === 'a') A.switcher(); else if (k === 'h') A.goHome(); else if (e.key === 'ArrowLeft') A.quick(1); else if (e.key === 'ArrowRight') A.quick(-1);
     });
-    A.mode = () => mode;
+    document.addEventListener('visibilitychange', () => { if (document.hidden) finish(true); });
+    A.mode = () => mode; A.S = { get mode() { return mode; } };
   };
+  function togglePanel(x) { if (!x) return; if (x.isOpen()) x.closeTo(); else if (!openPanel() && ['home', 'app', 'lock', 'switcher'].includes(mode)) x.openTo(); }
 })(window.AOS);

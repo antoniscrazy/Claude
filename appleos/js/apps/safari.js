@@ -62,7 +62,8 @@
     ['__', dl(2)], ['GitHub: Let’s build from here', 'github.com', '◔'], ['Tagesschau.de', 'tagesschau.de', '▣'], ['Wetter Deutschland', 'wetter.com', '☁']];
   const ic = (d, w = 24) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 
-  A.registerApp({ id: 'safari', name: 'Safari', icon: 'safari', mount(root) {
+  A.registerApp({ id: 'safari', name: 'Safari', icon: 'safari', mount(root, ctx) {
+    if (ctx && ctx.win) ctx.win.subtitle = () => 'Startseite';
     root.innerHTML = `<div class="sf">
       <div class="sf-side"><div class="hd"><span class="btn-glass sq">${A.sym('chevron.left',22)}</span><span class="tt">Verlauf</span><span class="btn-glass sq">${A.sym('ellipsis',24)}</span><span class="btn-glass sq sf-tg">${A.sym('sidebar.left',24)}</span></div>
         <div class="sf-sq">${A.sym('magnifyingglass',22)}<span style="flex:1">wetter</span>${A.sym('xmark.circle.fill',26,'color:#fff')}</div>

@@ -9,7 +9,7 @@
   const screen = document.getElementById('screen');
   const U = 0.605;            // Screenshot-Pixel → Punkte (2000px-Screenshot / 1210pt)
   const HOLD_MS = 600;        // Haltedauer für das erweiterte Menü
-  const BLUE = '#3b8bf2';
+  const BLUE = '#3e89f6';           // gemessen am Original: rgb(62,137,246)
 
   const CSS = `
   #cc{position:absolute;inset:0;z-index:70;opacity:0;pointer-events:none;font-family:var(--font)}
@@ -76,7 +76,7 @@
 
         <div class="cc-g" id="ccConn" style="left:10px;top:210px;width:283px;height:283px;border-radius:72px">
           ${circ('air', 26, 27, 102, g('airplane', 56), '#ff9f0a')}${circ('airdrop', 155, 27, 102, g('airdrop', 50), BLUE)}${circ('wifi', 26, 156, 102, g('wifi.dim', 50), BLUE)}
-          ${circ('cell', 155, 156, 46, g('cellularbars.dim', 26), '#30d158', 'off')}${circ('bt', 211, 156, 46, g('bluetooth', 24), BLUE)}${circ('vpn', 155, 212, 46, g('network', 28), BLUE, 'off')}
+          ${circ('cell', 155, 156, 46, g('cellularbars.dim', 26), '#30d158', 'off')}${circ('bt', 211, 156, 46, g('bluetooth', 29), BLUE)}${circ('vpn', 155, 212, 46, g('network', 28), BLUE, 'off')}
         </div>
         <div class="cc-g" id="ccMedia" style="left:313px;top:210px;width:284px;height:283px;border-radius:72px">
           <div style="position:absolute;left:27px;top:27px;width:100px;height:101px;border-radius:30px;background:rgba(255,255,255,.14)"></div>
@@ -93,7 +93,7 @@
           <div class="cc-t" style="left:122px;top:43px;font-size:25px;font-weight:500;display:flex;align-items:center;gap:7px;line-height:44px"><span id="ccFt">Fokus</span>${g('chevron.up.chevron.down', 22, dimC)}</div>
         </div>
         <div class="cc-g cc-sl" id="slB" style="left:315px;top:514px;width:128px;height:283px"><div class="f"></div><div class="gl">${g('sun.max.fill', 56, 'color:#f7c946')}</div></div>
-        <div class="cc-g cc-sl" id="slV" style="left:467px;top:514px;width:128px;height:283px"><div class="f"></div><div class="gl">${g('speaker.wave.3.fill', 56, 'color:#3b8bf2')}</div></div>
+        <div class="cc-g cc-sl" id="slV" style="left:467px;top:514px;width:128px;height:283px"><div class="f"></div><div class="gl">${g('speaker.wave.3.fill', 56, 'color:#3e89f6')}</div></div>
         ${rowBtns.map(([x, y, k, gl, ac]) => btn(k, x, y, gl, ac)).join('')}
         <div class="cc-t" style="left:628px;top:668px;color:#fff">${heartF}</div>
         <div class="cc-t" style="left:629px;top:790px;color:rgba(255,255,255,.5)">${noteI}</div>
@@ -102,11 +102,11 @@
 
       <div class="v" id="ccX" style="opacity:0;pointer-events:none">
         <div class="cc-g xp" data-k="air" data-x="1" style="left:9px;top:42px;width:585px;height:128px;border-radius:64px">
-          ${circ('air', 25, 25, 78, g('airplane', 46), '#ff9f0a')}<div class="xt2">Flugmodus<small data-s="air"></small></div></div>
-        <div class="cc-g" data-k="wifi" data-x="1" style="left:9px;top:193px;width:281px;height:279px;border-radius:72px">${circ('wifi', 26, 26, 78, g('wifi.dim', 40), BLUE)}<div class="xt">WLAN<small><span data-s="wifi"></span>${g('chevron.up.chevron.down', 22, dimC)}</small></div></div>
-        <div class="cc-g" data-k="airdrop" data-x="1" style="left:312px;top:193px;width:282px;height:279px;border-radius:72px">${circ('airdrop', 26, 26, 78, g('airdrop', 42), BLUE)}<div class="xt">AirDrop<small><span data-s="airdrop"></span>${g('chevron.up.chevron.down', 22, dimC)}</small></div></div>
-        <div class="cc-g" data-k="cell" data-x="1" style="left:9px;top:497px;width:281px;height:279px;border-radius:72px">${circ('cell', 26, 26, 78, g('cellularbars', 38), '#30d158', 'off')}<div class="xt">Mobile Daten<small><span data-s="cell"></span></small></div></div>
-        <div class="cc-g" data-k="bt" data-x="1" style="left:312px;top:497px;width:282px;height:279px;border-radius:72px">${circ('bt', 26, 26, 78, g('bluetooth', 36), BLUE)}<div class="xt">Bluetooth<small><span data-s="bt"></span>${g('chevron.up.chevron.down', 22, dimC)}</small></div></div>
+          ${circ('air', 25, 25, 78, g('airplane', 54), '#ff9f0a')}<div class="xt2">Flugmodus<small data-s="air"></small></div></div>
+        <div class="cc-g" data-k="wifi" data-x="1" style="left:9px;top:193px;width:281px;height:279px;border-radius:72px">${circ('wifi', 26, 26, 78, g('wifi.dim', 48), BLUE)}<div class="xt">WLAN<small><span data-s="wifi"></span>${g('chevron.up.chevron.down', 22, dimC)}</small></div></div>
+        <div class="cc-g" data-k="airdrop" data-x="1" style="left:312px;top:193px;width:282px;height:279px;border-radius:72px">${circ('airdrop', 26, 26, 78, g('airdrop', 46), BLUE)}<div class="xt">AirDrop<small><span data-s="airdrop"></span>${g('chevron.up.chevron.down', 22, dimC)}</small></div></div>
+        <div class="cc-g" data-k="cell" data-x="1" style="left:9px;top:497px;width:281px;height:279px;border-radius:72px">${circ('cell', 26, 26, 78, g('cellularbars', 44), '#30d158', 'off')}<div class="xt">Mobile Daten<small><span data-s="cell"></span></small></div></div>
+        <div class="cc-g" data-k="bt" data-x="1" style="left:312px;top:497px;width:282px;height:279px;border-radius:72px">${circ('bt', 26, 26, 78, g('bluetooth', 52), BLUE)}<div class="xt">Bluetooth<small><span data-s="bt"></span>${g('chevron.up.chevron.down', 22, dimC)}</small></div></div>
         <div class="cc-g xp" data-k="vpn" data-x="1" style="left:9px;top:800px;width:585px;height:128px;border-radius:64px">
           ${circ('vpn', 25, 25, 78, g('network', 44), BLUE, 'off')}<div class="xt2">VPN<small data-s="vpn"></small></div></div>
       </div>
@@ -163,32 +163,22 @@
     });
   }
 
-  function setT(v) {
-    t = v; cc.style.opacity = clamp(v, 0, 1); cc.style.pointerEvents = v > 0.02 ? 'auto' : 'none';
-    panel.style.transform = `scale(${lerp(0.5, 1, v)})`;
-  }
+  const TRAVEL = 30 + 1136 * U + 24;                 // Panelhöhe + Rand: die Unterkante folgt dem Finger 1:1
   function resetX() { xOpen = false; xt = 0; if (xAnim) xAnim.stop(); mainV.style.opacity = 1; mainV.style.transform = ''; mainV.style.pointerEvents = 'auto'; xV.style.opacity = 0; xV.style.transform = ''; xV.style.pointerEvents = 'none'; }
-  function go(to, vel, resp, damp) {
-    if (anim) anim.stop(); open = to === 1;
-    anim = A.spring({ from: t, to, velocity: vel || 0, response: resp, damping: damp, eps: 0.001, onUpdate: setT, onEnd: () => { anim = null; if (!open) resetX(); } });
-  }
-  function openCC() { if (!cc) build(); go(1, 0, 0.5, 0.78); }
-  function close() { if (cc) go(0, 0, 0.38, 1); }
-  A.openCC = openCC; A.closeCC = close;
-
-  screen.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
-    const r = screen.getBoundingClientRect(), k = r.width / W, x = (e.clientX - r.left) / k, y = (e.clientY - r.top) / k;
-    if (open) { if (!e.target.closest('.panel')) { e.stopImmediatePropagation(); e.preventDefault(); if (xOpen) showX(false); else close(); } return; }
-    const m = A.mode && A.mode();
-    if (!(m === 'home' || m === 'app' || m === 'lock') || y > 26 || x < W - 330) return;
-    e.stopImmediatePropagation(); e.preventDefault();
-    if (!cc) build();
-    const y0 = e.clientY, id = e.pointerId; screen.setPointerCapture(id); let dy = 0, last = performance.now(), lv = 0, ly = y0;
-    const mv = (ev) => { if (ev.pointerId !== id) return; dy = (ev.clientY - y0) / k; const now = performance.now(); lv = (ev.clientY - ly) / k / Math.max(1, now - last); ly = ev.clientY; last = now; if (anim) { anim.stop(); anim = null; } setT(clamp(dy / 170, 0, 1)); };
-    const up = (ev) => { if (ev.pointerId !== id) return; screen.removeEventListener('pointermove', mv); screen.removeEventListener('pointerup', up); screen.removeEventListener('pointercancel', up);
-      if (dy < 6 || dy > 60 || lv > 0.4) go(1, lv * 1.2, 0.5, 0.78); else go(0, 0, 0.38, 1); };
-    screen.addEventListener('pointermove', mv); screen.addEventListener('pointerup', up); screen.addEventListener('pointercancel', up);
-  }, true);
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { e.stopImmediatePropagation(); if (xOpen) showX(false); else close(); } }, true);
+  /* Das Kontrollzentrum ist ein Panel: Zug folgt dem Finger, Loslassen wählt nach Weg + Tempo,
+     Abdunklung und Unschärfe wachsen auf eigenen, kontinuierlichen Kurven. */
+  A.initCC = function () {
+    build();
+    const P = new A.Panel('cc', () => TRAVEL, (p) => {
+      const t = clamp(p, 0, 1), dim = cc.querySelector('.dim');
+      panel.style.transform = `translate3d(0,${(p - 1) * TRAVEL}px,0) scale(${lerp(0.96, 1, t)})`;
+      dim.style.opacity = A.CFG.cc.dimMax * Math.pow(t, 1.15);
+      dim.style.webkitBackdropFilter = dim.style.backdropFilter = t > 0.004 ? `blur(${(A.CFG.cc.blurMax * Math.pow(A.smooth(t), 1.3)).toFixed(1)}px) brightness(${(1 - 0.2 * t).toFixed(3)})` : 'none';
+      cc.style.visibility = p > 0.002 ? 'visible' : 'hidden'; cc.style.pointerEvents = p > 0.02 ? 'auto' : 'none'; panel.style.pointerEvents = p > 0.5 ? 'auto' : 'none';
+    });
+    P.onSettled = (tgt) => { if (!tgt) resetX(); };
+    cc.querySelector('.dim').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (xOpen) showX(false); else P.closeTo(); });
+    A.panels = A.panels || {}; A.panels.cc = P; cc.style.visibility = 'hidden'; return P;
+  };
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && A.panels && A.panels.cc && A.panels.cc.isOpen() && xOpen) { e.stopImmediatePropagation(); showX(false); } }, true);
 })(window.AOS);

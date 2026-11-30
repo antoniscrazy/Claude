@@ -24,7 +24,7 @@
   .ph-seg b{position:absolute;top:3px;left:3px;width:116px;height:38px;border-radius:19px;background:rgba(255,255,255,.2);box-shadow:inset 0 .5px 0 rgba(255,255,255,.4)}
   .ph-empty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;color:rgba(235,235,245,.5)}
   .ph-empty b{font-size:22px;color:#fff}`;
-  const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+  const st = document.createElement('style'); st.textContent = CSS + `.ph-view{position:absolute;inset:0;background:#000;z-index:30;touch-action:none}.pvt{position:absolute;left:0;top:0;height:100%;will-change:transform}.pvi{position:absolute;transform-origin:0 0;border-radius:6px;overflow:hidden;will-change:transform}.pvg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.28) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.28) 1px,transparent 1px);background-size:50px 50px}.pvi span{position:absolute;left:0;right:0;top:44%;text-align:center;font:700 54px var(--font);color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.4)}.pvx{position:absolute;left:20px;top:44px;z-index:3;height:40px;padding:0 18px;border-radius:20px;border:0;background:rgba(255,255,255,.16);color:#fff;font:600 16px var(--font);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}`; document.head.appendChild(st);
 
   const ic = (d) => `<svg viewBox="0 0 26 26">${d}</svg>`;
   const SIDE = [
@@ -53,7 +53,8 @@
     return `linear-gradient(135deg,hsl(${h} 70% 55%),hsl(${h2} 70% 35%))`;
   }
 
-  A.registerApp({ id: 'photos', name: 'Fotos', icon: 'photos', mount(root) {
+  A.registerApp({ id: 'photos', name: 'Fotos', icon: 'photos', mount(root, ctx) {
+    if (ctx && ctx.win) ctx.win.subtitle = () => 'Mediathek';
     root.innerHTML = `<div class="ph">
       <div class="ph-side"><div class="ph-list"></div>
         <div class="ph-top"><span class="btn-glass">Bearbeiten</span><span class="btn-glass sq">${A.sym('sidebar.left',24,'color:#0a84ff')}</span></div></div>
@@ -77,7 +78,60 @@
       list.appendChild(d);
     });
     new A.Scroller(root.querySelector('.ph-side'), { axis: 'y', content: list, max: () => Math.max(0, list.offsetHeight - 834) });
-    new A.Scroller(vp, { axis: 'y', content: grid });
+    const vpS = new A.Scroller(vp, { axis: 'y', content: grid });
+    /* ---------- Betrachter: Pinch-Zoom um die Fingermitte, Pan mit Anschlag, Blättern mit Einrasten ---------- */
+    const VW = 1210, VH = 834, IW = 1000, IH = 667, IL = (VW - IW) / 2, IT = (VH - IH) / 2, N = 98;
+    const rng = (size, start, view, sc) => { if (size * sc <= view) { const c = -size * (sc - 1) / 2; return [c, c]; } return [view - start - size * sc, -start]; };
+    function openViewer(i0) {
+      const view = document.createElement('div'); view.className = 'ph-view'; view.dataset.claim = 'all'; root.querySelector('.ph').appendChild(view);
+      view.innerHTML = '<div class="pvt"></div><button class="pvx">‹ Mediathek</button>'; const trk = view.firstChild, imgs = []; trk.style.width = N * VW + 'px';
+      for (let i = 0; i < N; i++) { const f = document.createElement('div'); f.style.cssText = `position:absolute;left:${i * VW}px;top:0;width:${VW}px;height:${VH}px;overflow:hidden`; const im = document.createElement('div'); im.className = 'pvi'; im.style.cssText = `left:${IL}px;top:${IT}px;width:${IW}px;height:${IH}px;background:${tileBg(i)}`; im.innerHTML = `<div class="pvg"></div><span>Foto ${i + 1}</span>`; f.appendChild(im); trk.appendChild(f); imgs.push(im); }
+      let cur = i0; const ap = () => { imgs[cur].style.transform = `translate3d(${Zx.x}px,${Zy.x}px,0) scale(${Zs.x})`; };
+      const Zs = new A.Spring(1, ap, 0.0005), Zx = new A.Spring(0, ap, 0.05), Zy = new A.Spring(0, ap, 0.05);
+      const pager = new A.Scroller(view, { axis: 'x', manual: true, rubber: A.CFG.rubber.page, max: () => (N - 1) * VW, pos: i0 * VW, render: (p) => { trk.style.transform = `translate3d(${-p}px,0,0)`; },
+        snap: (pos, v, start) => { const s0 = Math.round(start / VW); return A.clamp(Math.round((pos + v * A.CFG.project) / VW), Math.max(0, s0 - 1), Math.min(N - 1, s0 + 1)) * VW; },
+        onEnd: () => { const n = A.clamp(Math.round(pager.pos / VW), 0, N - 1); if (n !== cur) { imgs[cur].style.transform = ''; cur = n; Zs.set(1); Zx.set(0); Zy.set(0); } } });
+      pager.set(i0 * VW);
+      const pts = new Map(); let mode = null, g = null, lastTap = 0;
+      const loc = (e) => { const r = view.getBoundingClientRect(); return { x: (e.clientX - r.left) / A.scale, y: (e.clientY - r.top) / A.scale }; };
+      const mid = () => { const a = [...pts.values()]; return { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2, d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) }; };
+      const grabAll = () => { pager.halt(); Zs.grab(); Zx.grab(); Zy.grab(); };
+      view.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.pvx')) return; view.setPointerCapture(e.pointerId); pts.set(e.pointerId, loc(e)); grabAll();
+        if (pts.size === 2) { const m = mid(); g = { d0: m.d, s0: Zs.x, ax: (m.x - IL - Zx.x) / Zs.x, ay: (m.y - IT - Zy.x) / Zs.x }; mode = 'pinch'; }
+        else if (pts.size === 1) { const p = pts.get(e.pointerId); g = { x0: p.x, y0: p.y, on: false, ox: Zx.x, oy: Zy.x, tr: new A.Tracker() }; mode = 'one'; }
+      });
+      view.addEventListener('pointermove', (e) => {
+        if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, loc(e));
+        if (mode === 'pinch' && pts.size >= 2) {
+          const m = mid(); let sc = g.s0 * (m.d / g.d0); sc = sc < 1 ? 1 - A.rub(1 - sc, A.CFG.rubber.zoom) : sc > 5 ? 5 + A.rub(sc - 5, 1) : sc;      // weicher Anschlag des Zooms
+          Zs.drive(sc); Zx.drive(m.x - IL - g.ax * sc); Zy.drive(m.y - IT - g.ay * sc);                                                  // Bildpunkt unter der Fingermitte bleibt stabil
+        } else if (mode === 'one' && g) {
+          const p = pts.get(e.pointerId), dx = p.x - g.x0, dy = p.y - g.y0; g.tr.add(e.timeStamp / 1000, dx, dy);
+          if (!g.on) { if (Math.hypot(dx, dy) < A.CFG.slop) return; g.on = true; if (Zs.x <= 1.02) { g.pager = true; pager.beginDrag(); g.px = dx; } }
+          if (g.pager) pager.dragTo(dx - g.px, e.timeStamp / 1000);
+          else { const sc = Zs.x, [xl, xh] = rng(IW, IL, VW, sc), [yl, yh] = rng(IH, IT, VH, sc); Zx.drive(A.bound(g.ox + dx, xl, xh, 60)); Zy.drive(A.bound(g.oy + dy, yl, yh, 60)); }
+        }
+      });
+      const settle = (v) => {
+        const sc = A.clamp(Zs.x, 1, 5), [xl, xh] = rng(IW, IL, VW, sc), [yl, yh] = rng(IH, IT, VH, sc), pr = A.CFG.project * 0.8;
+        Zs.to(sc, { om: 16, ze: 1 }); Zx.to(A.clamp(Zx.x + (v ? v.x * pr : 0), xl, xh), { om: 15, ze: 1, v: v ? v.x : 0 }); Zy.to(A.clamp(Zy.x + (v ? v.y * pr : 0), yl, yh), { om: 15, ze: 1, v: v ? v.y : 0 });
+      };
+      const up = (e) => {
+        if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
+        if (mode === 'pinch') { if (pts.size === 1) { const p = [...pts.values()][0]; g = { x0: p.x, y0: p.y, on: true, ox: Zx.x, oy: Zy.x, tr: new A.Tracker() }; mode = 'one'; return; } settle(); mode = null; return; }       // verbleibender Finger: Anker neu aus sichtbarer Position
+        if (mode === 'one' && g) {
+          if (g.pager) pager.endDrag(e.timeStamp / 1000);
+          else if (g.on) settle(g.tr.vel(e.timeStamp / 1000));
+          else { const t = e.timeStamp; if (t - lastTap < 320) { const l = loc(e), big = Zs.x < 1.5, sc = big ? 2.6 : 1, ax = (l.x - IL - Zx.x) / Zs.x, ay = (l.y - IT - Zy.x) / Zs.x; Zs.to(sc, { om: 15, ze: 0.9 }); const [xl, xh] = rng(IW, IL, VW, sc), [yl, yh] = rng(IH, IT, VH, sc); Zx.to(A.clamp(l.x - IL - ax * sc, xl, xh), { om: 15, ze: 0.9 }); Zy.to(A.clamp(l.y - IT - ay * sc, yl, yh), { om: 15, ze: 0.9 }); lastTap = 0; } else lastTap = t; }
+          mode = null;
+        }
+      };
+      view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
+      view.querySelector('.pvx').addEventListener('click', () => view.remove());
+    }
+    grid.querySelectorAll('i').forEach((t, i) => t.addEventListener('click', () => { if (!vpS.suppress) openViewer(i); }));
+
     const seg = root.querySelector('.ph-seg'), pill = seg.querySelector('b'), items = [...seg.querySelectorAll('span')];
     let px = 232, anim;
     const to = (i) => { if (anim) anim.stop(); items.forEach((s, j) => s.classList.toggle('on', j === i));

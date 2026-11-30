@@ -69,7 +69,7 @@
     return t;
   }
 
-  A.registerApp({ id: 'settings', name: 'Einstellungen', icon: 'settings', mount(root) {
+  A.registerApp({ id: 'settings', name: 'Einstellungen', icon: 'settings', mount(root, ctx) {
     root.innerHTML = `<div class="st"><div class="st-side"><div class="st-sl">
       <div class="st-search">${A.sym('magnifyingglass',22,'color:#fff')}<span style="flex:1">Suchen</span>${A.sym('mic.fill',20,'color:#fff')}</div>
       <div class="st-acc"><div class="av"><svg width="26" height="26" viewBox="0 0 24 24" fill="#0a84ff"><circle cx="12" cy="8" r="4.500"/><path d="M3.500 21c1-5 4.500-7 8.500-7s7.500 2 8.500 7z"/></svg></div><div><b>Apple Account</b><span>Melde dich an, um auf deine iCloud-Daten, den App Store, Apple-Dienste und mehr zuzugreifen.</span></div></div></div></div>
@@ -95,18 +95,31 @@
       pg.appendChild(inn);
       if (!isRoot) pg.insertAdjacentHTML('beforeend', `<div class="st-nav"><div class="t">${spec.title}</div></div><div class="st-back">${A.sym('chevron.left',22)}Zurück</div>`);
       pg.scroller = new A.Scroller(pg, { axis: 'y', content: inn });
+      pg._x = new A.Spring(0, () => { pg.style.transform = pg._x.x ? `translate3d(${pg._x.x}px,0,0)` : ''; }, 0.05);
       return pg;
     }
+    const DW = 893;                                                      // Breite der Detailspalte
     function push(spec) {
       if (!spec) return; const old = stack[stack.length - 1], pg = renderPage(spec, null, false); stack.push(pg); det.appendChild(pg);
-      pg.querySelector('.st-back').addEventListener('click', pop);
-      pg.style.boxShadow = '-12px 0 30px rgba(0,0,0,.5)';
-      A.spring({ from: 0, to: 1, response: 0.5, damping: 0.95, eps: 0.0005, onUpdate: (t) => { pg.style.transform = `translateX(${(1 - t) * 893}px)`; old.style.transform = `translateX(${-t * 280}px)`; } });
+      pg.querySelector('.st-back').addEventListener('click', () => pop(0));
+      pg.style.boxShadow = '-12px 0 30px rgba(0,0,0,.5)'; pg._x.set(DW); pg._x.to(0, { om: 15, ze: 1 }); old._x.to(-DW * 0.3, { om: 15, ze: 1 });
     }
-    function pop() {
+    function pop(v) {
       if (stack.length < 2) return; const pg = stack.pop(), old = stack[stack.length - 1];
-      A.spring({ from: 1, to: 0, response: 0.45, damping: 1, eps: 0.0005, onUpdate: (t) => { pg.style.transform = `translateX(${(1 - t) * 893}px)`; old.style.transform = `translateX(${-t * 280}px)`; }, onEnd: () => pg.remove() });
+      pg._x.to(DW, { om: 15, ze: 1, v: v || 0, cb: () => pg.remove() }); old._x.to(0, { om: 15, ze: 1 });
     }
+    /* Rückwärts-Wischen vom linken Rand: interaktiv, mit Abbruch aus der Zwischenposition */
+    if (ctx && ctx.win) ctx.win.subtitle = () => findName(cur || 'general');
+    if (ctx && ctx.win) ctx.win.api = {
+      canBack: () => stack.length > 1,
+      backBegin() { stack[stack.length - 1]._x.grab(); stack[stack.length - 2]._x.grab(); },
+      backMove(dx) { const t = stack[stack.length - 1], p = stack[stack.length - 2], d = dx < 0 ? -A.rub(-dx, 40) : dx; t._x.drive(d); p._x.drive(-DW * 0.3 + A.clamp(d, 0, DW) * 0.3); },
+      backEnd(vx, cancel) {
+        const t = stack[stack.length - 1], p = stack[stack.length - 2], proj = t._x.x + vx * A.CFG.project;
+        if (!cancel && proj > DW * 0.4) { stack.pop(); t._x.to(DW, { om: 16, ze: 1, v: vx, cb: () => t.remove() }); p._x.to(0, { om: 16, ze: 1 }); }
+        else { t._x.to(0, { om: 16, ze: 1, v: vx }); p._x.to(-DW * 0.3, { om: 16, ze: 1 }); }
+      },
+    };
     function select(id) {
       if (cur === id) return; cur = id; stack = []; det.innerHTML = '';
       const pg = renderPage(pageFor(id), null, true); stack.push(pg); det.appendChild(pg);
