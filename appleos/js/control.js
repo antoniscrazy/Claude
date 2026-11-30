@@ -29,7 +29,7 @@
   const dimmer = document.createElement('div'); dimmer.id = 'dimmer'; screen.appendChild(dimmer);
 
   const g = (n, px = 56, st = '') => A.sym(n, px, st);
-  const G = { plane: g('airplane'), airdrop: g('airplayaudio'), wifi: g('wifi'), cell: g('cellularbars', 30), bt: g('bluetooth', 30), globe: g('globe', 30), rot: g('lock.rotation'), mirror: g('rectangle.on.rectangle'),
+  const G = { plane: g('airplane'), airdrop: g('airplayaudio'), wifi: g('wifi'), cell: g('cellularbars.dim', 30), bt: g('bluetooth', 30), globe: g('globe', 30), rot: g('lock.rotation'), mirror: g('rectangle.on.rectangle'),
     moon: g('moon.fill', 46, 'color:#7b5cf0'), bell: g('bell.slash.fill'), cam: g('camera.fill'), calc: g('calculator'), stage: g('stage.manager'), rec: g('record.circle'), torch: g('sun.horizon'), dots: g('circle.grid.2x4'), shot: g('rectangle.dashed'),
     sun: g('sun.max.fill', 56, 'color:#f7c946'), vol: g('speaker.wave.3.fill', 56, 'color:#3b8cf5') };
   const topI = { plus: g('plus', 30), power: g('power', 30) };
@@ -42,11 +42,11 @@
     cc.innerHTML = `<div class="dim"></div><div class="panel"><div class="in">
       <div class="top cc-g" style="left:62px;top:20px">${topI.plus}</div><div class="top cc-g" style="left:592px;top:20px">${topI.power}</div>
       <div class="txt" style="left:76px;top:135px">${g('wifi', 34)}</div>
-      <div class="txt" style="right:225px;top:127px;font-size:30px;font-weight:600;display:flex;gap:14px;align-items:center">${g('moon.fill', 26)}<span>${n} %</span></div>
-      <div class="txt" style="left:560px;top:130px"><div style="width:56px;height:26px;border-radius:9px;background:rgba(255,255,255,.35);overflow:hidden"><div style="width:${n}%;height:100%;background:#fff"></div></div></div>
+      <div class="txt" style="right:62px;top:118px;height:48px;display:flex;gap:16px;align-items:center;font-size:30px;font-weight:600">${g('moon.fill', 30)}${g('lock.rotation', 32)}<span style="margin-left:2px">${n} %</span>
+        <div style="position:relative;width:60px;height:28px;border-radius:9px;background:rgba(255,255,255,.34);overflow:hidden"><div style="width:${n}%;height:100%;background:#fff"></div></div></div>
       <div class="cc-t cc-g" style="left:62px;top:212px;width:285px;height:280px;border-radius:56px"></div>
       ${a(90, 237, 100, G.plane, 'orange')}${a(218, 237, 100, G.airdrop)}${a(90, 367, 100, G.wifi, 'blue', true)}
-      <div class="cc-a cc-g" data-t style="left:218px;top:367px;width:47px;height:47px;opacity:.7">${g('cellularbars', 28)}</div>
+      <div class="cc-a cc-g" data-t style="left:218px;top:367px;width:47px;height:47px;opacity:.7">${g('cellularbars.dim', 28)}</div>
       <div class="cc-a cc-g blue on" data-t style="left:274px;top:367px;width:47px;height:47px">${g('bluetooth', 28)}</div>
       <div class="cc-a cc-g" data-t style="left:218px;top:420px;width:47px;height:47px;opacity:.7">${g('globe', 28)}</div>
       <div class="cc-t cc-g" style="left:367px;top:212px;width:281px;height:280px"></div>

@@ -55,7 +55,7 @@ window.AOS = window.AOS || {};
   }
 
   /* ============================ Statusleiste ============================ */
-  const SVG = { moon: A.sym('moon.fill', 14), rot: A.sym('lock.rotation', 17), wifi: A.sym('wifi', 19) };
+  const SVG = { moon: A.sym('moon.fill', 14), rot: A.sym('lock.rotation', 17), wifi: A.sym('wifi.dim', 19) };
   function buildStatus() {
     const sb = $('#statusbar');
     sb.innerHTML = `<div class="l"><span id="sbT"></span><span id="sbD"></span><span id="sbA"></span></div>
