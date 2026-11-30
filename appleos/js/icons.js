@@ -47,5 +47,9 @@ window.AOS = window.AOS || {};
     store: (i) => `<defs>${grad('a' + i, '#27b8ff', '#0a63ee')}</defs><rect width="100" height="100" fill="url(#a${i})"/><g stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"><path d="M36 76l16-46M64 76L48 30M33 60h34" transform="translate(0 -2)"/></g>`,
     placeholder: () => `<rect width="100" height="100" fill="#3a3a3f"/>`,
   };
-  A.icon = (name) => { const f = ICONS[name] || ICONS.placeholder; const i = ++uid; return `<svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${f(i)}</svg>`; };
+  // Echte Icon-Bilder (von dir geliefert) haben Vorrang vor den gezeichneten SVGs.
+  // Neues Icon hinzufügen: Datei nach assets/icons/ legen und hier eintragen.
+  A.IMG = { safari: ['assets/icons/safari.png', 1.03], camera: ['assets/icons/camera.png', 1.03], photos: ['assets/icons/photos.png', 1.03], settings: ['assets/icons/settings.jpg', 1.1] };
+  A.icon = (name) => {
+    if (A.IMG[name]) { const [src, z] = A.IMG[name]; return `<img src="${src}" alt="" draggable="false" style="display:block;width:100%;height:100%;object-fit:cover;transform:scale(${z});pointer-events:none">`; } const f = ICONS[name] || ICONS.placeholder; const i = ++uid; return `<svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${f(i)}</svg>`; };
 })(window.AOS);
