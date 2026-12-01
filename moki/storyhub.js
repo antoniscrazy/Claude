@@ -13,11 +13,11 @@
   ST.playChapter = (day, test) => {
     const ch = ST.chapters[day]; if (!ch) return Promise.resolve(false);
     const prev = ST.chapters[day - 1];
-    return ST.play({ num: day, title: ch.t, prev: prev ? prev.sum.split(". ")[0].replace(/\.$/, "") + "." : "", bg: ch.bg, bgArg: ch.bgArg, run: ch.run }).then(ok => { if (ok && !test) { seen.add(day); set(KEY, [...seen]); try { if (window.mokiStat) window.mokiStat("story", String(day)); } catch (e) {} } return ok; });
+    return ST.play({ num: day, title: ch.t, prev: prev ? prev.sum.split(". ")[0].replace(/\.$/, "") + "." : "", bg: ch.bg, bgArg: ch.bgArg, run: ch.run, vkey: "c" + day, music: [16, 18, 20, 21, 22].includes(day) ? "tense" : "warm" }).then(ok => { if (ok && !test) { seen.add(day); set(KEY, [...seen]); try { if (window.mokiStat) window.mokiStat("story", String(day)); } catch (e) {} } return ok; });
   };
   ST.playBonus = (i, test) => {
     const b = ST.bonus[i]; if (!b) return Promise.resolve(false);
-    return ST.play({ num: 24, title: b.t, kicker: "Geheimszene", bg: b.bg, bgArg: b.bgArg, run: b.run }).then(ok => { if (ok && !test) { const d = get(BK, {}); d[b.id] = 1; set(BK, d); } return ok; });
+    return ST.play({ num: 24, title: b.t, kicker: "Geheimszene", bg: b.bg, bgArg: b.bgArg, run: b.run, vkey: "b" + i, music: "warm" }).then(ok => { if (ok && !test) { const d = get(BK, {}); d[b.id] = 1; set(BK, d); } return ok; });
   };
   const RANKS = [[0, "Funkensucher"], [10, "Funkenfinder"], [25, "Funkenwächter"], [40, "Funkenmeister"]];
   const rank = n => RANKS.filter(r => n >= r[0]).pop()[1];

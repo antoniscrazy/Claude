@@ -18,36 +18,39 @@
   const ART = Object.assign({ spark: SPARK, star: STAR }, RG.ART);
   const VOICE = { Pip: "#8dffb8", Hela: "#a8dcff", Blitzi: "#ffc07a", Karl: "#ffffff", Graupel: "#cfa8ff", Weihnachtsmann: "#ff9a9a", Erzähler: "#ffe3a0" };
   const NAMES = { pip: "Pip", hela: "Hela", blitzi: "Blitzi", karl: "Karl", graupel: "Graupel", santa: "Weihnachtsmann", spark: "Funke", star: "Stern" };
-  // ---------- Klang (kleine, selbstgemachte Effekte) ----------
-  let AC = null;
+  // ---------- Klang: echte Sprachaufnahmen (voices/) und Samples (sfx/) statt Synthesizer-Toenen ----------
+  // Die Stimmen wurden einmalig mit Cartesia erzeugt (tools/make_voices.py) und liegen im Repo. Hier wird nichts generiert und kein Schluessel benoetigt.
+  let AC = null, MASTER = null, GM = null, GS = null, GV = null;
   const muted = () => { try { return localStorage.getItem("moki-story-mute") === "1"; } catch (e) { return false; } };
-  function tone(f, t0, d, type = "sine", v = .12) { if (!AC) return; const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; o.connect(g); g.connect(AC.destination); const t = AC.currentTime + t0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.start(t); o.stop(t + d + .05); }
-  const SFX = {
-    chime() { [880, 1175, 1568].forEach((f, i) => tone(f, i * .11, .7, "sine", .09)); },
-    spark() { [1046, 1318, 1568, 2093].forEach((f, i) => tone(f, i * .08, .6, "triangle", .08)); },
-    boing() { tone(220, 0, .25, "triangle", .14); tone(330, .08, .25, "triangle", .1); },
-    thump() { tone(70, 0, .35, "sine", .25); },
-    whoosh() { if (!AC) return; const n = AC.createBufferSource(), b = AC.createBuffer(1, AC.sampleRate * .6, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); n.buffer = b; const f = AC.createBiquadFilter(); f.type = "bandpass"; f.frequency.setValueAtTime(400, AC.currentTime); f.frequency.exponentialRampToValueAtTime(2400, AC.currentTime + .5); const g = AC.createGain(); g.gain.value = .12; n.connect(f); f.connect(g); g.connect(AC.destination); n.start(); },
-    crash() { SFX.whoosh(); tone(110, 0, .5, "sawtooth", .12); tone(1900, 0, .4, "square", .05); },
-    sad() { [392, 349, 330].forEach((f, i) => tone(f, i * .35, 1, "sine", .09)); },
-    happy() { [523, 659, 784, 1046].forEach((f, i) => tone(f, i * .12, .8, "triangle", .1)); },
-    freeze() { [2093, 1760, 1397, 1175].forEach((f, i) => tone(f, i * .06, .5, "sine", .06)); },
-    bell() { tone(1318, 0, 1.4, "sine", .1); tone(1976, 0, 1.2, "sine", .05); },
-    blip() { tone(740, 0, .12, "square", .05); tone(988, .06, .14, "square", .05); }
-  };
-
-
+  const BUF = {};
+  function ensureAC() {
+    try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); MASTER = AC.createGain(); GM = AC.createGain(); GS = AC.createGain(); GV = AC.createGain(); GM.gain.value = .22; GS.gain.value = .75; GV.gain.value = 1; [GM, GS, GV].forEach(g => g.connect(MASTER)); MASTER.connect(AC.destination); }
+      MASTER.gain.value = muted() ? 0 : 1; if (AC.state === "suspended") AC.resume(); } catch (e) { AC = null; }
+  }
+  const decode = arr => new Promise((res, rej) => { try { const p = AC.decodeAudioData(arr, res, rej); if (p && p.catch) p.catch(rej); } catch (e) { rej(e); } });
+  const b64buf = u => { const bin = atob(u.slice(u.indexOf(",") + 1)), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a.buffer; };
+  function bufSfx(name) { const k = "s:" + name; if (!BUF[k]) { const u = (window.MOKI_SFXDATA || {})[name]; BUF[k] = u && AC ? decode(b64buf(u)).then(x => { const t = window.__AUDSTAT || (window.__AUDSTAT = { v: 0, f: 0, s: 0 }); t.s++; return x; }).catch(() => null) : Promise.resolve(null); } return BUF[k]; }
+  function bufVoice(file) { const k = "v:" + file; if (!BUF[k]) BUF[k] = AC ? fetch((window.MOKI_VOICE_BASE || "voices/") + file).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(decode).then(b => { const t = window.__AUDSTAT || (window.__AUDSTAT = { v: 0, f: 0, s: 0 }); t.v++; return b; }).catch(() => { const t = window.__AUDSTAT || (window.__AUDSTAT = { v: 0, f: 0, s: 0 }); t.f++; return null; }) : Promise.resolve(null); return BUF[k]; }
+  const VIDX = () => window.MOKI_VOICEIDX || { v: {}, c: {} };
+  function playBuf(buf, node, vol = 1, rate = 1) { if (!buf || !AC) return null; const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = buf; src.playbackRate.value = rate; g.gain.value = vol; src.connect(g); g.connect(node); src.start(); return src; }
+  const SMAP = { chime: ["chime", .8], spark: ["spark", .7], boing: ["boing", .6], thump: ["thump", .9], whoosh: ["whoosh", .6], crash: ["crash", .85], sad: ["sad", .8], happy: ["happy", .7], freeze: ["freeze", .7], bell: ["bell", .8], blip: ["blip", .35] };
+  const SFX = {}; Object.keys(SMAP).forEach(k => { SFX[k] = () => { bufSfx(SMAP[k][0]).then(b => playBuf(b, GS, SMAP[k][1], 1)); }; });
+  SFX.step = () => { bufSfx("step" + (1 + Math.floor(Math.random() * 3))).then(b => playBuf(b, GS, .28 + Math.random() * .12, .92 + Math.random() * .16)); };
+  const MUS = { cur: null };
+  function musicStart(kind) { if (!AC) return; bufSfx("music_" + kind).then(b => { if (!b || !AC) return; musicStop(.8); const g = AC.createGain(), s = AC.createBufferSource(); g.gain.value = 0; s.buffer = b; s.loop = true; s.connect(g); g.connect(GM); s.start(); g.gain.linearRampToValueAtTime(1, AC.currentTime + 2.5); MUS.cur = { s, g }; }); }
+  function musicStop(sec = 1.4) { const c = MUS.cur; if (!c || !AC) return; MUS.cur = null; try { c.g.gain.cancelScheduledValues(AC.currentTime); c.g.gain.setValueAtTime(c.g.gain.value, AC.currentTime); c.g.gain.linearRampToValueAtTime(0, AC.currentTime + sec); setTimeout(() => { try { c.s.stop(); } catch (e) {} }, sec * 1000 + 100); } catch (e) {} }
+  function duck(on) { if (!AC) return; try { GM.gain.cancelScheduledValues(AC.currentTime); GM.gain.setValueAtTime(GM.gain.value, AC.currentTime); GM.gain.linearRampToValueAtTime(on ? .09 : .22, AC.currentTime + (on ? .25 : .8)); } catch (e) {} }
   // ---------- Buehne ----------
   let live = null;
   function play(opts) {
     if (live) return Promise.resolve(false);
     return new Promise(resolve => {
-      try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC && AC.state === "suspended") AC.resume(); } catch (e) { AC = null; }
+      ensureAC();
       const root = el("div", "stv"); root.setAttribute("role", "dialog"); root.setAttribute("aria-modal", "true"); root.setAttribute("aria-label", "Zwischensequenz: " + (opts.title || ""));
       root.innerHTML = `<div class="stv-fit"><div class="stv-shk"><div class="stv-cam"><div class="stv-bg"></div><div class="stv-bg"></div><div class="stv-act"></div><div class="stv-fgl"></div><canvas class="stv-snow" width="${W}" height="${H}"></canvas><div class="stv-fx"></div></div></div><div class="stv-vig"></div><div class="stv-grain"></div><div class="stv-dark"></div><div class="stv-hud"></div><div class="stv-title"></div></div><div class="stv-bar t"></div><div class="stv-bar b"></div><div class="stv-sub"><b class="who"></b><span class="txt"></span></div><button type="button" class="stv-mute" aria-label="Ton an oder aus">🔊</button>`;
       document.body.appendChild(root); document.documentElement.classList.add("stv-open");
       root.__a = []; const q = s => root.querySelector(s), fit = q(".stv-fit"), cam = q(".stv-cam"), actL = q(".stv-act"), fxL = q(".stv-fx"), fgl = q(".stv-fgl"), bgs = root.querySelectorAll(".stv-bg"), dark = q(".stv-dark"), sub = q(".stv-sub"), who = q(".who"), txt = q(".txt"), hud = q(".stv-hud"), ttl = q(".stv-title"), shk = q(".stv-shk");
-      const mb = q(".stv-mute"); mb.textContent = muted() ? "🔇" : "🔊"; mb.onclick = () => { try { localStorage.setItem("moki-story-mute", muted() ? "0" : "1"); } catch (e) {} mb.textContent = muted() ? "🔇" : "🔊"; };
+      const mb = q(".stv-mute"); mb.textContent = muted() ? "🔇" : "🔊"; mb.onclick = () => { try { localStorage.setItem("moki-story-mute", muted() ? "0" : "1"); } catch (e) {} if (MASTER) MASTER.gain.value = muted() ? 0 : 1; mb.textContent = muted() ? "🔇" : "🔊"; };
       const resize = () => { fit.style.setProperty("--k", Math.min(innerWidth / W, innerHeight / H)); }; resize(); addEventListener("resize", resize);
       const stop = e => { if (e.target.closest && e.target.closest(".stv-mute")) return; e.preventDefault(); e.stopPropagation(); };
       ["click", "pointerdown", "contextmenu", "dblclick"].forEach(t => root.addEventListener(t, stop, true));
@@ -124,7 +127,7 @@
           if (st.sp > .03) st.phase += spd * dt / (30 * a.s); st.lookX = lerp(st.lookX, st.lookT || 0, Math.min(1, dt * 6));
           if (a.kind === "hela") { st.vx *= 1; }
           a.up(a.R, a, st, Math.min(dt, .05));
-          if (st.sp > .35 && a.kind !== "hela" && a.kind !== "graupel" && a.tw && a.tw.how !== "fly") { a.dist += spd * dt; if (a.dist > 46 * a.s) { a.dist = 0; puff(a.x, a.y); } }
+          if (st.sp > .35 && a.kind !== "hela" && a.kind !== "graupel" && a.tw && a.tw.how !== "fly") { a.dist += spd * dt; if (a.dist > 46 * a.s) { a.dist = 0; puff(a.x, a.y); sfx("step"); } }
         }
         if (a.kind === "spark" && a.tw) { a.fxT += dt; if (a.fxT > .04) { a.fxT = 0; trail(a.x, a.y, "#ffd23f", 7); } }
         else if (a.emoji && a.tw && a.tw.how === "fly") { a.fxT += dt; if (a.fxT > .06) { a.fxT = 0; trail(a.x, a.y - 16, "#fff", 5); } }
@@ -140,11 +143,18 @@
       async function say(a, text) {
         const nm = typeof a === "string" ? a : a.name; who.textContent = nm; who.style.color = VOICE[nm] || "#fff"; sub.classList.remove("narr"); if (nm === "Erzähler") sub.classList.add("narr"); sub.classList.add("on"); txt.textContent = "";
         const isA = a && typeof a === "object" && a.el;
+        if (window.__SAYREC) window.__SAYREC.push([nm, text]);
         if (!manualCam) { if (isA && !a.emoji) camTo(Math.max(300, Math.min(660, a.x)), a.y - 130 * a.s, 1.15, 1000); else camTo(W / 2, H / 2, 1.02, 1400); }
         actors.forEach(b => { if (b.st) b.st.lookT = isA && b !== a && !b.emoji ? Math.sign(a.x - b.x) * (b.flip ? -1 : 1) * .9 : 0; });
         if (isA && a.st) { talker = a; a.st.talk = true; } else if (isA) { a.fx.pop = { t: 0, dur: .3 }; }
-        for (let i = 1; i <= text.length; i++) { txt.textContent = text.slice(0, i); if (i % 2 === 0) await sleep(40); }
-        await sleep(Math.max(1000, text.length * 40));
+        const ent = VIDX().v[nm + "|" + text]; let vb = null, vsrc = null;
+        if (ent && AC && !muted()) vb = await Promise.race([bufVoice(ent.f), new Promise(r => setTimeout(() => r(null), 4000))]);
+        const dur = vb ? vb.duration : 0; if (vb) { vsrc = playBuf(vb, GV, 1); duck(true); }
+        const step = vb ? Math.max(14, dur * 1000 * .9 / Math.ceil(text.length / 2)) : 40;
+        for (let i = 1; i <= text.length; i++) { txt.textContent = text.slice(0, i); if (i % 2 === 0) await sleep(step); }
+        const spent = Math.ceil(text.length / 2) * step;
+        await sleep(vb ? Math.max(420, dur * 1000 - spent + 520) : Math.max(1000, text.length * 40));
+        if (vb) duck(false);
         if (talker) { talker.st.talk = false; talker = null; }
         sub.classList.remove("on"); actors.forEach(b => { if (b.st) b.st.lookT = 0; }); await sleep(160);
       }
@@ -175,16 +185,16 @@
         ttl.innerHTML = `<small>${kicker || "Kapitel " + num + " von 24"}</small><h2>${[...t].map((ch, i) => `<span style="animation-delay:${i * 45}ms">${ch === " " ? "&nbsp;" : ch}</span>`).join("")}</h2>${prev ? `<p>Zuvor: ${prev}</p>` : ""}`; ttl.classList.add("on"); await sleep(prev ? 3800 : 2800); ttl.classList.remove("on"); await sleep(600);
       };
       const api = { actor, say, narr, say2: narr, wait: sleep, bg: bgSet, cam: (x, y, z, ms) => { manualCam = z > 1.04; return camTo(x, y, z, ms); }, camTo: (x, y, z, ms) => { manualCam = z > 1.04; return camTo(x, y, z, ms); }, camReset: ms => { manualCam = false; return camTo(W / 2, H / 2, 1, ms || 900); }, burst, flash, shake, fade, snow, freeze, sfx, collect, title, floatTxt, tint, look: (cls, on) => fit.classList.toggle(cls, on), hud: mkHud, W, H, par: (...p) => Promise.all(p), root, sleep };
-      const finish = ok => { if (dead) return; dead = true; clearTimeout(wd); ivs.forEach(clearInterval); removeEventListener("keydown", kb, true); removeEventListener("resize", resize); cancelAnimationFrame(raf); root.classList.add("out"); setTimeout(() => { root.remove(); document.documentElement.classList.remove("stv-open"); live = null; resolve(ok); }, T(700)); };
+      const finish = ok => { if (dead) return; dead = true; musicStop(.8); clearTimeout(wd); ivs.forEach(clearInterval); removeEventListener("keydown", kb, true); removeEventListener("resize", resize); cancelAnimationFrame(raf); root.classList.add("out"); setTimeout(() => { root.remove(); document.documentElement.classList.remove("stv-open"); live = null; resolve(ok); }, T(700)); };
       const wd = setTimeout(() => finish(false), 300000);
       live = root;
       (async () => {
         try {
-          await bgSet(opts.bg || "dark", 10, ...(opts.bgArg || [])); await fade(1, 1); await sleep(200);
-          if (opts.title) await title(opts.num, opts.title, opts.prev, opts.kicker);
+          await bgSet(opts.bg || "dark", 10, ...(opts.bgArg || [])); await fade(1, 1); musicStart(opts.music || "warm"); const pre = ((VIDX().c || {})[opts.vkey] || []).map(k => VIDX().v[k] && bufVoice(VIDX().v[k].f)); const preload = Promise.all(pre); await sleep(200);
+          if (opts.title) await title(opts.num, opts.title, opts.prev, opts.kicker); await Promise.race([preload, new Promise(r => setTimeout(r, 9000))]);
           await fade(0, 900);
           await opts.run(api);
-          await fade(1, 1000); finish(true);
+          await fade(1, 1000); musicStop(1.2); finish(true);
         } catch (e) { try { console.error("Szene", e); } catch (x) {} finish(false); }
       })();
     });
