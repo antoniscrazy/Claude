@@ -143,7 +143,7 @@
   S(6, { t: "Nikolaustag", bg: "inside", bgArg: ["#7a2430"], sum: "Pips Stiefel ist randvoll mit Süßigkeiten, und mittendrin steckt ein Funke. Doch bevor Pip ihn greifen kann, taucht Hela auf, die Frostkönigin, und nimmt ihn mit.", lost: [],
     run: async c => {
       c.snow(false);
-      const pip = c.actor("pip", { x: 200, y: 470 }), boot = E(c, "👢", 620, 480, 190, "Stiefel");
+      const pip = c.actor("pip", { x: 200, y: 470 }), boot = E(c, "👢", 620, 480, 100, "Stiefel");
       await c.narr("Heute ist Nikolaustag. Pip hat den Stiefel geputzt und vor die Tür gestellt.");
       await c.par(pip.to({ x: 500 }, 1200));
       await pip.say("Er ist voll! Lebkuchen, Nüsse, Schokolade, eine Mandarine… und irgendwas, das glitzert.");
@@ -201,7 +201,7 @@
   S(8, { t: "Lichterglanz", bg: "inside", bgArg: ["#1f6b49"], sum: "Im Stall lässt ein Funke die Lichterketten tanzen. Am Fenster beobachtet Hela die Wärme, traurig und allein. Pip sieht sie, doch sie flieht. Er ahnt: Sie ist nicht böse. Sie ist einsam.",
     run: async c => {
       c.hud(7, [6]);
-      const pip = c.actor("pip", { x: 150, y: 470 }), cows = [E(c, "🐄", 560, 470, 130, "Kuh"), E(c, "🐄", 700, 470, 130, "Kuh")], bl = c.actor("blitzi", { x: 300, y: 470, s: .8 });
+      const pip = c.actor("pip", { x: 150, y: 470 }), cows = [E(c, "🐄", 560, 470, 190, "Kuh"), E(c, "🐄", 700, 470, 190, "Kuh")], bl = c.actor("blitzi", { x: 300, y: 470, s: .8 });
       cows.forEach(k => k.turn(true));
       await c.narr("Im Wichtel-Stall gibt es Kühe, Lichterketten und viel zu wenig Steckdosen.");
       await pip.say("Alles ist festlich geschmückt. Nur eine Lichterkette will nicht leuchten.");
@@ -235,7 +235,7 @@
       const pip = c.actor("pip", { x: 90, y: 470 });
       await c.narr("Gebrannte Mandeln, heißer Punsch, Lichterglanz. Auf dem Weihnachtsmarkt ist Pip im Himmel. Und im Weg.");
       await pip.say("Ich rieche gebrannte Mandeln. Und einen Funken. Es sind die Mandeln!");
-      const nuts = E(c, "🥜", 820, 470, 80, "Mandeln"), bike = E(c, "🚲", 200, 478, 150, "Fahrrad");
+      const nuts = E(c, "🥜", 820, 470, 80, "Mandeln"), bike = E(c, "🚲", 200, 478, 105, "Fahrrad");
       await pip.say("Da vorne! Ein Fahrrad. Perfekt. Ich bin noch nie Fahrrad gefahren, aber wie schwer kann das sein?");
       await c.par(pip.to({ x: 200, y: 450 }, 600, "stay"), bike.pop());
       await pip.say("Los geht's!");

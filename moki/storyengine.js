@@ -64,7 +64,7 @@
         if (C.tw) { const p = Math.min(1, (now - C.tw.t0) / C.tw.dur), e = p * p * (3 - 2 * p); C.x = lerp(C.tw.x0, C.tw.x1, e); C.y = lerp(C.tw.y0, C.tw.y1, e); C.z = lerp(C.tw.z0, C.tw.z1, e); if (p >= 1) { const r = C.tw.res; C.tw = null; r(); } }
         const sx = Math.sin(simT * .55) * 2.2 + Math.sin(simT * 1.3) * .8, sy = Math.cos(simT * .47) * 1.6, z = C.z * (1 + Math.sin(simT * .4) * .004), cx = C.x + sx, cy = C.y + sy;
         const tx = W / 2 - cx * z, ty = H / 2 - cy * z; cam.style.transform = `translate(${tx.toFixed(2)}px,${ty.toFixed(2)}px) scale(${z.toFixed(4)})`;
-        for (const set of layers) for (const l of set) { const ex = (l.par - 1) * tx / z, ey = (l.par - 1) * ty / z * .5; l.g.setAttribute("transform", `translate(${ex.toFixed(1)} ${ey.toFixed(1)})`); }
+        for (const set of layers) for (const l of set) { const ex = l.par < .6 ? (l.par - 1) * tx / z : 0; l.g.setAttribute("transform", `translate(${ex.toFixed(1)} 0)`); }
         const fx2 = (1.35 - 1) * tx / z; fgl.style.transform = `translate(${fx2.toFixed(1)}px,0)`;
       }
       // Partikel
@@ -84,7 +84,7 @@
       function actor(kind, o = {}) {
         const art = ART[kind], prop = !art && RG.PROPS[o.emoji], a = { kind, name: o.name != null ? o.name : (NAMES[kind] || ""), x: o.x || 0, y: o.y || 0, s: o.s == null ? 1 : o.s, flip: !!o.flip, mood: "n", emoji: !art, tw: null, fx: {}, tiltC: 0, tiltT: 0, sv: 0, dist: 0, fxT: 0, o };
         const outer = el("div", "act k-" + kind), sc2 = el("div", "sc"), bob = el("div", "bob");
-        if (art) { sc2.style.width = art.w + "px"; sc2.style.height = art.h + "px"; sc2.style.left = (-art.w / 2) + "px"; sc2.style.top = (-art.h * (art.anchor == null ? 1 : art.anchor)) + "px"; bob.innerHTML = art.svg(Object.assign({ id: ++UID }, o)); if (art.up) { a.R = new RG.Rig(bob.querySelector("svg")); a.st = RG.base(); a.up = art.up; } }
+        if (art) { sc2.style.width = art.w + "px"; sc2.style.height = art.h + "px"; sc2.style.left = (-art.w / 2) + "px"; sc2.style.top = (-art.h * (art.anchor == null ? 1 : art.anchor)) + "px"; bob.innerHTML = art.svg(Object.assign({ id: ++UID }, o)); a.shadow = bob.querySelector('ellipse[fill="#000"]'); if (art.up) { a.R = new RG.Rig(bob.querySelector("svg")); a.st = RG.base(); a.up = art.up; } }
         else { const sz = o.size || 64; bob.innerHTML = prop ? prop() : ""; if (!prop) { bob.textContent = o.emoji || "❓"; bob.style.fontSize = sz + "px"; bob.style.lineHeight = "1"; } sc2.style.width = sz + "px"; sc2.style.height = sz + "px"; sc2.style.left = (-sz / 2) + "px"; sc2.style.top = (-sz * (prop ? .97 : .9)) + "px"; }
         sc2.appendChild(bob); outer.appendChild(sc2); actL.appendChild(outer); a.el = outer; a.sc = sc2; a.bob = bob; actors.push(a);
         const place = () => { outer.style.transform = `translate(${a.x.toFixed(1)}px,${a.y.toFixed(1)}px)`; outer.style.zIndex = Math.round(a.y); sc2.style.transform = `scale(${a.flip ? -a.s : a.s},${a.s})`; }; a.place = place; place();
@@ -117,7 +117,7 @@
         if (f.spin) { f.spin.t += dt; const u = Math.min(1, f.spin.t / f.spin.dur); rot += 360 * (u * u * (3 - 2 * u)); if (u >= 1) f.spin = null; }
         if (f.pop) { f.pop.t += dt; const u = Math.min(1, f.pop.t / f.pop.dur), k = 1 + .25 * Math.sin(Math.PI * u); sx *= k; sy *= k; if (u >= 1) f.pop = null; }
         a.tiltC += (a.tiltT - a.tiltC) * Math.min(1, dt * 7); rot += a.tiltC;
-        if (a.kind === "hela") dy += Math.sin((st ? st.t : 0) * 1.7) * -5 - 7;
+        if (a.kind === "hela") dy += Math.sin((st ? st.t : 0) * 1.7) * -1.2 - 1;
         if (st) {
           st.t += dt; st.hy = hy; const dir = a.flip ? -1 : 1; st.vx = lerp(st.vx, a.sv * dir, Math.min(1, dt * 12)); const target = cl(spd / 210, 0, 1); st.sp = lerp(st.sp, target, Math.min(1, dt * 9));
           st.lean = cl(Math.abs(a.sv) * .014, 0, 6) * (a.kind === "hela" ? .5 : 1) * (st.sp > .05 ? 1 : 0);
@@ -128,6 +128,7 @@
         }
         if (a.kind === "spark" && a.tw) { a.fxT += dt; if (a.fxT > .04) { a.fxT = 0; trail(a.x, a.y, "#ffd23f", 7); } }
         else if (a.emoji && a.tw && a.tw.how === "fly") { a.fxT += dt; if (a.fxT > .06) { a.fxT = 0; trail(a.x, a.y - 16, "#fff", 5); } }
+        if (a.shadow) a.shadow.style.opacity = a.y < 395 ? 0 : a.y < 430 ? (a.y - 395) / 35 * .25 : "";
         a.bob.style.transform = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
         a.place();
       }

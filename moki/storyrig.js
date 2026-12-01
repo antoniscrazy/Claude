@@ -191,6 +191,6 @@
   });
   const art = (w, h, svg, up) => ({ w, h, svg, up });
   window.MOKI_RIG = { Rig, base, PROPS, ART: {
-    pip: art(135, 191, pip, pipUp), hela: art(150, 268, hela, helaUp), blitzi: art(190, 136, blitzi, blitziUp), karl: art(125, 183, karl, karlUp), graupel: art(140, 128, graupel, graupelUp), santa: art(165, 253, santa, santaUp)
+    pip: art(88, 125, pip, pipUp), hela: art(130, 232, hela, helaUp), blitzi: art(210, 150, blitzi, blitziUp), karl: art(112, 164, karl, karlUp), graupel: art(110, 94, graupel, graupelUp), santa: art(150, 230, santa, santaUp)
   } };
 })();
