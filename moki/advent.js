@@ -118,6 +118,7 @@
   let qres = getJ("moki-advent-quiz", {}), flakes = +getJ("moki-advent-flakes", 0) || 0;
   const stars = () => Object.values(qres).filter(v => v === 1).length;
   const gifts = () => Math.min(5, Math.floor(flakes / 5));
+  Object.assign(window.MOKI_XMAS_API, { getFlakes: () => flakes, addFlakes: n => { flakes += n; setJ("moki-advent-flakes", flakes); } });
   const stat = (m, k) => { try { if (window.mokiStat) window.mokiStat(m, k || ""); } catch (e) {} };
 
   // ---------- Countdown bis zur Bescherung (24.12., 18 Uhr deutsche Zeit) ----------
@@ -161,7 +162,7 @@
     const td = today(), n = [...opened].filter(d => d <= Math.max(td, 24)).length, st = stars();
     const head = td === 0 ? `Der Kalender startet am 1. Dezember. Noch ${daysUntil()} ${daysUntil() === 1 ? "Tag" : "Tage"}.` : td < 24 ? `Heute ist Türchen ${td} dran.` : "Alle 24 Türchen sind offen. Frohe Weihnachten!";
     const mine = DAYS.map((d, i) => opened.has(i + 1) && i + 1 <= td && findGame(d.g)).filter(Boolean), opts = mine.map(g => `<option value="${esc(g.id)}">${esc(g.title)}</option>`).join("");
-    app.innerHTML = `<section class="adv"><div class="ahead"><div><h2>${icon("gift")}Adventskalender</h2><p>${head}</p></div><div class="acount">${n} von 24 Türchen geöffnet</div></div>
+    app.innerHTML = `<section class="adv"><div class="ahead"><div><h2>${icon("gift")}Adventskalender</h2><p>${head}</p></div><div class="acount">${n} von 24 Türchen geöffnet<br><button type="button" class="stbtn${window.MOKI_STORY && window.MOKI_STORY.unseenCount(td) ? " pulse" : ""}" id="st-open">📖 Geschichte</button></div></div>
       ${cdHtml()}
       <div class="alay"><div><div class="doors">${DAYS.map(doorHtml).join("")}</div>
         <div class="agift"><h3>🎁 Verschenke ein Spiel</h3><p>Verschenken kannst du nur Spiele aus Türchen, die du selbst schon geöffnet hast. Dein Freund bekommt einen Link und packt das Geschenk bei Moki aus.</p>
@@ -187,7 +188,8 @@
     if (qres[day] !== undefined) return;
     const z = quiz(day), ok = z.opts[i].ok; qres[day] = ok ? 1 : 0; setJ("moki-advent-quiz", qres); stat("quiz", ok ? "richtig" : "falsch");
     el.querySelectorAll(".qopt").forEach((b, j) => { b.disabled = true; if (z.opts[j].ok) b.classList.add("ok"); else if (j === i) b.classList.add("bad"); });
-    const r = el.querySelector(".qres"); if (r) r.textContent = ok ? `Richtig! ⭐ Du hast jetzt ${stars()} ${stars() === 1 ? "Stern" : "Sterne"} (${titleFor(stars())}).` : "Leider nicht. Die richtige Antwort ist markiert.";
+    const r = el.querySelector(".qres"); if (r) r.textContent = ok ? `Richtig! ⭐ Du hast jetzt ${stars()} ${stars() === 1 ? "Stern" : "Sterne"} (${titleFor(stars())}). Glücksflocke +1 ❄` : "Leider nicht. Die richtige Antwort ist markiert.";
+    if (ok) { flakes++; setJ("moki-advent-flakes", flakes); }
     if (ok) { const sp = el.querySelector(".sp"); if (sp) { const cols = ["#f6c667", "#fff", "#ffd23f"]; sp.innerHTML = Array.from({ length: 26 }, (_, q) => { const a = Math.random() * 6.283, d = 80 + Math.random() * 160; return `<i style="--c:${cols[q % 3]};--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d}px;top:62%"></i>`; }).join(""); } }
   }
   function modal(day, first) {
@@ -220,7 +222,11 @@
     const first = !opened.has(day);
     if (first) { opened.add(day); saveOpen(opened); unlockGames(); try { applyPrivate(); } catch (e) {} try { renderSide(); } catch (e) {} try { if (window.mokiStat) window.mokiStat("advent", String(day)); } catch (e) {} }
     if (btn && first) { btn.classList.remove("today"); btn.classList.add("open"); const b = btn.querySelector(".dback"); if (b) { b.style.visibility = "visible"; } }
-    setTimeout(() => modal(day, first), first && btn ? 650 : 0);
+    setTimeout(() => {
+      const S = window.MOKI_STORY;   // erst die Zwischensequenz (nicht ueberspringbar), danach das Tuerchen-Fenster
+      if (S && S.chapters[day] && !S.seen(day)) S.playChapter(day).then(ok => { if (ok) { flakes++; setJ("moki-advent-flakes", flakes); toast("Kapitel gelesen: Glücksflocke +1 ❄"); } modal(day, first); });
+      else modal(day, first);
+    }, first && btn ? 650 : 0);
   }
   document.addEventListener("click", e => { const d = e.target.closest && e.target.closest(".door"); if (d && category === "__advent") { e.preventDefault(); openDoor(+d.dataset.d, d); } });
 
