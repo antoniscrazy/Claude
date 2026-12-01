@@ -12,6 +12,16 @@
   #moki-back { padding: 9px 16px; border-radius: 999px; background: linear-gradient(90deg, #00e5a8, #ffd23f); color: #04201a; font: 800 14px "Segoe UI", system-ui, sans-serif; text-decoration: none; box-shadow: 0 3px 12px rgba(0,0,0,.4); }
   #ld { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); color: #fff; font: 700 16px system-ui,sans-serif; }
 </style>
+<style id="mc-style">
+#mc { position: fixed; left: 0; right: 0; top: 46px; bottom: 0; display: flex; z-index: 5; touch-action: none; }
+#mc[hidden], #mc-base[hidden] { display: none !important; }
+#mc-l, #mc-r { flex: 1 1 50%; position: relative; touch-action: none; }
+#mc-l::before, #mc-r::before { position: absolute; left: 16px; bottom: 14px; font: 700 13px system-ui, sans-serif; color: rgba(255,255,255,.55); pointer-events: none; }
+#mc-l::before { content: "Stick"; }
+#mc-r::before { content: "Drehen"; left: auto; right: 16px; }
+#mc-base { position: fixed; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; background: rgba(255,255,255,.10); border: 2px solid rgba(255,255,255,.3); pointer-events: none; }
+#mc-knob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: rgba(255,255,255,.35); }
+</style>
 </head>
 <body>
 <div id="bar"><a id="moki-back" href="https://mokiorg.netlify.app" onclick="if(parent!==window){parent.postMessage('moki-close','*');return false;}">&larr; Back to Moki</a></div>
@@ -106,6 +116,91 @@ const bump = () => say("Lade Spiel … " + (++got) + "/4");
     document.getElementById("ld").remove();
   })
   .catch(e => { document.getElementById("ld").textContent = "Fehler beim Laden: " + (e && e.message || e); });
+</script>
+<div id="mc" hidden><div id="mc-l"></div><div id="mc-r"></div></div>
+<div id="mc-base" hidden><div id="mc-knob"></div></div>
+<script id="mc-script">
+(function(){
+  var TOUCH = (window.matchMedia && matchMedia("(pointer: coarse)").matches) || ("ontouchstart" in window);
+  if(!TOUCH) return;
+  var frame = document.getElementById("game"), ov = document.getElementById("mc");
+  var L = document.getElementById("mc-l"), R = document.getElementById("mc-r");
+  var base = document.getElementById("mc-base"), knob = document.getElementById("mc-knob");
+  ov.hidden = false;
+  function placeOverlay(){
+    var r = frame.getBoundingClientRect();
+    ov.style.top = r.top + "px"; ov.style.height = r.height + "px";
+  }
+  placeOverlay(); window.addEventListener("resize", placeOverlay);
+  frame.addEventListener("load", placeOverlay);
+
+  function target(){ var d = frame.contentDocument; return d && (d.getElementById("unity-canvas") || d.body); }
+  function ev(name){ return frame.contentWindow[name]; }
+  var KEYS = {w:{key:"w",code:"KeyW",keyCode:87}, a:{key:"a",code:"KeyA",keyCode:65}, s:{key:"s",code:"KeyS",keyCode:83}, d:{key:"d",code:"KeyD",keyCode:68}};
+  var held = {};
+  function kev(type, n){
+    var t = target(); if(!t) return; var k = KEYS[n];
+    t.dispatchEvent(new (ev("KeyboardEvent"))(type, {key:k.key, code:k.code, keyCode:k.keyCode, which:k.keyCode, bubbles:true, cancelable:true}));
+  }
+  function press(n){ if(held[n]) return; held[n] = true; kev("keydown", n); }
+  function release(n){ if(!held[n]) return; held[n] = false; kev("keyup", n); }
+  function releaseAll(){ Object.keys(KEYS).forEach(release); }
+
+  // Stick links: schwebend, Richtung = WASD
+  var sid = null, ox = 0, oy = 0;
+  function moveStick(e){
+    var dx = e.clientX - ox, dy = e.clientY - oy, Rr = 60, len = Math.hypot(dx, dy);
+    if(len > Rr){ dx = dx / len * Rr; dy = dy / len * Rr; }
+    knob.style.transform = "translate(" + dx + "px," + dy + "px)";
+    var t = 0.35 * Rr;
+    var want = {w: dy < -t, s: dy > t, a: dx < -t, d: dx > t};
+    Object.keys(want).forEach(function(n){ if(want[n]) press(n); else release(n); });
+  }
+  L.addEventListener("pointerdown", function(e){
+    if(sid !== null) return; e.preventDefault(); sid = e.pointerId; L.setPointerCapture(sid);
+    ox = e.clientX; oy = e.clientY; base.style.left = ox + "px"; base.style.top = oy + "px"; base.hidden = false;
+    moveStick(e);
+  });
+  L.addEventListener("pointermove", function(e){ if(e.pointerId === sid) moveStick(e); });
+  function endStick(e){ if(e && e.pointerId !== sid) return; sid = null; base.hidden = true; knob.style.transform = ""; releaseAll(); }
+  L.addEventListener("pointerup", endStick);
+  L.addEventListener("pointercancel", endStick);
+
+  // Drehen rechts: Ziehen = Mausbewegung ans Spiel; kurzes Tippen = Klick
+  var rid = null, rx = 0, ry = 0, rT = 0, rMoved = false;
+  // Virtueller Cursor: wandert mit dem Ziehen mit, damit das Spiel die Bewegung auch ohne Pointer-Lock erkennt.
+  var vcx = 0, vcy = 0;
+  function mouseMove(mx, my){
+    var t = target(); if(!t) return; var r = frame.getBoundingClientRect();
+    vcx = Math.max(0, Math.min(r.width, vcx + mx)); vcy = Math.max(0, Math.min(r.height, vcy + my));
+    t.dispatchEvent(new (ev("MouseEvent"))("mousemove", {clientX: vcx, clientY: vcy, movementX: mx, movementY: my, bubbles: true}));
+  }
+  function clickAt(x, y){
+    var t = target(); if(!t) return; var r = frame.getBoundingClientRect(); var M = ev("MouseEvent");
+    var o = {clientX: x - r.left, clientY: y - r.top, button: 0, bubbles: true};
+    t.dispatchEvent(new M("mousedown", Object.assign({buttons: 1}, o)));
+    t.dispatchEvent(new M("mouseup", Object.assign({buttons: 0}, o)));
+    t.dispatchEvent(new M("click", Object.assign({buttons: 0}, o)));
+  }
+  R.addEventListener("pointerdown", function(e){
+    if(rid !== null) return; e.preventDefault(); rid = e.pointerId; R.setPointerCapture(rid);
+    rx = e.clientX; ry = e.clientY; rT = Date.now(); rMoved = false;
+    var rr = frame.getBoundingClientRect(); vcx = rr.width / 2; vcy = rr.height / 2;
+  });
+  R.addEventListener("pointermove", function(e){
+    if(e.pointerId !== rid) return;
+    var dx = e.clientX - rx, dy = e.clientY - ry; rx = e.clientX; ry = e.clientY;
+    if(Math.abs(dx) + Math.abs(dy) > 3) rMoved = true;
+    if(rMoved) mouseMove(dx * 2, dy * 2);
+  });
+  function endRot(e){
+    if(e.pointerId !== rid) return;
+    if(!rMoved && Date.now() - rT < 300) clickAt(e.clientX, e.clientY);
+    rid = null;
+  }
+  R.addEventListener("pointerup", endRot);
+  R.addEventListener("pointercancel", function(e){ if(e.pointerId === rid) rid = null; });
+})();
 </script>
 </body>
 </html>
