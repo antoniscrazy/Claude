@@ -234,12 +234,12 @@ const tx = document.getElementById("tx"), pf = document.getElementById("pf");
     b.addEventListener("pointercancel",()=>padUp(b));
     b.addEventListener("pointerleave",()=>padUp(b));
   });
-  function show(){ if(CTL_MODE==="wasd"){ padEl.classList.add("show"); pz.classList.add("show"); look.classList.add("show"); } else { jz.classList.add("show"); rb.classList.add("show"); pz.classList.add("show"); look.classList.add("show"); } }
+  function show(){ if(CTL_MODE==="off") return; if(CTL_MODE==="wasd"){ padEl.classList.add("show"); pz.classList.add("show"); look.classList.add("show"); } else { jz.classList.add("show"); rb.classList.add("show"); pz.classList.add("show"); look.classList.add("show"); } }
   function hide(){ jz.classList.remove("show"); rb.classList.remove("show"); pz.classList.remove("show"); look.classList.remove("show"); padEl.classList.remove("show"); jEnd(); padAllUp(); }
   // Manuell ein- und ausschalten (erscheint erst, wenn das Spiel geladen ist)
   const tog=$("tog");
   tog.textContent="Steuerung: Stick";
-  tog.addEventListener("click",function(){ CTL_MODE = CTL_MODE==="stick" ? "wasd" : "stick"; tog.textContent = CTL_MODE==="stick" ? "Steuerung: Stick" : "Steuerung: WASD"; hide(); show(); tog.classList.add("on"); });
+  tog.addEventListener("click",function(){ CTL_MODE = CTL_MODE==="stick" ? "wasd" : CTL_MODE==="wasd" ? "off" : "stick"; tog.textContent = CTL_MODE==="stick" ? "Steuerung: Stick" : CTL_MODE==="wasd" ? "Steuerung: WASD" : "Steuerung: Aus"; hide(); show(); tog.classList.toggle("on", CTL_MODE!=="off"); });
   const __iv=setInterval(function(){ if(window.__ready){ tog.classList.add("ready"); clearInterval(__iv); } },300);
   window.addEventListener("blur",hide);
   document.addEventListener("keydown",e=>{ if(e.key==="Escape") hide(); });
