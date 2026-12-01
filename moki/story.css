@@ -79,3 +79,34 @@ html.stv-open{overflow:hidden}
 .stv-fit.sepia{filter:sepia(.9) saturate(.7) brightness(.9) contrast(1.05)}
 
 .stv-fit.speed .stv-bg{animation:stvspeed .22s linear infinite}@keyframes stvspeed{0%{transform:translateX(0)}50%{transform:translateX(-4px)}100%{transform:translateX(0)}}
+
+/* --- Bewegung der Figuren --- */
+.stv .k-pip .leg.l{transform-origin:37px 104px}.stv .k-pip .leg.r{transform-origin:63px 104px}
+.stv .k-pip .arm.l{transform-origin:33px 78px}.stv .k-pip .arm.r{transform-origin:67px 78px}
+.stv .walking .leg.l{animation:stvleg .34s ease-in-out infinite}.stv .walking .leg.r{animation:stvleg .34s ease-in-out infinite reverse}
+.stv .walking .arm.l{animation:stvarm .34s ease-in-out infinite reverse}.stv .walking .arm.r{animation:stvarm .34s ease-in-out infinite}
+@keyframes stvleg{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(24deg)}}
+@keyframes stvarm{0%,100%{transform:rotate(-30deg)}50%{transform:rotate(30deg)}}
+.stv .k-pip.talking .arm.r{animation:stvgest .45s ease-in-out infinite alternate}
+@keyframes stvgest{from{transform:rotate(0)}to{transform:rotate(-55deg)}}
+.stv .k-blitzi .leg.a,.stv .k-blitzi .leg.b{transform-origin:80px 82px}
+.stv .k-blitzi.walking .leg.a{animation:stvleg .3s ease-in-out infinite}.stv .k-blitzi.walking .leg.b{animation:stvleg .3s ease-in-out infinite reverse}
+.stv .k-blitzi .tail{transform-origin:118px 56px;animation:stvwag 1.1s ease-in-out infinite alternate}@keyframes stvwag{from{transform:rotate(-8deg)}to{transform:rotate(14deg)}}
+.stv .k-hela .skirt{transform-origin:60px 78px;animation:stvskirt 2.6s ease-in-out infinite alternate}@keyframes stvskirt{from{transform:skewX(-2.2deg) scaleX(.98)}to{transform:skewX(2.2deg) scaleX(1.03)}}
+.stv .k-hela .hair{transform-origin:60px 40px;animation:stvhair 3.2s ease-in-out infinite alternate}@keyframes stvhair{from{transform:skewX(3deg)}to{transform:skewX(-4deg)}}
+.stv .k-karl .arm{transform-origin:50px 76px;animation:stvkarm 1.6s ease-in-out infinite alternate}@keyframes stvkarm{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+.stv .k-graupel .bob{animation:stvhop 1.2s ease-in-out infinite}@keyframes stvhop{50%{transform:translateY(-6px)}}
+.stv .k-graupel.talking .beak{animation:stvbeak .2s ease-in-out infinite alternate;transform-origin:78px 42px}@keyframes stvbeak{to{transform:rotate(12deg)}}
+.stv .mo-o{display:none}
+.stv .talking .f-n .mo{display:none}.stv .talking .f-n .mo-o{display:inline;animation:stvmouth .22s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes stvmouth{from{transform:scaleY(.25)}to{transform:scaleY(1.5)}}
+.stv .act:not(.k-spark):not(.k-star):not(.k-x) .sc{animation:stvbreathe 3.4s ease-in-out infinite}@keyframes stvbreathe{50%{translate:0 -2px;scale:1 1.012}}
+.stv .k-x .bob{filter:drop-shadow(0 8px 0 #0003)}
+/* Staub, Spuren, Tint, Titel */
+.stv .pf{position:absolute;width:16px;height:12px;margin:-6px -8px;border-radius:50%;background:#fff;opacity:.7;pointer-events:none;filter:blur(1px)}
+.stv .tr{position:absolute;border-radius:50%;pointer-events:none}
+.stv-tint{position:absolute;inset:0;z-index:20;pointer-events:none;opacity:0;mix-blend-mode:soft-light}
+.stv-title h2 span{display:inline-block;opacity:0;animation:stvletter .7s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes stvletter{from{opacity:0;transform:translateY(28px) scale(.6)}to{opacity:1;transform:none}}
+.stv-bar{animation:stvbarin 1.2s ease-out both}@keyframes stvbarin{from{height:0}to{height:5.5vh}}
+@media (prefers-reduced-motion:reduce){.stv .k-blitzi .tail,.stv .k-hela .skirt,.stv .k-hela .hair,.stv .k-karl .arm,.stv .act .sc{animation:none}}

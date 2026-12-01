@@ -740,7 +740,7 @@
       await pip.say("Alle zusammen. Auch Hela, Karl, Blitzi, Graupel… und ein Funkenwächter. Ohne euch gäbe es kein Weihnachten.");
       await santa.say("Dann habe ich ein Geschenk für euch alle. Und für den besten Helfer ein ganz besonderes.");
       pip.mood("h"); await pip.say("Dein Geschenk ist ein Spiel. Ich habe es selbst ausgesucht. Es heißt Flucht! und handelt von einer wilden Nacht und einer langen Verfolgungsjagd. Ein bisschen so wie unsere.");
-      await pip.say("Der Spielemacher heißt Tim. Er hat gesagt, es sei ein ganz besonderes Spiel. Viel Spaß beim Auspacken.");
+      await pip.say("Es ist etwas ganz Besonderes. Viel Spaß beim Auspacken!");
       await hela.say("Frohe Weihnachten, Funkenwächter. Von uns allen. Wir sehen uns im nächsten Winter wieder.");
       await c.narr("Und so endet die Geschichte vom Funken von Moki-Nordpol. Der Stern leuchtete, der Tisch war gedeckt, und es blieb keiner allein.");
       await c.narr("Frohe Weihnachten.");
