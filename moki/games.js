@@ -1255,6 +1255,17 @@ window.MOKI_GAMES = [
     description: "Fahre deinen Lastwagen mit Ladung über Landstraßen und liefere alles sicher ans Ziel.",
     added: "2026-12-01",
     featured: false
+  },
+  {
+    id: "fishing-game",
+    title: "Fishing Game",
+    url: "#/play/fishing-game",
+    category: "Simulation",
+    image: "fishing-game.jpg",
+    colors: ["#2b7fb8", "#1d4a3a"],
+    description: "Angle am See: Auto-Angeln und eine lebendige Fangmechanik machen jeden Fang spannend.",
+    added: "2026-12-01",
+    featured: false
   }
 ];
 
