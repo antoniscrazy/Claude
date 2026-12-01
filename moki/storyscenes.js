@@ -705,7 +705,7 @@
       c.snow(true); c.hud(23, []);
       const pip = c.actor("pip", { x: 140, y: 464 }), bl = c.actor("blitzi", { x: 60, y: 470, s: .9 }), hela = c.actor("hela", { x: 260, y: 470, s: 1.1 }), karl = c.actor("karl", { x: 360, y: 470, s: .9 });
       await c.narr("Heiligabend am Nordpol. Der große Baum steht bereit. Nur sein Stern fehlt noch.");
-      c.cam(700, 300, 1.2, 2000);
+      c.cam(640, 300, 1.1, 2000);
       await pip.say("Dreiundzwanzig Funken sind hier. Aber der Stern braucht vierundzwanzig. Einer fehlt.");
       await hela.say("Ich habe jede Ecke der Welt abgesucht. Alle anderen sind in Sicherheit.");
       await bl.say("Moment. War der erste Funke nicht der, der zu dir geflogen ist? Der zu dem Funkenwächter?");
@@ -714,13 +714,13 @@
       const mine = c.actor("spark", { x: 480, y: 260, s: 2.2 }); c.sfx("spark");
       await pip.say("Du, Funkenwächter. Du hast ihn die ganze Zeit gehütet. Würdest du ihn auf den Stern setzen?");
       await c.wait(600);
-      const tree = c.actor("x", { emoji: "🌲", x: 780, y: 480, size: 360, name: "" }); tree.fade(0);
-      const star = c.actor("star", { x: 780, y: 100, s: 1 }); star.fade(0);
+      const tree = c.actor("x", { emoji: "🌲", x: 850, y: 484, size: 330, name: "" }); tree.fade(0);
+      const star = c.actor("star", { x: 850, y: 120, s: 1 }); star.fade(0);
       const flyers = [];
-      for (let i = 0; i < 23; i++) { const a = i / 23 * 6.283; flyers.push(c.actor("spark", { x: 480 + Math.cos(a) * 560, y: 270 + Math.sin(a) * 380, s: .3 }).to({ x: 780, y: 100, s: .2 }, 1800 + (i % 6) * 120, "fly")); }
-      c.sfx("whoosh"); await mine.to({ x: 780, y: 100, s: .4 }, 1600, "fly");
+      for (let i = 0; i < 23; i++) { const a = i / 23 * 6.283; flyers.push(c.actor("spark", { x: 480 + Math.cos(a) * 560, y: 270 + Math.sin(a) * 380, s: .3 }).to({ x: 850, y: 120, s: .2 }, 1800 + (i % 6) * 120, "fly")); }
+      c.sfx("whoosh"); await mine.to({ x: 850, y: 120, s: .4 }, 1600, "fly");
       await c.par(...flyers);
-      star.fade(1); c.flash("#fff6c0"); c.sfx("bell"); c.burst(780, 100, ["#ffd23f", "#fff", "#ffb347", "#ff6b5a", "#3ddc84"], 120, 420); c.shake(800);
+      star.fade(1); c.flash("#fff6c0"); c.sfx("bell"); c.burst(850, 120, ["#ffd23f", "#fff", "#ffb347", "#ff6b5a", "#3ddc84"], 120, 420); c.shake(800);
       await c.collect(24, mine); c.hud(24, []);
       await c.camReset(1400);
       await c.narr("Und dann leuchtete er. So hell wie nie zuvor. Weil jeder einzelne Funke ein Stück Freundschaft in sich trug.");
@@ -732,10 +732,11 @@
       await karl.say("Kommt schon, Graupel. Dein Stuhl steht neben meinem. Ich erzähle euch alle meine Witze von heute!");
       await bl.say("Nein. Bitte nicht. Es ist Weihnachten. Habt Mitleid.");
       c.sfx("bell"); await c.wait(500);
-      const sl = E(c, "🛷", 1100, 120, 160, "Schlitten");
-      const rd = ["🦌", "🦌", "🦌"].map((e, i) => E(c, e, 1100 + i * 80, 120 + i * 6, 80, ""));
-      await c.par(sl.to({ x: 560, y: 140 }, 2200, "fly"), ...rd.map((r, i) => r.to({ x: 560 - 100 - i * 80, y: 130 + i * 6 }, 2200, "fly")));
-      const santa = c.actor("santa", { x: 580, y: 235, s: .85 }); santa.mood("h"); await c.wait(600);
+      const sl = E(c, "🛷", 1100, 120, 170, "Schlitten");
+      const rd = ["🦌", "🦌", "🦌"].map((e, i) => E(c, e, 1100 + i * 90, 120 + i * 6, 110, ""));
+      c.sfx("whoosh"); await c.par(sl.to({ x: 560, y: 420 }, 2400, "fly"), ...rd.map((r, i) => r.to({ x: 440 - i * 90, y: 440 + i * 6 }, 2400, "fly")));
+      c.sfx("thump"); c.burst(560, 440, ["#fff", "#dfe9f5"], 30, 120); c.shake(400);
+      const santa = c.actor("santa", { x: 600, y: 474, s: 1 }); santa.mood("h"); await santa.pop(); await c.wait(400);
       await santa.say("Ho ho ho! Das war aber knapp. Wer hat da bei meinem Stern geholfen?");
       await pip.say("Alle zusammen. Auch Hela, Karl, Blitzi, Graupel… und ein Funkenwächter. Ohne euch gäbe es kein Weihnachten.");
       await santa.say("Dann habe ich ein Geschenk für euch alle. Und für den besten Helfer ein ganz besonderes.");
