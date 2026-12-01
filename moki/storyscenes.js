@@ -102,7 +102,7 @@
       const tree = E(c, "🌸", 640, 470, 240, "Kirschbaum"); tree.pop(); c.burst(640, 340, ["#ffb7d5", "#ffd9ea", "#fff"], 50, 250);
       pip.mood("h"); await pip.say("Er blüht! Mitten im Winter! Das ist der schönste Zweig, den ich je gesehen habe.");
       await bl.say("Der Funke steckt dahinter. Er liebt Blüten. Und Überraschungen.");
-      const hela = c.actor("hela", { x: 880, y: 330, s: .38, name: "" }); hela.el.style.filter = "brightness(.45) saturate(.4)"; hela.el.style.opacity = .85;
+      const hela = c.actor("hela", { x: 884, y: 384, s: .3, name: "" }); hela.el.style.filter = "brightness(.45) saturate(.4)"; hela.el.style.opacity = .85;
       await c.wait(900); await pip.to({ x: 480 }, 700); pip.turn(true);
       await pip.say("Hast du auch das Gefühl, dass uns jemand ansieht?");
       await bl.say("Ich sehe nur Schnee. Und einen sehr gut aussehenden Kirschbaum.");
@@ -213,7 +213,7 @@
       await pip.jump(60); pip.mood("h"); await pip.say("Der achte Funke steckt in der Lichterkette! Wie wunderschön!");
       await bl.say("Das nächste Mal bitte nicht so viel Strom.");
       await c.wait(400);
-      const hela = c.actor("hela", { x: 880, y: 360, s: 1.7 }); hela.mood("s"); hela.el.style.opacity = .9; c.camTo(860, 250, 1.8, 2000);
+      const hela = c.actor("hela", { x: 880, y: 470, s: 1.15 }); hela.mood("s"); c.camTo(800, 340, 1.45, 2000);
       await c.narr("Draußen vor dem kleinen Fenster stand jemand. Sehr still, sehr weit weg von all dem Licht.");
       await hela.say("So hell. So warm. Alle sind beisammen, und niemand sieht mich an.");
       c.burst(880, 330, ["#bfe6ff", "#fff"], 14, 60);
@@ -398,11 +398,11 @@
   S(14, { t: "Schleim-Treffer", bg: "inside", bgArg: ["#1f4f7a"], sum: "In der Eishalle spielt die Truppe Schleim-Basketball. Ein Wurf geht schief, und ausgerechnet Hela bekommt die volle Ladung ab. Sie lacht. Zum ersten Mal.",
     run: async c => {
       c.hud(13, [6]);
-      const pip = c.actor("pip", { x: 150, y: 470 }), karl = c.actor("karl", { x: 330, y: 470, s: .9 }), bl = c.actor("blitzi", { x: 520, y: 470, s: .8 }), hoop = E(c, "🏀", 800, 250, 70, "Korb");
+      const pip = c.actor("pip", { x: 150, y: 470 }), karl = c.actor("karl", { x: 330, y: 470, s: .9 }), bl = c.actor("blitzi", { x: 520, y: 470, s: .8 }), hoop = E(c, "🏀", 880, 478, 250, "Korb");
       await c.narr("In der Eishalle spielen sie Schleim-Basketball. Die Regeln sind einfach: Wer trifft, gewinnt. Wer nicht trifft, wird nass.");
       await karl.say("Ich habe den Schleimball! Pass auf, Pip! Ein Wurf, so elegant wie ein Eiszapfen!");
       const slime = E(c, "🟢", 330, 400, 60, "Schleim");
-      await slime.to({ x: 700, y: 180 }, 900, "fly"); c.sfx("boing");
+      await slime.to({ x: 884, y: 318 }, 900, "fly"); c.sfx("boing");
       await pip.say("Daneben! Das war nicht mal in der Nähe!");
       const hela = c.actor("hela", { x: 940, y: 470, s: 1.1 }); await hela.to({ x: 800, y: 470 }, 1200, "glide");
       await hela.say("Was macht ihr da?");
@@ -578,7 +578,7 @@
       const pip = c.actor("pip", { x: 140, y: 470 }), bl = c.actor("blitzi", { x: 70, y: 470, s: .8 });
       await c.narr("Der Palast ist nah. Doch vor dem Saal steht eine Wand aus Eis. Dick, hoch und ziemlich unfreundlich.");
       await pip.say("Wir haben nichts dabei, um sie einzureißen. Außer… diesem Ball.");
-      const wall = []; for (let r = 0; r < 3; r++) for (let k = 0; k < 8; k++) wall.push(E(c, "🧊", 340 + k * 62, 300 + r * 60, 60, ""));
+      const wall = []; for (let r = 0; r < 3; r++) for (let k = 0; k < 8; k++) wall.push(E(c, "🧊", 340 + k * 62, 340 + r * 60, 60, ""));
       const ball = E(c, "⚪", 200, 470, 40, "Ball");
       await bl.say("Breakout. Das Spiel, bei dem man sich Ärger vom Leib prellt.");
       for (let i = 0; i < 7; i++) { const w = wall[(i * 5) % wall.length]; await ball.to({ x: w.x, y: w.y + 20 }, 520, "fly"); c.sfx("thump"); c.burst(w.x, w.y, ["#bfe6ff", "#fff"], 12, 60); w.hide(150); await ball.to({ x: 200 + i * 40, y: 470 }, 360, "fly"); }

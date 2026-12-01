@@ -46,14 +46,14 @@
       const root = el("div", "stv"); root.setAttribute("role", "dialog"); root.setAttribute("aria-modal", "true"); root.setAttribute("aria-label", "Zwischensequenz: " + (opts.title || ""));
       root.innerHTML = `<div class="stv-fit"><div class="stv-shk"><div class="stv-cam"><div class="stv-bg"></div><div class="stv-bg"></div><div class="stv-act"></div><div class="stv-fgl"></div><canvas class="stv-snow" width="${W}" height="${H}"></canvas><div class="stv-fx"></div></div></div><div class="stv-vig"></div><div class="stv-grain"></div><div class="stv-dark"></div><div class="stv-hud"></div><div class="stv-title"></div></div><div class="stv-bar t"></div><div class="stv-bar b"></div><div class="stv-sub"><b class="who"></b><span class="txt"></span></div><button type="button" class="stv-mute" aria-label="Ton an oder aus">🔊</button>`;
       document.body.appendChild(root); document.documentElement.classList.add("stv-open");
-      const q = s => root.querySelector(s), fit = q(".stv-fit"), cam = q(".stv-cam"), actL = q(".stv-act"), fxL = q(".stv-fx"), fgl = q(".stv-fgl"), bgs = root.querySelectorAll(".stv-bg"), dark = q(".stv-dark"), sub = q(".stv-sub"), who = q(".who"), txt = q(".txt"), hud = q(".stv-hud"), ttl = q(".stv-title"), shk = q(".stv-shk");
+      root.__a = []; const q = s => root.querySelector(s), fit = q(".stv-fit"), cam = q(".stv-cam"), actL = q(".stv-act"), fxL = q(".stv-fx"), fgl = q(".stv-fgl"), bgs = root.querySelectorAll(".stv-bg"), dark = q(".stv-dark"), sub = q(".stv-sub"), who = q(".who"), txt = q(".txt"), hud = q(".stv-hud"), ttl = q(".stv-title"), shk = q(".stv-shk");
       const mb = q(".stv-mute"); mb.textContent = muted() ? "🔇" : "🔊"; mb.onclick = () => { try { localStorage.setItem("moki-story-mute", muted() ? "0" : "1"); } catch (e) {} mb.textContent = muted() ? "🔇" : "🔊"; };
       const resize = () => { fit.style.setProperty("--k", Math.min(innerWidth / W, innerHeight / H)); }; resize(); addEventListener("resize", resize);
       const stop = e => { if (e.target.closest && e.target.closest(".stv-mute")) return; e.preventDefault(); e.stopPropagation(); };
       ["click", "pointerdown", "contextmenu", "dblclick"].forEach(t => root.addEventListener(t, stop, true));
       const kb = e => { e.preventDefault(); e.stopPropagation(); }; addEventListener("keydown", kb, true);
       const sfx = n => { if (!muted() && AC && SFX[n]) { try { SFX[n](); } catch (e) {} } };
-      const ivs = [], actors = []; let manualCam = false, curBg = 0, frozen = false, snowOn = false, dead = false, last = performance.now(), simT = 0, raf = 0;
+      const ivs = [], actors = []; root.__a = actors; let manualCam = false, curBg = 0, frozen = false, snowOn = false, dead = false, last = performance.now(), simT = 0, raf = 0;
       const layers = [[], []];
 
       // Kamera: weiche Bewegung, leichtes Handkamera-Wackeln, Parallaxe fuer die Kulissen
@@ -87,7 +87,7 @@
         if (art) { sc2.style.width = art.w + "px"; sc2.style.height = art.h + "px"; sc2.style.left = (-art.w / 2) + "px"; sc2.style.top = (-art.h * (art.anchor == null ? 1 : art.anchor)) + "px"; bob.innerHTML = art.svg(Object.assign({ id: ++UID }, o)); a.shadow = bob.querySelector('ellipse[fill="#000"]'); if (art.up) { a.R = new RG.Rig(bob.querySelector("svg")); a.st = RG.base(); a.up = art.up; } }
         else { const sz = o.size || 64; bob.innerHTML = prop ? prop() : ""; if (!prop) { bob.textContent = o.emoji || "❓"; bob.style.fontSize = sz + "px"; bob.style.lineHeight = "1"; } sc2.style.width = sz + "px"; sc2.style.height = sz + "px"; sc2.style.left = (-sz / 2) + "px"; sc2.style.top = (-sz * (prop ? .97 : .9)) + "px"; }
         sc2.appendChild(bob); outer.appendChild(sc2); actL.appendChild(outer); a.el = outer; a.sc = sc2; a.bob = bob; actors.push(a);
-        const place = () => { outer.style.transform = `translate(${a.x.toFixed(1)}px,${a.y.toFixed(1)}px)`; outer.style.zIndex = Math.round(a.y); sc2.style.transform = `scale(${a.flip ? -a.s : a.s},${a.s})`; }; a.place = place; place();
+        const place = () => { outer.style.transform = `translate(${a.x.toFixed(1)}px,${a.y.toFixed(1)}px)`; outer.style.zIndex = Math.round(a.y) - (a.kind === "blitzi" ? 6 : 0); sc2.style.transform = `scale(${a.flip ? -a.s : a.s},${a.s})`; }; a.place = place; place();
         sc2.animate([{ opacity: 0, transform: `scale(${(a.flip ? -a.s : a.s) * .55},${a.s * .55})` }, { opacity: 1, transform: `scale(${(a.flip ? -a.s : a.s) * 1.06},${a.s * 1.06})`, offset: .7 }, { opacity: 1, transform: `scale(${a.flip ? -a.s : a.s},${a.s})` }], { duration: T(460), easing: "ease-out" });
         a.mood = m => { if (a.st) { const ch = a.st.mood !== m; a.st.mood = m; if (ch && art && art.w && kind !== "spark" && kind !== "star") { if (m === "s") { floatTxt("!", a.x, a.y - art.h * a.s * .95 - 4, 38); sfx("blip"); if (!a.fx.jump) startJump(.34, 18, true); } if (m === "a") { floatTxt("💢", a.x, a.y - art.h * a.s * .95 - 4, 34); sfx("blip"); a.fx.shake = { t: 0, dur: .3 }; } if (m === "h" && !a.fx.jump) startJump(.4, 12, true); } } return a; };
         function startJump(dur, h, quiet) { a.fx.jump = { t: 0, dur, h, quiet }; }
