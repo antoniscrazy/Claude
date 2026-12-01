@@ -127,7 +127,7 @@
           if (st.sp > .03) st.phase += spd * dt / (30 * a.s); st.lookX = lerp(st.lookX, st.lookT || 0, Math.min(1, dt * 6));
           if (a.kind === "hela") { st.vx *= 1; }
           a.up(a.R, a, st, Math.min(dt, .05));
-          if (st.sp > .35 && a.kind !== "hela" && a.kind !== "graupel" && a.tw && a.tw.how !== "fly") { a.dist += spd * dt; if (a.dist > 46 * a.s) { a.dist = 0; puff(a.x, a.y); sfx("step"); } }
+          if (st.sp > .35 && a.kind !== "hela" && a.kind !== "graupel" && a.tw && a.tw.how !== "fly") { a.dist += spd * dt; if (a.dist > 46 * a.s) { a.dist = 0; puff(a.x, a.y); } }
         }
         if (a.kind === "spark" && a.tw) { a.fxT += dt; if (a.fxT > .04) { a.fxT = 0; trail(a.x, a.y, "#ffd23f", 7); } }
         else if (a.emoji && a.tw && a.tw.how === "fly") { a.fxT += dt; if (a.fxT > .06) { a.fxT = 0; trail(a.x, a.y - 16, "#fff", 5); } }
@@ -182,7 +182,7 @@
       }
       function camReset0() { return camTo(W / 2, H / 2, 1, 700); }
       const title = async (num, t, prev, kicker) => {
-        ttl.innerHTML = `<small>${kicker || "Kapitel " + num + " von 24"}</small><h2>${[...t].map((ch, i) => `<span style="animation-delay:${i * 45}ms">${ch === " " ? "&nbsp;" : ch}</span>`).join("")}</h2>${prev ? `<p>Zuvor: ${prev}</p>` : ""}`; ttl.classList.add("on"); await sleep(prev ? 3800 : 2800); ttl.classList.remove("on"); await sleep(600);
+        ttl.innerHTML = `<small>${kicker || "Kapitel " + num + " von 24"}</small><h2>${[...t].map((ch, i) => `<span style="animation-delay:${i * 35}ms">${ch === " " ? "&nbsp;" : ch}</span>`).join("")}</h2>`; ttl.classList.add("on"); await sleep(1700); ttl.classList.remove("on"); await sleep(350);
       };
       const api = { actor, say, narr, say2: narr, wait: sleep, bg: bgSet, cam: (x, y, z, ms) => { manualCam = z > 1.04; return camTo(x, y, z, ms); }, camTo: (x, y, z, ms) => { manualCam = z > 1.04; return camTo(x, y, z, ms); }, camReset: ms => { manualCam = false; return camTo(W / 2, H / 2, 1, ms || 900); }, burst, flash, shake, fade, snow, freeze, sfx, collect, title, floatTxt, tint, look: (cls, on) => fit.classList.toggle(cls, on), hud: mkHud, W, H, par: (...p) => Promise.all(p), root, sleep };
       const finish = ok => { if (dead) return; dead = true; musicStop(.8); clearTimeout(wd); ivs.forEach(clearInterval); removeEventListener("keydown", kb, true); removeEventListener("resize", resize); cancelAnimationFrame(raf); root.classList.add("out"); setTimeout(() => { root.remove(); document.documentElement.classList.remove("stv-open"); live = null; resolve(ok); }, T(700)); };
@@ -192,9 +192,9 @@
         try {
           await bgSet(opts.bg || "dark", 10, ...(opts.bgArg || [])); await fade(1, 1); musicStart(opts.music || "warm"); const pre = ((VIDX().c || {})[opts.vkey] || []).map(k => VIDX().v[k] && bufVoice(VIDX().v[k].f)); const preload = Promise.all(pre); await sleep(200);
           if (opts.title) await title(opts.num, opts.title, opts.prev, opts.kicker); await Promise.race([preload, new Promise(r => setTimeout(r, 9000))]);
-          await fade(0, 900);
+          await fade(0, 500);
           await opts.run(api);
-          await fade(1, 1000); musicStop(1.2); finish(true);
+          await fade(1, 700); musicStop(1.2); finish(true);
         } catch (e) { try { console.error("Szene", e); } catch (x) {} finish(false); }
       })();
     });

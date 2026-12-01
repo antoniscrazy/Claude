@@ -6,16 +6,8 @@ Die fertigen Dateien liegen im Repo und werden im Browser nachgeladen, es wird a
 import json, os, subprocess, sys, time, urllib.request, concurrent.futures as cf
 KEY = os.environ.get("CARTESIA_API_KEY") or sys.exit("CARTESIA_API_KEY fehlt")
 HERE = os.path.dirname(os.path.abspath(__file__)); V = os.path.join(HERE, "..", "voices")
-VOICE = {  # Sprecher -> (Stimme, Tempo, Stimmung)
-  "Erzähler": ("23112795-d54e-4560-9568-791a87c30201", .95, "calm"),          # Darius, Erzaehler
-  "Pip": ("afa425cf-5489-4a09-8a3f-d3cb1f82150d", 1.08, "excited"),            # Nico
-  "Hela": ("9b4d08b6-0494-4301-ab92-9150f4ee2718", .93, "calm"),               # Marlene
-  "Blitzi": ("8d8ce8c9-44a4-46c4-b10f-9a927b99a853", 1.05, "happy"),           # Connie
-  "Karl": ("f6f315e4-4fb3-4440-92ea-2edb01f9bf1b", 1.0, "happy"),              # Hermann
-  "Graupel": ("5ee9feff-1265-424a-9d7f-8e4d431a12c7", .95, "angry"),           # Ronald
-  "Weihnachtsmann": ("b7187e84-fe22-4344-ba4a-bc013fcb533e", .9, "happy"),     # Sebastian
-  "Riesen-Wichtel": ("f6f315e4-4fb3-4440-92ea-2edb01f9bf1b", .8, "excited"),
-  "Dinosaurier": ("5ee9feff-1265-424a-9d7f-8e4d431a12c7", .8, "angry"),
+VOICE = {  # nur noch der Erzaehler wird gesprochen
+  "Erzähler": ("b7187e84-fe22-4344-ba4a-bc013fcb533e", .95, "calm"),   # Sebastian, deutscher Muttersprachler (Darius klang englisch)
 }
 lines = []
 for n, t in json.load(open(os.path.join(V, "lines.json"))):
@@ -48,4 +40,6 @@ with cf.ThreadPoolExecutor(3) as ex:
         if r == "FEHLER": bad += 1; print("Fehler:", k[:60])
         elif r: idx[k] = r
 json.dump(idx, open(idx_path, "w"), ensure_ascii=False, separators=(",", ":"))
+cl = json.load(open(os.path.join(V, "chapter_lines.json")))   # Zeilen je Kapitel, damit der Browser sie vorab laedt
+json.dump({k: [x for x in l if x in idx] for k, l in cl.items()}, open(os.path.join(V, "chapters.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 print("fertig, Fehler:", bad, "| Gesamtdauer s:", round(sum(v["d"] for v in idx.values())))
