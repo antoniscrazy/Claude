@@ -147,6 +147,7 @@ async function get(f, kind) { const r = await fetch(BASE + f); if (!r.ok) throw 
   const endLook=e=>{ if(e.pointerId===lid) lid=null; };
   look.addEventListener("pointerup",endLook); look.addEventListener("pointercancel",endLook);
   function showCur(){
+    if(window.CTL.mode==="off") return;
     if(window.CTL.mode==="stick"){ window.CTL.stickShow(); look.classList.add("show"); }
     else { pad.classList.add("show"); look.classList.add("show"); }
   }
@@ -219,9 +220,9 @@ async function get(f, kind) { const r = await fetch(BASE + f); if (!r.ok) throw 
   const tog=document.getElementById("tog");
   tog.textContent="Steuerung: WASD";
   tog.addEventListener("click",function(){
-    window.CTL.mode = window.CTL.mode==="wasd" ? "stick" : "wasd";
-    tog.textContent = window.CTL.mode==="wasd" ? "Steuerung: WASD" : "Steuerung: Stick";
-    window.CTL.hideAll(); window.CTL.showCur(); tog.classList.add("on");
+    window.CTL.mode = window.CTL.mode==="stick" ? "wasd" : window.CTL.mode==="wasd" ? "off" : "stick";
+    tog.textContent = window.CTL.mode==="wasd" ? "Steuerung: WASD" : window.CTL.mode==="off" ? "Steuerung: Aus" : "Steuerung: Stick";
+    window.CTL.hideAll(); window.CTL.showCur(); tog.classList.toggle("on", window.CTL.mode!=="off");
   });
 })();
 </script>
