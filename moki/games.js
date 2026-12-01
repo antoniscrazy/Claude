@@ -1244,6 +1244,17 @@ window.MOKI_GAMES = [
     description: "Renne über riesige Tastaturen und weiche den Hindernissen aus, um zu entkommen.",
     added: "2026-11-29",
     featured: false
+  },
+  {
+    id: "zilcargo",
+    title: "ZilCargo",
+    url: "#/play/zilcargo",
+    category: "Simulation",
+    image: "zilcargo.jpg",
+    colors: ["#4aa3df", "#2f5d2f"],
+    description: "Fahre deinen Lastwagen mit Ladung über Landstraßen und liefere alles sicher ans Ziel.",
+    added: "2026-12-01",
+    featured: false
   }
 ];
 
