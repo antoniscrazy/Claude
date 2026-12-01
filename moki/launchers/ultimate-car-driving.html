@@ -78,7 +78,7 @@ async function merged(name, n) {
     await createUnityInstance(document.getElementById("c"), {
       dataUrl, codeUrl: URL.createObjectURL(new Blob([codeBuf], {type: "application/wasm"})),
       frameworkUrl: URL.createObjectURL(fw),
-      streamingAssetsUrl: "StreamingAssets",
+      streamingAssetsUrl: "https://raw.githubusercontent.com/antoniscrazy/Claude/820d15a1e945787f68d88803c45c07357b52ee2f/ultimate-car-driving/StreamingAssets",
       companyName: "Gamebol", productName: "Ultimate Car Driving", productVersion: "1.0"
     }, p => { pf.style.width = (60 + p * 40) + "%"; });
     document.getElementById("ld").remove();
