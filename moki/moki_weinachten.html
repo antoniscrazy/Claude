@@ -5915,14 +5915,23 @@ window.MOKI_LAUNCH=Object.assign(window.MOKI_LAUNCH||{},{"blastar": "\u003c!DOCT
   }
 
   // ---------- Hinweis: immer sichtbar, solange gemeldet wird ----------
-  function banner() {
-    if (document.getElementById("watch-banner")) return;
+  // Der Hinweis steht NUR, solange das Admin-Board wirklich offen ist (die Seite fragt alle paar Sekunden
+  // moki_watch_active ab). Ist es zu, wird nichts gemeldet und nichts angezeigt.
+  let active = false;
+  function banner(on) {
+    const ex = document.getElementById("watch-banner");
+    if (!on) { if (ex) ex.remove(); return; }
+    if (ex || !document.body) return;
     const b = document.createElement("div"); b.id = "watch-banner";
     b.textContent = "👀 Anton schaut zu";
     b.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99999;padding:5px 10px;border-radius:999px;background:#000a;color:#fff;font:600 11px system-ui,sans-serif;pointer-events:none;opacity:.78;backdrop-filter:blur(2px)";
     document.body.appendChild(b);
   }
-  if (document.body) banner(); else addEventListener("DOMContentLoaded", banner);
+  function checkActive() {
+    return fetch(CFG.sbUrl + "/rest/v1/rpc/moki_watch_active", { method: "POST", headers: { "Content-Type": "application/json", apikey: CFG.sbKey, Authorization: "Bearer " + CFG.sbKey }, body: "{}" })
+      .then(r => r.ok ? r.json() : false).catch(() => false)
+      .then(v => { const was = active; active = v === true; banner(active); if (active && !was) report(); });
+  }
 
   // ---------- Meldeschleife ----------
   let busy = 0;
@@ -5930,6 +5939,7 @@ window.MOKI_LAUNCH=Object.assign(window.MOKI_LAUNCH||{},{"blastar": "\u003c!DOCT
     return rpc("moki_watch_push", { p_device: DID, p_type: DTYPE, p_who: who(), p_page: c.page, p_game: c.game, p_img: img || null }).catch(() => {});
   }
   function report() {
+    if (!active) return;
     // Tab im Hintergrund: weiter melden (sonst wirkt der Spieler "weg"), nur ohne Bild.
     if (document.hidden) { const c = current(); push({ page: c.page + " (Tab im Hintergrund)", game: c.game }, null); return; }
     const c = current();
@@ -5938,9 +5948,9 @@ window.MOKI_LAUNCH=Object.assign(window.MOKI_LAUNCH||{},{"blastar": "\u003c!DOCT
     busy = Date.now();
     withTimeout(snapshot(), 5000).then(img => { busy = 0; return push(current(), img); }, () => { busy = 0; return push(c, null); });
   }
-  document.addEventListener("visibilitychange", () => { report(); });
-  addEventListener("pagehide", () => { try { push({ page: "Verlässt die Seite", game: "" }, null); } catch (e) {} });
-  report();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkActive(); report(); });
+  addEventListener("pagehide", () => { try { if (active) push({ page: "Verlässt die Seite", game: "" }, null); } catch (e) {} });
+  checkActive(); setInterval(checkActive, 4000);
   // setInterval wird in Hintergrund-Tabs gedrosselt; ein zusaetzlicher Takt faengt Verspaetungen auf.
   let last = Date.now();
   setInterval(() => { if (Date.now() - last >= 4500) { last = Date.now(); report(); } }, 1000);
