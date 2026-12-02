@@ -35,7 +35,9 @@
 #${ID} input:focus{border-color:#00e5a8}
 #${ID} .s{border:0;border-radius:13px;padding:0 16px;font:inherit;font-weight:800;color:#06231c;cursor:pointer;background:linear-gradient(90deg,#00e5a8,#ffd23f)}
 #${ID} .n{padding:0 14px 8px;font-size:.7rem;color:#8f9bc0}
-#${ID}-fab{position:fixed;right:14px;bottom:14px;z-index:2147482000;width:54px;height:54px;border-radius:50%;border:2px solid #00e5a8;background:#0d1233;display:none;place-items:center;cursor:pointer;box-shadow:0 10px 30px #000a,0 0 24px #00e5a855;font-size:24px;color:#fff}
+#${ID}-fab{position:fixed;right:14px;bottom:14px;z-index:2147482000;width:68px;height:68px;border-radius:50%;border:2px solid #00e5a8;background:#0d1233;display:none;place-items:center;cursor:pointer;box-shadow:0 10px 30px #000a,0 0 28px #00e5a866}
+#${ID}-fab svg{animation:mkc-w 2.4s ease-in-out infinite}
+@keyframes mkc-w{0%,100%{transform:rotate(0)}8%{transform:rotate(-12deg)}16%{transform:rotate(10deg)}24%{transform:rotate(-6deg)}32%,100%{transform:rotate(0)}}
 #${ID}-fab.on{display:grid;animation:mkc-in .3s ease both}
 #${ID}-fab i{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#ff4d6d;color:#fff;font:800 .75rem/22px system-ui,sans-serif;text-align:center;font-style:normal;display:none;animation:mkc-b 1.2s infinite}
 @keyframes mkc-b{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
@@ -55,7 +57,7 @@
     el.querySelector(".x").onclick = () => setOpen(false);
     el.querySelector(".end").onclick = endChat;
     el.querySelector("form").onsubmit = e => { e.preventDefault(); send(); };
-    fab = document.createElement("button"); fab.id = ID + "-fab"; fab.type = "button"; fab.setAttribute("aria-label", "Chat öffnen"); fab.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/></svg><i></i>';
+    fab = document.createElement("button"); fab.id = ID + "-fab"; fab.type = "button"; fab.setAttribute("aria-label", "Chat öffnen"); fab.innerHTML = '<svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><defs><linearGradient id="mkc-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00e5a8"/><stop offset="1" stop-color="#ffd23f"/></linearGradient></defs><path d="M5 3h14a3 3 0 0 1 3 3v8.5a3 3 0 0 1-3 3h-6.2L8 21.6v-4.1H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="url(#mkc-g)"/><circle cx="8" cy="10.2" r="1.5" fill="#0d1233"/><circle cx="12" cy="10.2" r="1.5" fill="#0d1233"/><circle cx="16" cy="10.2" r="1.5" fill="#0d1233"/></svg><i></i>';
     fab.onclick = () => setOpen(true); document.body.appendChild(fab);
   }
   function saveLast() { try { localStorage.setItem(LK, String(last)); } catch (e) {} }
