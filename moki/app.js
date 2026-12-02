@@ -379,6 +379,38 @@ function applyPrivate() {
   if (changed) { try { renderSide(); } catch (e) {} try { home(); } catch (e) {} }
 }
 addEventListener("moki-priv", () => { applyPrivate(); if (location.hash.startsWith("#/play/")) playerFromHash(); });
+// Fuer "Wer ist da?" (watch.js): zwingt WebGL-Leinwaende, ihren Inhalt zu behalten (sonst beim Lesen von aussen
+// schwarz), und traegt sich selbst in jede verschachtelte Spiel-Ebene weiter (ueber den eigenen <script>-Text,
+// per document.currentScript - kein Spielinhalt wird dabei irgendwohin geschickt, nur fuers Admin-Bild nutzbar).
+function mokiCanvasPatch(w) {
+  var SELF = (document.currentScript && document.currentScript.outerHTML) || "";
+  if (!w || w.__mokiPatched) return; try { w.__mokiPatched = true; w.__MOKI_SNIP = SELF; } catch (e) { return; }
+  try {
+    var proto = w.HTMLCanvasElement.prototype, orig = proto.getContext;
+    proto.getContext = function (type, attrs) { if (/webgl/i.test(type)) attrs = Object.assign({}, attrs, { preserveDrawingBuffer: true }); return orig.call(this, type, attrs); };
+  } catch (e) {}
+  try {
+    w.__mokiSnap = function () {
+      try {
+        var cv = w.document.querySelector("canvas"); if (!cv || !cv.width) return null;
+        var out = w.document.createElement("canvas"); out.width = cv.width; out.height = cv.height;
+        out.getContext("2d").drawImage(cv, 0, 0); return out.toDataURL("image/jpeg", .5);
+      } catch (e) { return null; }
+    };
+  } catch (e) {}
+  try {
+    var ifp = w.HTMLIFrameElement.prototype, d = Object.getOwnPropertyDescriptor(ifp, "srcdoc");
+    if (d && d.set && !d.set.__mokiWrapped) {
+      var set0 = d.set, wrapped = function (html) {
+        try { html = String(html).replace(/<head[^>]*>/i, m => m + w.__MOKI_SNIP); } catch (e) {}
+        return set0.call(this, html);
+      };
+      wrapped.__mokiWrapped = true;
+      Object.defineProperty(ifp, "srcdoc", Object.assign({}, d, { set: wrapped }));
+    }
+  } catch (e) {}
+}
+const MOKI_SNIP = "<script>(" + mokiCanvasPatch.toString() + ")(window);<\/script>";
 function openPlayer(id) {
   if ((window.MOKI_PRIVATE_GAMES || []).some(p => p.id === id) && !privateOk(id)) return;   // gesperrt (bleibt gesperrt, bis ein Admin angemeldet ist)
   let html = (window.MOKI_LAUNCH || {})[id], gm = null;
@@ -388,6 +420,7 @@ function openPlayer(id) {
       html = html.replace('<div id="bar">', () => '<div id="bar"><span id="moki-gt">' + esc(gm.title) + '</span>')
         .replace("</head>", () => "<style>#bar{justify-content:space-between!important;align-items:center!important;gap:12px}#moki-gt{color:#fff;font:800 15px 'Segoe UI',system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;opacity:.92}#moki-back{flex:none}" + (window.MOKI_XMAS_BARCSS || "") + "</style></head>");
     }
+    html = html.replace(/<head[^>]*>/i, m => m + MOKI_SNIP);
   }
   if (!html) { if (location.hash.startsWith("#/play/")) history.replaceState(null, "", location.pathname + location.search); return; }
   closePlayer(true);

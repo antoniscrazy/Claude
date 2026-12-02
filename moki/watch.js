@@ -67,7 +67,27 @@
     });
     return h2cP;
   }
+  // Laeuft gerade ein Spiel: direkt dessen <canvas> lesen (app.js traegt dafuer einen kleinen Patch in jede
+  // verschachtelte Spiel-Ebene, siehe mokiCanvasPatch dort). Klappt bei den meisten Spielen; manche WebGL-Spiele
+  // zeigen trotzdem nichts, wenn der Patch zu spaet greift oder das Spiel den Zugriff selbst blockiert.
+  function findSnap(win, depth) {
+    if (!win || depth > 4) return null;
+    try {
+      const frames = win.document.querySelectorAll("iframe");
+      for (let i = frames.length - 1; i >= 0; i--) {
+        let cw; try { cw = frames[i].contentWindow; } catch (e) { continue; }
+        const deeper = findSnap(cw, depth + 1);
+        if (deeper) return deeper;
+      }
+    } catch (e) {}
+    try { if (win.__mokiSnap) { const r = win.__mokiSnap(); if (r) return r; } } catch (e) {}
+    return null;
+  }
   function snapshot() {
+    try {
+      const fr = document.querySelector("#player iframe");
+      if (fr && fr.contentWindow) { const s = findSnap(fr.contentWindow, 0); if (s) return Promise.resolve(s); }
+    } catch (e) {}
     return loadH2C().then(h2c => {
       if (!h2c || document.hidden) return null;
       // nur der sichtbare Ausschnitt (sonst nimmt html2canvas die ganze, oft sehr lange Seite)
