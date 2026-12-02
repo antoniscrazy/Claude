@@ -5817,9 +5817,12 @@ window.MOKI_LAUNCH=Object.assign(window.MOKI_LAUNCH||{},{"blastar": "\u003c!DOCT
   if (!CFG.sbUrl || !CFG.sbKey) return;
   const DKEY = "moki-watch-device";
 
-  function rpc(fn, args) {
-    return fetch(CFG.sbUrl + "/rest/v1/rpc/" + fn, { method: "POST", headers: { "Content-Type": "application/json", apikey: CFG.sbKey, Authorization: "Bearer " + CFG.sbKey }, body: JSON.stringify(args) })
-      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); });
+  // Mit Wiederholung: ein kurzer Netzausfall darf keine Luecke in der Anzeige reissen.
+  function rpc(fn, args, tries) {
+    tries = tries == null ? 2 : tries;
+    return fetch(CFG.sbUrl + "/rest/v1/rpc/" + fn, { method: "POST", keepalive: JSON.stringify(args).length < 60000, headers: { "Content-Type": "application/json", apikey: CFG.sbKey, Authorization: "Bearer " + CFG.sbKey }, body: JSON.stringify(args) })
+      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); })
+      .catch(e => { if (tries > 0) return new Promise(r => setTimeout(r, 1500)).then(() => rpc(fn, args, tries - 1)); throw e; });
   }
 
   function deviceId() {
@@ -5927,14 +5930,20 @@ window.MOKI_LAUNCH=Object.assign(window.MOKI_LAUNCH||{},{"blastar": "\u003c!DOCT
     return rpc("moki_watch_push", { p_device: DID, p_type: DTYPE, p_who: who(), p_page: c.page, p_game: c.game, p_img: img || null }).catch(() => {});
   }
   function report() {
-    if (document.hidden) return;
+    // Tab im Hintergrund: weiter melden (sonst wirkt der Spieler "weg"), nur ohne Bild.
+    if (document.hidden) { const c = current(); push({ page: c.page + " (Tab im Hintergrund)", game: c.game }, null); return; }
     const c = current();
     // Text-Meldung geht immer sofort raus, unabhaengig vom Bild (haengt ein Bild, bleibt die Anzeige trotzdem aktuell).
     if (busy && Date.now() - busy < 12000) { push(c, null); return; }
     busy = Date.now();
     withTimeout(snapshot(), 5000).then(img => { busy = 0; return push(current(), img); }, () => { busy = 0; return push(c, null); });
   }
-  report(); setInterval(report, 5000);
+  document.addEventListener("visibilitychange", () => { report(); });
+  addEventListener("pagehide", () => { try { push({ page: "Verlässt die Seite", game: "" }, null); } catch (e) {} });
+  report();
+  // setInterval wird in Hintergrund-Tabs gedrosselt; ein zusaetzlicher Takt faengt Verspaetungen auf.
+  let last = Date.now();
+  setInterval(() => { if (Date.now() - last >= 4500) { last = Date.now(); report(); } }, 1000);
 })();
 
 </script>
