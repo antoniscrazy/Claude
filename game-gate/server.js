@@ -260,7 +260,7 @@ function watchPage() {
   return shell("Wer ist da?", `
     <div class="top"><h1>Wer ist gerade da?</h1><form method="post" action="/logout"><button class="sec">Abmelden</button></form></div>
     <p class="mut">Live-Bilder direkt über Render. Auf Moki steht dazu immer sichtbar: „Anton schaut zu". <span id="wstat"></span></p>
-    <div id="wbar"><a href="/moki" class="mut">&larr; Moki-Spiele</a><span id="wmode" class="pill">Alle normal</span><button type="button" id="wreset" class="sec" style="display:none">Zurück auf Normal</button><span id="wload" class="pill ok">Render: ruhig</span></div>
+    <div id="wbar"><a href="/moki" class="mut">&larr; Moki-Spiele</a><span id="wmode" class="pill">Alle normal</span><button type="button" id="wreset" class="sec" style="display:none">Zurück auf Normal</button><button type="button" id="wrl" class="sec" title="Lädt die Moki-Seite bei allen Geräten neu, die schon die neue Version haben">↻ Alle neu laden</button><button type="button" id="wrli" class="sec" title="Nur bei Geräten, die gerade kein Spiel spielen; die anderen laden neu, sobald sie das Spiel verlassen">↻ Nur wer nicht spielt</button><span id="wload" class="pill ok">Render: ruhig</span></div>
     <div id="wbig"><div class="bh"><b id="bname"></b><span id="bfps" class="pill">–</span><label class="mut">Bilder/s <select id="bsel"><option>5</option><option>10</option><option selected>15</option><option>20</option><option>30</option></select></label><button type="button" id="bclose" class="sec">Schließen ✕</button></div><div class="bi"><img id="bimg" alt=""><div class="spin"></div></div></div>
     <div id="wcards" class="watchgrid"><p class="mut">Lade…</p></div>
     <style>
@@ -320,6 +320,15 @@ function watchPage() {
         });
       }
       wreset.onclick = function(){ ctl('', 10); };
+      function reloadAll(mode){
+        if (mode === 'all' && !confirm('Wirklich bei ALLEN die Seite neu laden? Wer gerade spielt, verliert den Spielstand, falls das Spiel ihn nicht speichert.')) return;
+        fetch('/moki/watch/reload', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', 'x-mw-admin': '1' }, body: 'mode=' + mode })
+          .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+          .then(function(j){ stat.textContent = '✔ Neu-Laden gesendet (' + (mode === 'idle' ? 'nur wer nicht spielt' : 'alle') + '). Geräte mit der neuen Version laden innerhalb weniger Sekunden neu.'; setTimeout(function(){ if (/✔/.test(stat.textContent)) stat.textContent = ''; }, 8000); })
+          .catch(function(){ stat.textContent = '⚠ Neu-Laden konnte nicht gesendet werden'; });
+      }
+      document.getElementById('wrl').onclick = function(){ reloadAll('all'); };
+      document.getElementById('wrli').onclick = function(){ reloadAll('idle'); };
       function openBig(id){
         var c = cards[id]; if (!c) return;
         prev = { focus: st.focus, fps: st.fps };
@@ -664,6 +673,7 @@ let FRSEQ = 0, VIEWERS = 0, FRTOTAL = { n: 0, t: Date.now() };
 const FR_CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type", "access-control-expose-headers": "x-mw, x-mw-w", "access-control-max-age": "600" };
 const FPS_OK = [1, 2, 5, 10, 15, 20, 30];
 const CTL = { focus: "", fps: 10 };
+const RELOAD = { id: Date.now(), mode: "all" };   // Befehl "Seite neu laden": Geraete merken sich die ID beim ersten Abruf und laden bei Aenderung neu
 const DEV_RE = /^[a-f0-9]{6,40}$|^mem-[a-z0-9]{6,40}$/;
 const LEVEL_F = [1, 0.5, 0.25, 0.1];
 let LEVEL = 0, LAG = 0, RSS = 0, INBYTES = 0, INBR = 0, badRun = 0, calmRun = 0, cool = 0;
@@ -691,7 +701,7 @@ function ctlGet(req, res, url) {
   const dev = url.searchParams.get("d") || "";
   if (!DEV_RE.test(dev)) { res.writeHead(400, FR_CORS); return res.end(); }
   res.writeHead(200, { ...FR_CORS, "content-type": "application/json", "cache-control": "no-store" });
-  res.end(JSON.stringify({ r: rateFor(dev), w: widFor(dev) }));
+  res.end(JSON.stringify({ r: rateFor(dev), w: widFor(dev), x: RELOAD.id, xm: RELOAD.mode }));
 }
 function takeFrame(req, res, url) {
   const dev = url.searchParams.get("d") || "";
@@ -747,6 +757,13 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "POST") return takeFrame(req, res, url);
     }
     if (p === "/moki/ctl" && req.method === "GET") return ctlGet(req, res, url);
+    if (p === "/moki/watch/reload" && req.method === "POST") {
+      if (!admin || req.headers["x-mw-admin"] !== "1") { res.writeHead(401); return res.end(); }
+      const f = await readForm(req);
+      RELOAD.mode = f.mode === "idle" ? "idle" : "all"; RELOAD.id = Math.max(Date.now(), RELOAD.id + 1);
+      res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+      return res.end(JSON.stringify({ ok: true, mode: RELOAD.mode, n: FR.size }));
+    }
     if (p === "/moki/watch/ctl" && req.method === "POST") {
       if (!admin || req.headers["x-mw-admin"] !== "1") { res.writeHead(401); return res.end(); }
       const f = await readForm(req);
