@@ -258,34 +258,89 @@ async function mokiPage(msg, err, showLinux) {
 // Auf Moki steht dauerhaft der Hinweis "Anton schaut zu", damit niemand unbemerkt beobachtet wird.
 function watchPage() {
   return shell("Wer ist da?", `
-    <div class="top"><h1>Wer ist gerade da?</h1><form method="post" action="/logout"><button class="sec">Abmelden</button></form></div>
-    <p class="mut">Live-Bilder direkt über Render. Auf Moki steht dazu immer sichtbar: „Anton schaut zu". <span id="wstat"></span></p>
-    <div id="wbar"><a href="/moki" class="mut">&larr; Moki-Spiele</a><span id="wmode" class="pill">Alle normal</span><button type="button" id="wreset" class="sec" style="display:none">Zurück auf Normal</button><button type="button" id="wrl" class="sec" title="Lädt die Moki-Seite bei allen Geräten neu, die schon die neue Version haben">↻ Alle neu laden</button><button type="button" id="wrli" class="sec" title="Nur bei Geräten, die gerade kein Spiel spielen; die anderen laden neu, sobald sie das Spiel verlassen">↻ Nur wer nicht spielt</button><button type="button" id="woff" class="sec">Offline-Geräte anzeigen</button><button type="button" id="wlx" class="sec">Linux-Geräte einblenden</button><span id="wload" class="pill ok">Render: ruhig</span></div>
-    <div id="wbig"><div class="bh"><b id="bname"></b><span id="bfps" class="pill">–</span><label class="mut">Bilder/s <select id="bsel"><option>5</option><option>10</option><option selected>15</option><option>20</option><option>30</option></select></label><button type="button" id="bclose" class="sec">Schließen ✕</button></div><div class="bi"><img id="bimg" alt=""><div class="spin"></div><div class="bn"></div></div></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mgb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00e5a8"/><stop offset="1" stop-color="#ffd23f"/></linearGradient><linearGradient id="mgr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#ffb35c"/></linearGradient></defs></svg>
+    <div class="wd">
+    <header class="wh"><div class="brand"><svg class="logo" viewBox="-14 -20 392 170" aria-hidden="true"><defs><linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="362" y2="0"><stop offset="0" stop-color="#00e5a8"/><stop offset="1" stop-color="#ffd23f"/></linearGradient></defs><g fill="none" stroke="url(#lg)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 120V70C12 52 22 44 38 44S64 52 64 70V120"/>
+<path d="M64 70C64 52 74 44 90 44S116 52 116 70V120"/>
+<circle cx="192" cy="82" r="38"/>
+<path d="M268 12V120"/><path d="M268 90L304 48"/><path d="M286 74L310 120"/>
+<path d="M350 44V120"/>
+</g>
+<circle cx="350" cy="6" r="14" fill="url(#lg)"/>
+<path d="M183 66L207 82L183 98Z" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><span class="sub">Live</span></div><form method="post" action="/logout"><button class="sec">Abmelden</button></form></header>
+    <div class="kp">
+      <div class="k"><i class="kd on"></i><b id="kon">0</b><span>online</span></div>
+      <div class="k"><i class="kd pl"></i><b id="kpl">0</b><span>spielen</span></div>
+      <div class="k"><i class="kd off"></i><b id="kof">0</b><span>offline</span></div>
+      <span id="wload" class="pill ok">Render: ruhig</span>
+      <a href="/moki" class="back">&larr; Moki-Spiele</a>
+    </div>
+    <div id="wbar">
+      <div class="grp"><span id="wmode" class="pill">Alle normal</span><button type="button" id="wreset" class="sec" style="display:none">Zurück auf Normal</button></div>
+      <div class="grp"><button type="button" id="woff" class="sw sec">Offline-Geräte anzeigen</button><button type="button" id="wlx" class="sw sec">Linux-Geräte einblenden</button></div>
+      <div class="grp"><span class="glabel">Neu laden</span><button type="button" id="wrl" class="sec" title="Lädt die Moki-Seite bei allen Geräten neu, die schon die neue Version haben">↻ Alle</button><button type="button" id="wrli" class="sec" title="Nur bei Geräten, die gerade kein Spiel spielen; die anderen laden neu, sobald sie das Spiel verlassen">↻ Nur wer nicht spielt</button></div>
+    </div>
+    <p class="note">Live-Bilder direkt über Render. Auf Moki steht dazu immer sichtbar: „Anton schaut zu“. <span id="wstat"></span></p>
+    <div id="wbig"><div class="bh"><b id="bname"></b><span id="bfps" class="pill">–</span><label class="mut">Bilder/s <select id="bsel"><option>5</option><option>10</option><option selected>15</option><option>20</option><option>30</option></select></label><button type="button" id="bclose" class="sec">Schließen ✕</button></div><div class="bi"><img id="bimg" alt=""><div class="spin"></div><div class="bn"></div></div></div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mgb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00e5a8"/><stop offset="1" stop-color="#ffd23f"/></linearGradient><linearGradient id="mgr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#ffb35c"/></linearGradient></defs></svg>
     <div id="wcards" class="watchgrid"><p class="mut">Lade…</p></div>
+    </div>
     <style>
-      #wbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
-      .pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:.8rem}
-      .pill.ok{color:var(--ok)}.pill.warn{color:#f5c542;border-color:#f5c542}.pill.bad{color:var(--bad);border-color:var(--bad)}.pill.focus{color:var(--acc);border-color:var(--acc)}
-      .watchgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-      .wcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;overflow:hidden;transition:border-color .2s,opacity .2s}
-      .wcard.fo{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
-      .wcard.pz{opacity:.62}
-      .pv{position:relative;margin-bottom:8px;border-radius:8px;overflow:hidden;background:#0b0c10}
-      .pv img{width:100%;height:auto;object-fit:contain;display:block;cursor:zoom-in;min-height:60px}
+      body{background:radial-gradient(900px 500px at 8% -8%,#16304a55,transparent 60%),radial-gradient(800px 480px at 100% 0%,#3a2a5a40,transparent 60%),#0a0d15;min-height:100vh}
+      .wd{max-width:1280px;margin:0 auto;--glass:rgba(255,255,255,.045);--edge:rgba(255,255,255,.09);--mint:#00e5a8;--sun:#ffd23f}
+      .wh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+      .brand{display:flex;align-items:center;gap:12px}.brand .logo{height:34px;width:auto}
+      .brand .sub{font:800 .7rem/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;padding:5px 9px;border-radius:999px;background:linear-gradient(90deg,#00e5a8,#ffd23f);color:#06231c}
+      .wh form{margin:0}.wh button{width:auto;padding:8px 14px}
+      .kp{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+      .kp .k{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(6px)}
+      .kp .k b{font-size:1.25rem;line-height:1}.kp .k span{color:var(--mut);font-size:.82rem}
+      .kd{width:9px;height:9px;border-radius:50%;background:#6b7280;display:inline-block}
+      .kd.on{background:#34d399;box-shadow:0 0 0 0 #34d39966;animation:wpu 2s infinite}.kd.pl{background:#7c9cff}.kd.off{background:#6b7280}
+      @keyframes wpu{0%{box-shadow:0 0 0 0 #34d39966}70%{box-shadow:0 0 0 7px #34d39900}100%{box-shadow:0 0 0 0 #34d39900}}
+      .kp .back{margin-left:auto;color:var(--mut);text-decoration:none;font-size:.85rem}.kp .back:hover{color:var(--text)}
+      .pill{display:inline-block;padding:5px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--edge);font-size:.8rem}
+      .pill.ok{color:#5fd18a}.pill.warn{color:#f5c542;border-color:#f5c54266}.pill.bad{color:#ff6b6b;border-color:#ff6b6b66}.pill.focus{color:#9db4ff;border-color:#7c9cff88;background:#7c9cff18}
+      #wbar{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:16px;background:var(--glass);border:1px solid var(--edge);margin-bottom:10px}
+      #wbar .grp{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+      #wbar .grp+.grp{padding-left:16px;border-left:1px solid var(--edge)}
+      #wbar button{width:auto;font:inherit;font-size:.82rem;font-weight:600;padding:7px 12px;border-radius:10px;border:1px solid var(--edge);background:#ffffff0d;color:var(--text);cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+      #wbar button:hover{background:#ffffff1c}#wbar button:active{transform:scale(.97)}
+      #wbar .glabel{color:var(--mut);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+      #wbar button.sw.act{background:linear-gradient(90deg,#00e5a826,#ffd23f26);border-color:#00e5a888}
+      .note{color:var(--mut);font-size:.82rem;margin:0 2px 14px}
+      .watchgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+      .watchgrid>p.mut{grid-column:1/-1;text-align:center;padding:60px 10px;color:var(--mut);font-size:.95rem;border:1px dashed var(--edge);border-radius:18px}
+      .wcard{background:linear-gradient(180deg,#ffffff0a,#ffffff04);border:1px solid var(--edge);border-radius:18px;padding:10px;overflow:hidden;transition:border-color .2s,transform .2s,box-shadow .2s,opacity .3s;animation:wup .35s ease both}
+      @keyframes wup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+      .wcard:hover{border-color:#ffffff30;transform:translateY(-2px);box-shadow:0 10px 30px #0008}
+      .wcard.fo{border-color:#7c9cff;box-shadow:0 0 0 1px #7c9cff,0 0 28px #7c9cff40}
+      .wcard.pz{opacity:.6}
+      .pv{position:relative;border-radius:12px;overflow:hidden;background:#06080e;aspect-ratio:16/10;cursor:zoom-in}
+      .pv img{width:100%;height:100%;object-fit:contain;display:block;animation:wfi .25s ease}
+      @keyframes wfi{from{opacity:.4}to{opacity:1}}
       .pz .pv img{filter:grayscale(1) brightness(.6)}
-      .pv .ph{aspect-ratio:220/154;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:.8rem;text-align:center;padding:6px}
-      .bdg{position:absolute;left:6px;top:6px;padding:2px 8px;border-radius:999px;background:#000b;color:#fff;font-size:.72rem;display:none}
-      .spin{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0008}
-      .spin::before{content:"";width:34px;height:34px;border-radius:50%;border:4px solid #fff4;border-top-color:#fff;animation:wsp .8s linear infinite}
+      .pv .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:.8rem;text-align:center;padding:6px}
+      .pv::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(transparent,#000a);pointer-events:none;z-index:1}
+      .pgt{position:absolute;left:10px;right:10px;bottom:8px;z-index:2;font-weight:700;font-size:.9rem;text-shadow:0 1px 6px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+      .bdg{position:absolute;left:8px;top:8px;z-index:4;padding:3px 9px;border-radius:999px;background:#000b;color:#fff;font-size:.72rem;display:none;backdrop-filter:blur(4px)}
+      .spin{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0009;z-index:2}
+      .spin::before{content:"";width:34px;height:34px;border-radius:50%;border:4px solid #fff3;border-top-color:var(--mint);animation:wsp .8s linear infinite}
       .spin.on{display:flex}
       @keyframes wsp{to{transform:rotate(360deg)}}
-      .wcard .nm{display:block;width:100%;text-align:left;background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer}
+      .cb{padding:10px 4px 2px}
+      .cb .r1{display:flex;align-items:center;gap:8px}
+      .dot{width:9px;height:9px;border-radius:50%;flex:none;background:#34d399}
+      [data-k=lost] .dot{background:#f5c542;animation:wpu 1.2s infinite}[data-k=off] .dot{background:#6b7280}[data-k=bg] .dot{background:#7c9cff}[data-k=admin] .dot{background:#ff6b6b}
+      .wcard .nm{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;font:inherit;font-weight:700;font-size:1rem;color:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:auto}
       .wcard .nm.unk{color:#f5c542}
-      .wcard .mut{font-size:.82rem}
-      .ctl{display:flex;gap:6px;align-items:center;margin-top:8px}
-      .ctl select,.ctl button{font:inherit;font-size:.8rem;padding:3px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer}
-      .ctl button.on{border-color:var(--acc);color:var(--acc)}
+      .wcard .ag{color:var(--mut);font-size:.74rem;white-space:nowrap}
+      .cb .dt{color:var(--mut);font-size:.8rem;margin-top:3px}
+      .cb .pg{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;background:#ffffff0d;border:1px solid var(--edge);font-size:.78rem;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .ctl{display:flex;gap:6px;align-items:center;margin-top:10px}
+      .ctl select,.ctl button{font:inherit;font-size:.78rem;font-weight:600;padding:6px 9px;border-radius:10px;border:1px solid var(--edge);background:#ffffff0a;color:var(--text);cursor:pointer;width:auto;transition:background .15s}
+      .ctl select{color-scheme:dark}.ctl button:hover,.ctl select:hover{background:#ffffff1a}
+      .ctl button.on{border-color:#7c9cff;color:#9db4ff;background:#7c9cff1c}.ctl .vb{margin-left:auto}
       .bn{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:12px;overflow:hidden;color:#eaf0ff;z-index:3}
       .bn.on{display:flex}
       .bn.k-off{background:radial-gradient(120% 90% at 20% 0%,#1b2a52 0%,#121a33 55%,#0c1224 100%)}
@@ -302,11 +357,13 @@ function watchPage() {
       #wbig .bn .ic{width:84px;height:84px}#wbig .bn .bt{font-size:2.2rem}#wbig .bn .bs{font-size:1rem}
       @keyframes wfl{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
       @keyframes wdt{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-      #wbig{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:50}
-      #wbig .bh{display:flex;gap:12px;align-items:center;padding:10px 14px;flex-wrap:wrap}
+      #wbig{position:fixed;inset:0;background:#05070c;display:none;flex-direction:column;z-index:50}
+      #wbig .bh{display:flex;gap:12px;align-items:center;padding:12px 16px;flex-wrap:wrap;background:linear-gradient(#000c,#0000);position:relative;z-index:6}
+      #wbig .bh b{font-size:1rem}#wbig .bh button{width:auto;margin-left:auto;padding:8px 14px}
       #wbig .bi{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
       #wbig .bi img{width:100%;height:100%;object-fit:contain}
-      #wbig select{font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:2px 6px}
+      #wbig select{font:inherit;background:#ffffff10;color:var(--text);border:1px solid var(--edge);border-radius:8px;padding:3px 8px;color-scheme:dark}
+      @media (max-width:640px){#wbar .grp+.grp{padding-left:0;border-left:0}.kp .back{margin-left:0}.watchgrid{grid-template-columns:1fr}}
     </style>
     <script>(function(){
       var big = document.getElementById('wbig'), bimg = document.getElementById('bimg'), bspin = big.querySelector('.spin'), bname = document.getElementById('bname'), bfps = document.getElementById('bfps'), bsel = document.getElementById('bsel');
@@ -367,6 +424,7 @@ function watchPage() {
         wifi: '<path d="M2.5 9a15 15 0 0 1 19 0"/><path d="M5.7 12.6a10 10 0 0 1 12.6 0"/><path d="M9 16.1a5 5 0 0 1 6 0"/><circle cx="12" cy="19.6" r="1.1"/><path d="M3.5 3.5l17 17"/>',
         tab: '<rect x="3" y="5" width="18" height="14" rx="2.2"/><path d="M3 9.2h18"/><path d="M8.5 14.5h7"/>'
       };
+      function devIcon(t){ t = t || ''; return /iPhone|Handy/.test(t) ? '📱' : /iPad|Tablet/.test(t) ? '📲' : /Mac|Windows|Linux/.test(t) ? '🖥️' : '💻'; }
       function dur(sec){ sec = Math.max(0, Math.round(sec)); if (sec < 60) return sec + ' Sek.'; if (sec < 3600) return Math.round(sec / 60) + ' Min.'; var h = Math.floor(sec / 3600); return h + ' Std. ' + Math.round((sec % 3600) / 60) + ' Min.'; }
       function ageOf(d){ return (d.age_s || 0) + (Date.now() - (d._f || Date.now())) / 1000; }
       function kindOf(id, d){
@@ -395,6 +453,9 @@ function watchPage() {
         var lxN = all.filter(isLx).length;
         document.getElementById('wlx').textContent = showLx ? 'Linux-Geräte ausblenden (' + lxN + ')' : 'Linux-Geräte einblenden (' + lxN + ')';
         all = all.filter(function(d){ return showLx || !isLx(d); });
+        var kOn = all.filter(function(d){ return d.online !== false; }), kPl = kOn.filter(function(d){ return /^Spielt/.test(d.page || ''); });
+        document.getElementById('kon').textContent = kOn.length; document.getElementById('kpl').textContent = kPl.length; document.getElementById('kof').textContent = all.length - kOn.length;
+        document.getElementById('woff').classList.toggle('act', showOff); document.getElementById('wlx').classList.toggle('act', showLx);
         var offN = all.filter(function(d){ return d.online === false; }).length;
         document.getElementById('woff').textContent = showOff ? 'Offline-Geräte ausblenden (' + offN + ')' : 'Offline-Geräte anzeigen (' + offN + ')';
         var list = all.filter(function(d){ return d.online !== false || showOff; });
@@ -406,7 +467,7 @@ function watchPage() {
           var c = cards[d.device_id], id = d.device_id;
           if (!c) {
             c = cards[id] = document.createElement('div'); c.className = 'wcard';
-            c.innerHTML = '<div class="pv"><div class="ph">gerade kein Bild</div><span class="bdg"></span><div class="spin"></div><div class="bn"></div></div><button type="button" class="nm"></button><div class="mut dt"></div><div class="pg"></div><div class="mut ag"></div>'
+            c.innerHTML = '<div class="pv"><div class="ph">Warte auf Bild …</div><span class="bdg"></span><div class="spin"></div><div class="bn"></div><div class="pgt"></div></div><div class="cb"><div class="r1"><i class="dot"></i><button type="button" class="nm"></button><span class="ag"></span></div><div class="dt"></div><div class="pg"></div></div>'
               + '<div class="ctl"><select title="Bilder pro Sekunde: stellt dieses Gerät in den Fokus, alle anderen pausieren"><option value="auto">Auto</option><option>1</option><option>2</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option></select><button type="button" class="fb">🎯 Fokus</button><button type="button" class="vb">⛶ Vollbild</button></div>';
             box.appendChild(c);
             c.querySelector('.nm').onclick = function(){
@@ -428,10 +489,11 @@ function watchPage() {
             if (im.getAttribute('data-at') !== d.img_at) { im.src = d.img; im.setAttribute('data-at', d.img_at); }
           }
           var nmEl = c.querySelector('.nm'), nm = d.alias || d.who;
-          nmEl.textContent = nm ? nm + (d.alias && d.who && d.alias !== d.who ? ' (' + d.who + ')' : '') : 'Unbekannt – antippen zum Benennen ✎';
+          nmEl.textContent = nm ? nm + (d.alias && d.who && d.alias !== d.who ? ' (' + d.who + ')' : '') : 'Unbekannt – benennen ✎';
           nmEl.className = nm ? 'nm' : 'nm unk';
-          c.querySelector('.dt').textContent = d.device_type || '';
-          c.querySelector('.pg').textContent = (d.page || '') + (d.game ? ': ' + d.game : '');
+          c.querySelector('.dt').textContent = devIcon(d.device_type) + ' ' + (d.device_type || '');
+          var pgTxt = (d.page || '') + (d.game ? ': ' + d.game : ''), pgEl = c.querySelector('.pg'); pgEl.textContent = pgTxt; pgEl.style.display = pgTxt ? '' : 'none';
+          c.querySelector('.pgt').textContent = d.game || (d.page || '');
           c.querySelector('.ag').textContent = d.online === false ? 'zuletzt gesehen vor ' + dur(ageOf(d)) : ago(d.updated_at) + (fpsNow[id] ? ' · ' + fpsNow[id] + ' Bilder/s' : '');
           c.querySelector('.ctl').style.display = d.online === false ? 'none' : '';
         });
@@ -465,7 +527,7 @@ function watchPage() {
         var now = Date.now();
         Object.keys(cards).forEach(function(id){
           var c = cards[id], d = c._d, paused = !!st.focus && st.focus !== id, kind = kindOf(id, d);
-          setBanner(c.querySelector('.bn'), kind, d);
+          setBanner(c.querySelector('.bn'), kind, d); c.setAttribute('data-k', kind || 'on'); c.querySelector('.pgt').style.display = kind ? 'none' : '';
           var game = (d.page || '').indexOf('Spielt') === 0, stale = !last[id] || now - last[id] > (game ? 2500 : 5000);
           c.querySelector('.spin').classList.toggle('on', !paused && stale && !kind);
           var bd = c.querySelector('.bdg');
