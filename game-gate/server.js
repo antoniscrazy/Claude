@@ -260,8 +260,8 @@ function watchPage() {
   return shell("Wer ist da?", `
     <div class="top"><h1>Wer ist gerade da?</h1><form method="post" action="/logout"><button class="sec">Abmelden</button></form></div>
     <p class="mut">Live-Bilder direkt über Render. Auf Moki steht dazu immer sichtbar: „Anton schaut zu". <span id="wstat"></span></p>
-    <div id="wbar"><a href="/moki" class="mut">&larr; Moki-Spiele</a><span id="wmode" class="pill">Alle normal</span><button type="button" id="wreset" class="sec" style="display:none">Zurück auf Normal</button><button type="button" id="wrl" class="sec" title="Lädt die Moki-Seite bei allen Geräten neu, die schon die neue Version haben">↻ Alle neu laden</button><button type="button" id="wrli" class="sec" title="Nur bei Geräten, die gerade kein Spiel spielen; die anderen laden neu, sobald sie das Spiel verlassen">↻ Nur wer nicht spielt</button><span id="wload" class="pill ok">Render: ruhig</span></div>
-    <div id="wbig"><div class="bh"><b id="bname"></b><span id="bfps" class="pill">–</span><label class="mut">Bilder/s <select id="bsel"><option>5</option><option>10</option><option selected>15</option><option>20</option><option>30</option></select></label><button type="button" id="bclose" class="sec">Schließen ✕</button></div><div class="bi"><img id="bimg" alt=""><div class="spin"></div></div></div>
+    <div id="wbar"><a href="/moki" class="mut">&larr; Moki-Spiele</a><span id="wmode" class="pill">Alle normal</span><button type="button" id="wreset" class="sec" style="display:none">Zurück auf Normal</button><button type="button" id="wrl" class="sec" title="Lädt die Moki-Seite bei allen Geräten neu, die schon die neue Version haben">↻ Alle neu laden</button><button type="button" id="wrli" class="sec" title="Nur bei Geräten, die gerade kein Spiel spielen; die anderen laden neu, sobald sie das Spiel verlassen">↻ Nur wer nicht spielt</button><button type="button" id="woff" class="sec">Offline-Geräte anzeigen</button><span id="wload" class="pill ok">Render: ruhig</span></div>
+    <div id="wbig"><div class="bh"><b id="bname"></b><span id="bfps" class="pill">–</span><label class="mut">Bilder/s <select id="bsel"><option>5</option><option>10</option><option selected>15</option><option>20</option><option>30</option></select></label><button type="button" id="bclose" class="sec">Schließen ✕</button></div><div class="bi"><img id="bimg" alt=""><div class="spin"></div><div class="bn"></div></div></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mgb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00e5a8"/><stop offset="1" stop-color="#ffd23f"/></linearGradient><linearGradient id="mgr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#ffb35c"/></linearGradient></defs></svg>
     <div id="wcards" class="watchgrid"><p class="mut">Lade…</p></div>
     <style>
       #wbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
@@ -286,6 +286,22 @@ function watchPage() {
       .ctl{display:flex;gap:6px;align-items:center;margin-top:8px}
       .ctl select,.ctl button{font:inherit;font-size:.8rem;padding:3px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer}
       .ctl button.on{border-color:var(--acc);color:var(--acc)}
+      .bn{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:12px;overflow:hidden;color:#eaf0ff;z-index:3}
+      .bn.on{display:flex}
+      .bn.k-off{background:radial-gradient(120% 90% at 20% 0%,#1b2a52 0%,#121a33 55%,#0c1224 100%)}
+      .bn.ov{background:rgba(9,13,28,.78);backdrop-filter:blur(3px)}
+      .bn .bx{position:relative;max-width:92%}
+      .bn .ic{width:46px;height:46px;margin:0 auto 6px;fill:none;stroke:url(#mgb);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;animation:wfl 3.2s ease-in-out infinite}
+      .bn.k-admin .ic{stroke:url(#mgr)}
+      .bn .bm{font:800 .72rem/1 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;background:linear-gradient(90deg,#00e5a8,#ffd23f);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:4px}
+      .bn .bt{font:800 1.25rem/1.15 system-ui,sans-serif}
+      .bn .bs{font-size:.74rem;color:#aab6d8;margin-top:5px;line-height:1.35}
+      .bn.k-lost .bt::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:wdt 1.4s steps(4,end) infinite}
+      .bn.k-off::before,.bn.k-off::after{content:"";position:absolute;border-radius:50%;background:radial-gradient(circle,#00e5a822,#00e5a800 70%)}
+      .bn.k-off::before{width:140px;height:140px;left:-30px;bottom:-50px}.bn.k-off::after{width:110px;height:110px;right:-20px;top:-30px;background:radial-gradient(circle,#ffd23f22,#ffd23f00 70%)}
+      #wbig .bn .ic{width:84px;height:84px}#wbig .bn .bt{font-size:2.2rem}#wbig .bn .bs{font-size:1rem}
+      @keyframes wfl{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+      @keyframes wdt{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
       #wbig{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:50}
       #wbig .bh{display:flex;gap:12px;align-items:center;padding:10px 14px;flex-wrap:wrap}
       #wbig .bi{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
@@ -295,7 +311,7 @@ function watchPage() {
     <script>(function(){
       var big = document.getElementById('wbig'), bimg = document.getElementById('bimg'), bspin = big.querySelector('.spin'), bname = document.getElementById('bname'), bfps = document.getElementById('bfps'), bsel = document.getElementById('bsel');
       var box = document.getElementById('wcards'), stat = document.getElementById('wstat'), wmode = document.getElementById('wmode'), wload = document.getElementById('wload'), wreset = document.getElementById('wreset');
-      var fails = 0, cards = {}, last = {}, cnt = {}, fpsNow = {}, st = { focus: '', fps: 10, level: 0 }, bigId = '', prev = null, bigLast = 0, bigCnt = 0;
+      var showOff = false, adminDown = false, sseDown = false, lastList = [], fails = 0, cards = {}, last = {}, cnt = {}, fpsNow = {}, st = { focus: '', fps: 10, level: 0 }, bigId = '', prev = null, bigLast = 0, bigCnt = 0;
       function ago(iso){ var s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000)); return s < 2 ? 'gerade eben' : s + ' Sek. her'; }
       function nameOf(d){ return (d && (d.alias || d.who)) || 'Unbekannt'; }
       function ctl(focus, fps){
@@ -339,23 +355,54 @@ function watchPage() {
         ctl(id, +bsel.value);
       }
       function closeBig(){
-        if (!bigId) return; bigId = ''; big.style.display = 'none'; bimg.removeAttribute('src');
+        if (!bigId) return; bigId = ''; big.querySelector('.bn')._k = null; big.style.display = 'none'; bimg.removeAttribute('src');
         var p = prev || { focus: '', fps: 10 }; prev = null;
         ctl(p.focus, p.fps);      // vorheriger Zustand zurueck: alle anderen senden wieder
       }
       document.getElementById('bclose').onclick = closeBig;
       document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeBig(); });
       bsel.onchange = function(){ if (bigId) ctl(bigId, +bsel.value); };
-      function render(list){
+      var ICON = {
+        off: '<path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/><path d="M15 3.5h3.5L15 7h3.5"/>',
+        wifi: '<path d="M2.5 9a15 15 0 0 1 19 0"/><path d="M5.7 12.6a10 10 0 0 1 12.6 0"/><path d="M9 16.1a5 5 0 0 1 6 0"/><circle cx="12" cy="19.6" r="1.1"/><path d="M3.5 3.5l17 17"/>',
+        tab: '<rect x="3" y="5" width="18" height="14" rx="2.2"/><path d="M3 9.2h18"/><path d="M8.5 14.5h7"/>'
+      };
+      function dur(sec){ sec = Math.max(0, Math.round(sec)); if (sec < 60) return sec + ' Sek.'; if (sec < 3600) return Math.round(sec / 60) + ' Min.'; var h = Math.floor(sec / 3600); return h + ' Std. ' + Math.round((sec % 3600) / 60) + ' Min.'; }
+      function ageOf(d){ return (d.age_s || 0) + (Date.now() - (d._f || Date.now())) / 1000; }
+      function kindOf(id, d){
+        if (adminDown) return 'admin';
+        if (d.online === false) return 'off';
+        if (ageOf(d) > 10 && !(last[id] && Date.now() - last[id] < 4000)) return 'lost';
+        if (/Hintergrund/.test(d.page || '')) return 'bg';
+        return '';
+      }
+      function setBanner(el, kind, d, big){
+        var key = kind + '|' + (kind === 'off' ? Math.floor(ageOf(d) / 5) : '');
+        if (el._k === key) return; el._k = key;
+        if (!kind) { el.className = 'bn'; el.innerHTML = ''; return; }
+        var ic = kind === 'off' ? ICON.off : kind === 'tab' || kind === 'bg' ? ICON.tab : ICON.wifi, t, sub, where = (d && d.page ? d.page + (d.game ? ': ' + d.game : '') : '');
+        if (kind === 'admin') { t = 'Deine Verbindung ist weg'; sub = 'Keine Verbindung zu Render. Die Übertragung pausiert, ich versuche es weiter …'; }
+        else if (kind === 'off') { t = 'Offline'; sub = (d.page === 'Verlässt die Seite' ? 'Hat Moki verlassen' : 'zuletzt gesehen vor ' + dur(ageOf(d))) + (where && d.page !== 'Verlässt die Seite' ? ' · ' + where : ''); }
+        else if (kind === 'lost') { t = 'Verbindung unterbrochen'; sub = 'Das Gerät meldet sich gerade nicht (Netz weg oder Seite eingefroren). Warte auf Signal …'; }
+        else { t = 'Tab im Hintergrund'; sub = 'Solange Moki nicht im Vordergrund ist, kommen keine Bilder.'; }
+        el.className = 'bn on k-' + kind + (kind === 'off' ? '' : ' ov');
+        el.innerHTML = '<div class="bx"><svg class="ic" viewBox="0 0 24 24">' + ic + '</svg><div class="bm">moki</div><div class="bt"></div><div class="bs"></div></div>';
+        el.querySelector('.bt').textContent = t; el.querySelector('.bs').textContent = sub;
+      }
+      function render(all){
+        lastList = all;
+        var offN = all.filter(function(d){ return d.online === false; }).length;
+        document.getElementById('woff').textContent = showOff ? 'Offline-Geräte ausblenden (' + offN + ')' : 'Offline-Geräte anzeigen (' + offN + ')';
+        var list = all.filter(function(d){ return d.online !== false || showOff; });
         var seen = {};
-        if (!list.length) { box.innerHTML = '<p class="mut" id="wnone">Gerade ist niemand auf Moki.</p>'; cards = {}; return; }
+        if (!list.length) { box.innerHTML = '<p class="mut" id="wnone">' + (offN && !showOff ? 'Gerade ist niemand online. ' + offN + ' Gerät(e) sind offline – oben auf „Offline-Geräte anzeigen“ klicken.' : 'Gerade ist niemand auf Moki.') + '</p>'; cards = {}; return; }
         var none = document.getElementById('wnone'); if (none) none.remove(); var ld = box.querySelector('p.mut'); if (ld) ld.remove();
         list.forEach(function(d){
           seen[d.device_id] = 1;
           var c = cards[d.device_id], id = d.device_id;
           if (!c) {
             c = cards[id] = document.createElement('div'); c.className = 'wcard';
-            c.innerHTML = '<div class="pv"><div class="ph">gerade kein Bild</div><span class="bdg"></span><div class="spin"></div></div><button type="button" class="nm"></button><div class="mut dt"></div><div class="pg"></div><div class="mut ag"></div>'
+            c.innerHTML = '<div class="pv"><div class="ph">gerade kein Bild</div><span class="bdg"></span><div class="spin"></div><div class="bn"></div></div><button type="button" class="nm"></button><div class="mut dt"></div><div class="pg"></div><div class="mut ag"></div>'
               + '<div class="ctl"><select title="Bilder pro Sekunde: stellt dieses Gerät in den Fokus, alle anderen pausieren"><option value="auto">Auto</option><option>1</option><option>2</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option></select><button type="button" class="fb">🎯 Fokus</button><button type="button" class="vb">⛶ Vollbild</button></div>';
             box.appendChild(c);
             c.querySelector('.nm').onclick = function(){
@@ -381,7 +428,8 @@ function watchPage() {
           nmEl.className = nm ? 'nm' : 'nm unk';
           c.querySelector('.dt').textContent = d.device_type || '';
           c.querySelector('.pg').textContent = (d.page || '') + (d.game ? ': ' + d.game : '');
-          c.querySelector('.ag').textContent = ago(d.updated_at) + (fpsNow[id] ? ' · ' + fpsNow[id] + ' Bilder/s' : '');
+          c.querySelector('.ag').textContent = d.online === false ? 'zuletzt gesehen vor ' + dur(ageOf(d)) : ago(d.updated_at) + (fpsNow[id] ? ' · ' + fpsNow[id] + ' Bilder/s' : '');
+          c.querySelector('.ctl').style.display = d.online === false ? 'none' : '';
         });
         Object.keys(cards).forEach(function(k){ if (!seen[k]) { cards[k].remove(); delete cards[k]; delete last[k]; if (bigId === k) closeBig(); if (st.focus === k) ctl('', 10); } });
         applyState(st);
@@ -390,8 +438,8 @@ function watchPage() {
         fetch('/moki/watch/data', { cache: 'no-store' }).then(function(r){
           if (r.status === 401) { location.href = '/'; throw 0; }
           if (!r.ok) throw new Error('x'); return r.json();
-        }).then(function(l){ fails = 0; stat.textContent = ''; render(l); })
-        .catch(function(e){ if (e === 0) return; fails++; stat.textContent = '⚠ Verbindung gestört (' + fails + '), zeige letzten Stand …'; });
+        }).then(function(l){ fails = 0; if (!/✔/.test(stat.textContent)) stat.textContent = ''; var t = Date.now(); l.forEach(function(d){ d._f = t; }); render(l); })
+        .catch(function(e){ if (e === 0) return; if (e && e.message === 'x') { stat.textContent = '⚠ Moki-Datenbank antwortet gerade nicht, zeige letzten Stand …'; return; } fails++; stat.textContent = '⚠ Verbindung gestört (' + fails + '), zeige letzten Stand …'; });
       }
       try {
         var es = new EventSource('/moki/watch/live');
@@ -404,21 +452,32 @@ function watchPage() {
           if (!im) { im = document.createElement('img'); im.alt = ''; pv.replaceChild(im, pv.querySelector('.ph')); }
           im.src = f.img; im.setAttribute('data-at', 'live');
         };
+        es.onopen = function(){ sseDown = false; }; es.onerror = function(){ sseDown = true; };
         es.addEventListener('st', function(m){ try { applyState(JSON.parse(m.data)); } catch (e) {} });
       } catch (e) {}
-      // Ladesymbol + Bilder/s + "pausiert"-Hinweis
-      setInterval(function(){
+      // Banner (offline / Verbindung unterbrochen / Tab im Hintergrund / eigene Verbindung weg), Ladesymbol, "pausiert"-Hinweis
+      function refreshState(){
+        adminDown = navigator.onLine === false || sseDown || fails >= 2;
         var now = Date.now();
         Object.keys(cards).forEach(function(id){
-          var c = cards[id], paused = !!st.focus && st.focus !== id, stale = !last[id] || now - last[id] > 2500;
-          c.querySelector('.spin').classList.toggle('on', !paused && stale);
+          var c = cards[id], d = c._d, paused = !!st.focus && st.focus !== id, kind = kindOf(id, d);
+          setBanner(c.querySelector('.bn'), kind, d);
+          var game = (d.page || '').indexOf('Spielt') === 0, stale = !last[id] || now - last[id] > (game ? 2500 : 5000);
+          c.querySelector('.spin').classList.toggle('on', !paused && stale && !kind);
           var bd = c.querySelector('.bdg');
-          if (paused) { bd.style.display = 'block'; bd.textContent = '⏸ pausiert'; }
+          if (kind) bd.style.display = 'none';
+          else if (paused) { bd.style.display = 'block'; bd.textContent = '⏸ pausiert'; }
           else if (st.focus === id) { bd.style.display = 'block'; bd.textContent = '🎯 ' + (fpsNow[id] || 0) + ' / ' + st.fps + ' Bilder/s'; }
           else bd.style.display = 'none';
         });
-        bspin.classList.toggle('on', !!bigId && (!bigLast || now - bigLast > 2500));
-      }, 500);
+        if (bigId && cards[bigId]) { var bd2 = cards[bigId]._d, bk = kindOf(bigId, bd2); setBanner(big.querySelector('.bn'), bk, bd2, true); bspin.classList.toggle('on', !bk && (!bigLast || now - bigLast > 2500)); }
+        else bspin.classList.toggle('on', false);
+        if (adminDown) stat.textContent = '⚠ Deine Verbindung zu Render ist weg – die Bilder pausieren, bis sie wieder da ist.';
+        else if (/Deine Verbindung/.test(stat.textContent)) stat.textContent = '';
+      }
+      setInterval(refreshState, 500);
+      addEventListener('online', refreshState); addEventListener('offline', refreshState);
+      document.getElementById('woff').onclick = function(){ showOff = !showOff; render(lastList); };
       setInterval(function(){
         fpsNow = {}; Object.keys(cnt).forEach(function(k){ fpsNow[k] = Math.round(cnt[k] / 2 * 10) / 10; }); cnt = {};
         if (bigId) { bfps.textContent = Math.round(bigCnt / 2 * 10) / 10 + ' Bilder/s'; bigCnt = 0; }
