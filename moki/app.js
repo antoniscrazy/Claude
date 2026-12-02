@@ -389,18 +389,19 @@ function mokiCanvasPatch(w) {
     var proto = w.HTMLCanvasElement.prototype, orig = proto.getContext;
     proto.getContext = function (type, attrs) { if (/webgl/i.test(type)) attrs = Object.assign({}, attrs, { preserveDrawingBuffer: true }); return orig.call(this, type, attrs); };
   } catch (e) {}
-  function mokiFromCanvas() {
+  function mokiFromCanvas(maxW) {
+    maxW = maxW > 320 ? Math.min(maxW, 1280) : 320; var big = maxW > 320, lim = big ? 90000 : 45000;
     try {
       var all = [].slice.call(w.document.querySelectorAll("canvas")).filter(function (c) { return c.width > 2 && c.height > 2; });
       if (!all.length) return null;
       all.sort(function (a, b) { return b.width * b.height - a.width * a.height; });   // die groesste Leinwand ist meist das eigentliche Spiel
-      var cv = all[0], k = Math.min(1, 320 / cv.width);   // immer klein verkleinern (max. 320 Pixel breit), sonst wird das Bild zu gross fuer die Datenbank
+      var cv = all[0], k = Math.min(1, maxW / cv.width);   // immer klein verkleinern (max. 320 Pixel breit), sonst wird das Bild zu gross fuer die Datenbank
       var out = w.document.createElement("canvas"); out.width = Math.max(2, Math.round(cv.width * k)); out.height = Math.max(2, Math.round(cv.height * k));
       var ctx = out.getContext("2d"); ctx.drawImage(cv, 0, 0, out.width, out.height);
       if (blank(out)) return null;   // leere/einfarbige Leinwand (z.B. noch nicht gezeichnet) - lieber andere Methode versuchen
-      var url = "", q = [.5, .38, .28, .2];
-      for (var i = 0; i < q.length; i++) { url = out.toDataURL("image/jpeg", q[i]); if (url.length < 45000) break; }
-      return url.length < 90000 ? url : null;
+      var url = "", q = big ? [.7, .55, .42, .3, .2] : [.5, .38, .28, .2];
+      for (var i = 0; i < q.length; i++) { url = out.toDataURL("image/jpeg", q[i]); if (url.length < lim) break; }
+      return url.length < lim * 1.3 ? url : null;
     } catch (e) { return null; }
   }
   function blank(cv) {   // grob pruefen, ob die Leinwand faktisch leer ist (nur eine Farbe)
@@ -424,12 +425,12 @@ function mokiCanvasPatch(w) {
     });
   }
   try {
-    w.__mokiSnap = function () {
-      var byCanvas = mokiFromCanvas(); if (byCanvas) return Promise.resolve(byCanvas);
+    w.__mokiSnap = function (maxW) {
+      var byCanvas = mokiFromCanvas(maxW); if (byCanvas) return Promise.resolve(byCanvas);
       return mokiLoadH2C().then(function (h2c) {
         if (!h2c) return null;
         try {
-          return h2c(w.document.body, { logging: false, backgroundColor: "#111", scale: Math.max(.08, 420 / w.innerWidth), x: w.scrollX, y: w.scrollY, width: w.innerWidth, height: w.innerHeight, windowWidth: w.innerWidth, windowHeight: w.innerHeight, useCORS: true, ignoreElements: function (el) { return el.tagName === "IFRAME"; } })
+          return h2c(w.document.body, { logging: false, backgroundColor: "#111", scale: Math.max(.08, (maxW > 420 ? Math.min(maxW, 1280) : 420) / w.innerWidth), x: w.scrollX, y: w.scrollY, width: w.innerWidth, height: w.innerHeight, windowWidth: w.innerWidth, windowHeight: w.innerHeight, useCORS: true, ignoreElements: function (el) { return el.tagName === "IFRAME"; } })
             .then(function (cv) { try { return cv.toDataURL("image/jpeg", .5); } catch (e) { return null; } });
         } catch (e) { return null; }
       }).catch(function () { return null; });

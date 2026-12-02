@@ -79,23 +79,23 @@
   // laeuft nur mit HTML/CSS) - html2canvas IN der Spiel-Ebene selbst (app.js traegt mokiCanvasPatch dafuer in
   // jede verschachtelte Ebene). Mit Zeitlimit, falls ein Versuch haengen bleibt.
   const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
-  async function findSnap(win, depth) {
+  async function findSnap(win, depth, maxW) {
     if (!win || depth > 4) return null;
     try {
       const frames = win.document.querySelectorAll("iframe");
       for (let i = frames.length - 1; i >= 0; i--) {
         let cw; try { cw = frames[i].contentWindow; } catch (e) { continue; }
-        const deeper = await findSnap(cw, depth + 1);
+        const deeper = await findSnap(cw, depth + 1, maxW);
         if (deeper) return deeper;
       }
     } catch (e) {}
-    try { if (win.__mokiSnap) { const r = await withTimeout(Promise.resolve(win.__mokiSnap()), 3500); if (r) return r; } } catch (e) {}
+    try { if (win.__mokiSnap) { const r = await withTimeout(Promise.resolve(win.__mokiSnap(maxW)), 3500); if (r) return r; } } catch (e) {}
     return null;
   }
-  async function snapshot(gameOnly) {
+  async function snapshot(gameOnly, maxW) {
     try {
       const fr = document.querySelector("#player iframe");
-      if (fr && fr.contentWindow) { const s = await findSnap(fr.contentWindow, 0); if (s) return s; }
+      if (fr && fr.contentWindow) { const s = await findSnap(fr.contentWindow, 0, maxW); if (s) return s; }
     } catch (e) {}
     if (gameOnly) return null;
     return loadH2C().then(h2c => {
@@ -126,25 +126,43 @@
       .then(v => { const was = active; active = v === true; banner(active); if (active && !was) report(); });
   }
 
-  // ---------- Live-Bilder (ca. 10 pro Sekunde) direkt an den Render-Dienst ----------
-  // Der Dienst haelt sie nur im Arbeitsspeicher (kurz) und nimmt nur etwas an, solange das Admin-Board offen ist.
+  // ---------- Live-Bilder direkt an den Render-Dienst ----------
+  // Der Dienst bestimmt die erlaubte Rate (Bilder/s, 0 = pausiert, z.B. wenn ein anderes Geraet im Fokus ist) und haelt
+  // die Bilder nur kurz im Arbeitsspeicher. Fragt jede Sekunde-ish /moki/ctl ab und liest x-mw aus jeder Antwort.
   const RELAY = "https://game-gate-mjng.onrender.com";
-  let relayOkAt = 0, relayFails = 0, snapP = null;
+  let rate = 0, wid = 320, ctlAt = 0, relayFails = 0, snapP = null, inflight = 0;
+  const relayAlive = () => Date.now() - ctlAt < 6000 && relayFails < 3;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   function toBlob(url) { const b = atob(url.split(",")[1]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: "image/jpeg" }); }
+  async function pollCtl() {
+    try {
+      const r = await withTimeout(fetch(RELAY + "/moki/ctl?d=" + encodeURIComponent(DID), { cache: "no-store" }), 3000);
+      if (r && r.ok) { const j = await r.json(); rate = j.r | 0; wid = j.w | 0 || 320; ctlAt = Date.now(); relayFails = 0; } else relayFails++;
+    } catch (e) { relayFails++; }
+  }
+  function sendFrame(img) {
+    inflight++;
+    withTimeout(fetch(RELAY + "/moki/frame?d=" + encodeURIComponent(DID), { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: toBlob(img) }), 4000)
+      .then(r => {
+        if (!r) { relayFails++; return; }
+        const h = r.headers.get("x-mw"); const hw = r.headers.get("x-mw-w"); if (hw) wid = +hw || 320;
+        if (h !== null) { rate = +h || 0; ctlAt = Date.now(); relayFails = 0; }
+        else if (r.status >= 500) relayFails++;
+      }).catch(() => { relayFails++; }).then(() => { inflight--; });
+  }
   async function frameLoop() {
     for (;;) {
-      if (!active || document.hidden || relayFails >= 5) { if (relayFails >= 5 && !document.hidden) { await sleep(20000); relayFails = 2; } else await sleep(500); continue; }
+      if (!active) { await sleep(500); continue; }
+      if (Date.now() - ctlAt > 1500 || (rate <= 0 && Date.now() - ctlAt > 700)) await pollCtl();
+      if (relayFails >= 3) { await sleep(10000); relayFails = 2; await pollCtl(); continue; }   // Relay weg: Rueckfall auf Datenbank
+      if (document.hidden || rate <= 0) { await sleep(rate <= 0 ? 400 : 500); continue; }      // pausiert: nichts aufnehmen, nichts senden
       const t0 = Date.now();
       try {
-        if (!snapP) snapP = snapshot(true).finally(() => { snapP = null; });   // nie mehrere Aufnahmen gleichzeitig
+        if (!snapP) snapP = snapshot(true, wid).finally(() => { snapP = null; });   // nie mehrere Aufnahmen gleichzeitig
         const img = await withTimeout(snapP, 1500);
-        if (img) {
-          const r = await withTimeout(fetch(RELAY + "/moki/frame?d=" + encodeURIComponent(DID), { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: toBlob(img) }), 4000);
-          if (r && (r.status === 204 || r.status === 200)) { relayOkAt = Date.now(); relayFails = 0; } else if (r) { if (r.status !== 429) relayFails++; } else relayFails++;
-        }
-      } catch (e) { relayFails++; }
-      await sleep(Math.max(15, 100 - (Date.now() - t0)));
+        if (img && inflight < 3) sendFrame(img);
+      } catch (e) {}
+      await sleep(Math.max(5, 1000 / Math.max(1, rate) - (Date.now() - t0)));
     }
   }
   frameLoop();
@@ -161,7 +179,7 @@
     const c = current();
     // Text-Meldung geht immer sofort raus, unabhaengig vom Bild (haengt ein Bild, bleibt die Anzeige trotzdem aktuell).
     if (busy && Date.now() - busy < 12000) { push(c, null); return; }
-    if (Date.now() - relayOkAt < 3000) { push(c, null); return; }   // Relay liefert die Bilder, hier nur der Text
+    if (relayAlive()) { push(c, null); return; }   // Relay steuert die Bilder (auch bei Pause), hier nur der Text
     busy = Date.now();
     withTimeout(snapshot(), 5000).then(img => { busy = 0; return push(current(), img); }, () => { busy = 0; return push(c, null); });
   }
