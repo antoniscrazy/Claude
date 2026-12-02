@@ -259,55 +259,123 @@ async function mokiPage(msg, err) {
 function watchPage() {
   return shell("Wer ist da?", `
     <div class="top"><h1>Wer ist gerade da?</h1><form method="post" action="/logout"><button class="sec">Abmelden</button></form></div>
-    <p class="mut">Aktualisiert sich alle 5 Sekunden von selbst. Auf Moki steht dazu immer sichtbar: „Anton schaut zu". <span id="wstat"></span></p>
-    <p><a href="/moki" class="mut">&larr; Moki-Spiele</a></p>
-    <div id="wbig"><img alt=""></div>
+    <p class="mut">Live-Bilder direkt über Render. Auf Moki steht dazu immer sichtbar: „Anton schaut zu". <span id="wstat"></span></p>
+    <div id="wbar"><a href="/moki" class="mut">&larr; Moki-Spiele</a><span id="wmode" class="pill">Alle normal</span><button type="button" id="wreset" class="sec" style="display:none">Zurück auf Normal</button><span id="wload" class="pill ok">Render: ruhig</span></div>
+    <div id="wbig"><div class="bh"><b id="bname"></b><span id="bfps" class="pill">–</span><label class="mut">Bilder/s <select id="bsel"><option>5</option><option>10</option><option selected>15</option><option>20</option><option>30</option></select></label><button type="button" id="bclose" class="sec">Schließen ✕</button></div><div class="bi"><img id="bimg" alt=""><div class="spin"></div></div></div>
     <div id="wcards" class="watchgrid"><p class="mut">Lade…</p></div>
     <style>
-      .watchgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-      .wcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;overflow:hidden}
-      .wcard img{width:100%;height:auto;object-fit:contain;border-radius:8px;background:#0b0c10;display:block;margin-bottom:8px;cursor:zoom-in}
+      #wbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
+      .pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:.8rem}
+      .pill.ok{color:var(--ok)}.pill.warn{color:#f5c542;border-color:#f5c542}.pill.bad{color:var(--bad);border-color:var(--bad)}.pill.focus{color:var(--acc);border-color:var(--acc)}
+      .watchgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+      .wcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;overflow:hidden;transition:border-color .2s,opacity .2s}
+      .wcard.fo{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+      .wcard.pz{opacity:.62}
+      .pv{position:relative;margin-bottom:8px;border-radius:8px;overflow:hidden;background:#0b0c10}
+      .pv img{width:100%;height:auto;object-fit:contain;display:block;cursor:zoom-in;min-height:60px}
+      .pz .pv img{filter:grayscale(1) brightness(.6)}
+      .pv .ph{aspect-ratio:220/154;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:.8rem;text-align:center;padding:6px}
+      .bdg{position:absolute;left:6px;top:6px;padding:2px 8px;border-radius:999px;background:#000b;color:#fff;font-size:.72rem;display:none}
+      .spin{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0008}
+      .spin::before{content:"";width:34px;height:34px;border-radius:50%;border:4px solid #fff4;border-top-color:#fff;animation:wsp .8s linear infinite}
+      .spin.on{display:flex}
+      @keyframes wsp{to{transform:rotate(360deg)}}
       .wcard .nm{display:block;width:100%;text-align:left;background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer}
       .wcard .nm.unk{color:#f5c542}
-      #wbig{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:50;cursor:zoom-out}#wbig img{max-width:96vw;max-height:94vh;object-fit:contain}
-      .wcard .ph{width:100%;aspect-ratio:220/154;border-radius:8px;background:#0b0c10;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:.8rem;text-align:center;margin-bottom:8px;padding:6px}
-      .wcard b{display:block}.wcard .mut{font-size:.82rem}
+      .wcard .mut{font-size:.82rem}
+      .ctl{display:flex;gap:6px;align-items:center;margin-top:8px}
+      .ctl select,.ctl button{font:inherit;font-size:.8rem;padding:3px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer}
+      .ctl button.on{border-color:var(--acc);color:var(--acc)}
+      #wbig{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:50}
+      #wbig .bh{display:flex;gap:12px;align-items:center;padding:10px 14px;flex-wrap:wrap}
+      #wbig .bi{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+      #wbig .bi img{width:100%;height:100%;object-fit:contain}
+      #wbig select{font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:2px 6px}
     </style>
     <script>(function(){
-      var live = {}, big = document.getElementById('wbig'), box = document.getElementById('wcards'), stat = document.getElementById('wstat'), fails = 0, cards = {};
+      var big = document.getElementById('wbig'), bimg = document.getElementById('bimg'), bspin = big.querySelector('.spin'), bname = document.getElementById('bname'), bfps = document.getElementById('bfps'), bsel = document.getElementById('bsel');
+      var box = document.getElementById('wcards'), stat = document.getElementById('wstat'), wmode = document.getElementById('wmode'), wload = document.getElementById('wload'), wreset = document.getElementById('wreset');
+      var fails = 0, cards = {}, last = {}, cnt = {}, fpsNow = {}, st = { focus: '', fps: 10, level: 0 }, bigId = '', prev = null, bigLast = 0, bigCnt = 0;
       function ago(iso){ var s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000)); return s < 2 ? 'gerade eben' : s + ' Sek. her'; }
+      function nameOf(d){ return (d && (d.alias || d.who)) || 'Unbekannt'; }
+      function ctl(focus, fps){
+        return fetch('/moki/watch/ctl', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', 'x-mw-admin': '1' }, body: 'focus=' + encodeURIComponent(focus) + '&fps=' + fps })
+          .then(function(r){ return r.json(); }).then(function(s){ applyState(s); }).catch(function(){ stat.textContent = '⚠ Einstellung nicht übernommen'; });
+      }
+      function applyState(s){
+        st = s;
+        var fc = s.focus && cards[s.focus] ? nameOf(cards[s.focus]._d) : (s.focus ? 'ein Gerät' : '');
+        wmode.textContent = s.focus ? 'Fokus: ' + fc + ' · ' + s.fps + ' Bilder/s – alle anderen pausiert' : 'Alle normal (bis 10 Bilder/s)';
+        wmode.className = 'pill' + (s.focus ? ' focus' : '');
+        wreset.style.display = s.focus ? '' : 'none';
+        var lv = s.level | 0;
+        wload.textContent = lv === 0 ? 'Render: ruhig' : 'Render: gedrosselt (Stufe ' + lv + ' von 3)' + (s.lag > 80 ? ' – hohe Last' : '');
+        wload.className = 'pill ' + (lv === 0 ? 'ok' : lv < 3 ? 'warn' : 'bad');
+        wload.title = 'Verzögerung ' + s.lag + ' ms · Speicher ' + s.rss + ' MB · Eingang ' + s.kbps + ' KB/s · Geräte ' + s.n;
+        Object.keys(cards).forEach(function(id){
+          var c = cards[id], fo = s.focus === id, pz = !!s.focus && !fo;
+          c.classList.toggle('fo', fo); c.classList.toggle('pz', pz);
+          var sel = c.querySelector('select'); if (sel && document.activeElement !== sel) sel.value = fo ? String(s.fps) : 'auto';
+          var fb = c.querySelector('.fb'); fb.classList.toggle('on', fo); fb.textContent = fo ? '🎯 Fokus aus' : '🎯 Fokus';
+        });
+      }
+      wreset.onclick = function(){ ctl('', 10); };
+      function openBig(id){
+        var c = cards[id]; if (!c) return;
+        prev = { focus: st.focus, fps: st.fps };
+        bigId = id; bigLast = 0; bigCnt = 0;
+        bname.textContent = nameOf(c._d) + ' – ' + (c._d.page || '') + (c._d.game ? ': ' + c._d.game : '');
+        var im = c.querySelector('img'); bimg.src = im ? im.src : ''; bspin.classList.add('on');
+        big.style.display = 'flex';
+        ctl(id, +bsel.value);
+      }
+      function closeBig(){
+        if (!bigId) return; bigId = ''; big.style.display = 'none'; bimg.removeAttribute('src');
+        var p = prev || { focus: '', fps: 10 }; prev = null;
+        ctl(p.focus, p.fps);      // vorheriger Zustand zurueck: alle anderen senden wieder
+      }
+      document.getElementById('bclose').onclick = closeBig;
+      document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeBig(); });
+      bsel.onchange = function(){ if (bigId) ctl(bigId, +bsel.value); };
       function render(list){
         var seen = {};
         if (!list.length) { box.innerHTML = '<p class="mut" id="wnone">Gerade ist niemand auf Moki.</p>'; cards = {}; return; }
-        var none = document.getElementById('wnone'); if (none) none.remove();
+        var none = document.getElementById('wnone'); if (none) none.remove(); var ld = box.querySelector('p.mut'); if (ld) ld.remove();
         list.forEach(function(d){
           seen[d.device_id] = 1;
-          var c = cards[d.device_id];
-          if (!c) { c = cards[d.device_id] = document.createElement('div'); c.className = 'wcard'; c.innerHTML = '<div class="ph"></div><button type="button" class="nm"></button><div class="mut dt"></div><div class="pg"></div><div class="mut ag"></div>'; box.appendChild(c);
+          var c = cards[d.device_id], id = d.device_id;
+          if (!c) {
+            c = cards[id] = document.createElement('div'); c.className = 'wcard';
+            c.innerHTML = '<div class="pv"><div class="ph">gerade kein Bild</div><span class="bdg"></span><div class="spin"></div></div><button type="button" class="nm"></button><div class="mut dt"></div><div class="pg"></div><div class="mut ag"></div>'
+              + '<div class="ctl"><select title="Bilder pro Sekunde: stellt dieses Gerät in den Fokus, alle anderen pausieren"><option value="auto">Auto</option><option>1</option><option>2</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option></select><button type="button" class="fb">🎯 Fokus</button><button type="button" class="vb">⛶ Vollbild</button></div>';
+            box.appendChild(c);
             c.querySelector('.nm').onclick = function(){
               var d0 = c._d, cur = d0.alias || d0.who || '';
               var n = prompt('Name für dieses Gerät (leer lassen = Namen entfernen):', cur);
               if (n === null) return;
               fetch('/moki/watch/name', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'device=' + encodeURIComponent(d0.device_id) + '&name=' + encodeURIComponent(n) }).then(function(){ tick(); });
             };
-            c.onclick = function(e){ if (e.target.tagName === 'IMG') { big.firstChild.src = e.target.src; big.style.display = 'flex'; } };
+            c.querySelector('.pv').onclick = function(){ openBig(id); };
+            c.querySelector('.vb').onclick = function(){ openBig(id); };
+            c.querySelector('.fb').onclick = function(){ if (st.focus === id) ctl('', 10); else ctl(id, 10); };
+            c.querySelector('select').onchange = function(){ var v = this.value; if (v === 'auto') { if (st.focus === id) ctl('', 10); } else ctl(id, +v); };
+            applyState(st);
           }
           c._d = d;
-          var ph = c.firstChild;
-          if (d.img) {
-            if (ph.tagName !== 'IMG') { var im = document.createElement('img'); im.alt = ''; c.replaceChild(im, ph); ph = im; }
-            if (live[d.device_id] && Date.now() - live[d.device_id] < 3000) { /* Live-Bild hat Vorrang */ } else if (ph.getAttribute('data-at') !== d.img_at) { ph.src = d.img; ph.setAttribute('data-at', d.img_at); }
-          } else if (ph.tagName === 'IMG') {
-            /* kurzer Bildausfall: letztes Bild stehen lassen, das Alter steht unten */
-          } else ph.textContent = 'gerade kein Bild';
+          var pv = c.querySelector('.pv'), im = pv.querySelector('img');
+          if (d.img && !(last[id] && Date.now() - last[id] < 3000)) {
+            if (!im) { im = document.createElement('img'); im.alt = ''; pv.replaceChild(im, pv.querySelector('.ph')); }
+            if (im.getAttribute('data-at') !== d.img_at) { im.src = d.img; im.setAttribute('data-at', d.img_at); }
+          }
           var nmEl = c.querySelector('.nm'), nm = d.alias || d.who;
           nmEl.textContent = nm ? nm + (d.alias && d.who && d.alias !== d.who ? ' (' + d.who + ')' : '') : 'Unbekannt – antippen zum Benennen ✎';
           nmEl.className = nm ? 'nm' : 'nm unk';
           c.querySelector('.dt').textContent = d.device_type || '';
           c.querySelector('.pg').textContent = (d.page || '') + (d.game ? ': ' + d.game : '');
-          c.querySelector('.ag').textContent = ago(d.updated_at) + (d.img_at ? ' · Bild ' + ago(d.img_at) : '');
+          c.querySelector('.ag').textContent = ago(d.updated_at) + (fpsNow[id] ? ' · ' + fpsNow[id] + ' Bilder/s' : '');
         });
-        Object.keys(cards).forEach(function(k){ if (!seen[k]) { cards[k].remove(); delete cards[k]; } });
+        Object.keys(cards).forEach(function(k){ if (!seen[k]) { cards[k].remove(); delete cards[k]; delete last[k]; if (bigId === k) closeBig(); if (st.focus === k) ctl('', 10); } });
+        applyState(st);
       }
       function tick(){
         fetch('/moki/watch/data', { cache: 'no-store' }).then(function(r){
@@ -320,15 +388,32 @@ function watchPage() {
         var es = new EventSource('/moki/watch/live');
         es.onmessage = function(m){
           var f; try { f = JSON.parse(m.data); } catch (e) { return; }
-          live[f.id] = Date.now();
+          last[f.id] = Date.now(); cnt[f.id] = (cnt[f.id] || 0) + 1;
+          if (f.id === bigId) { bimg.src = f.img; bigLast = Date.now(); bigCnt++; }
           var c = cards[f.id]; if (!c) return;
-          var im = c.firstChild;
-          if (im.tagName !== 'IMG') { var n = document.createElement('img'); n.alt = ''; c.replaceChild(n, im); im = n; }
+          var pv = c.querySelector('.pv'), im = pv.querySelector('img');
+          if (!im) { im = document.createElement('img'); im.alt = ''; pv.replaceChild(im, pv.querySelector('.ph')); }
           im.src = f.img; im.setAttribute('data-at', 'live');
-          var ag = c.querySelector('.ag'); if (ag) ag.setAttribute('data-live', '1');
         };
+        es.addEventListener('st', function(m){ try { applyState(JSON.parse(m.data)); } catch (e) {} });
       } catch (e) {}
-      big.onclick = function(){ big.style.display = 'none'; };
+      // Ladesymbol + Bilder/s + "pausiert"-Hinweis
+      setInterval(function(){
+        var now = Date.now();
+        Object.keys(cards).forEach(function(id){
+          var c = cards[id], paused = !!st.focus && st.focus !== id, stale = !last[id] || now - last[id] > 2500;
+          c.querySelector('.spin').classList.toggle('on', !paused && stale);
+          var bd = c.querySelector('.bdg');
+          if (paused) { bd.style.display = 'block'; bd.textContent = '⏸ pausiert'; }
+          else if (st.focus === id) { bd.style.display = 'block'; bd.textContent = '🎯 ' + (fpsNow[id] || 0) + ' / ' + st.fps + ' Bilder/s'; }
+          else bd.style.display = 'none';
+        });
+        bspin.classList.toggle('on', !!bigId && (!bigLast || now - bigLast > 2500));
+      }, 500);
+      setInterval(function(){
+        fpsNow = {}; Object.keys(cnt).forEach(function(k){ fpsNow[k] = Math.round(cnt[k] / 2 * 10) / 10; }); cnt = {};
+        if (bigId) { bfps.textContent = Math.round(bigCnt / 2 * 10) / 10 + ' Bilder/s'; bigCnt = 0; }
+      }, 2000);
       tick(); setInterval(tick, 5000);
     })()</script>`);
 }
@@ -571,43 +656,80 @@ function chooserPage(exp) {
 
 // ---------- Server ----------
 // ---------- Live-Relay fuer "Wer ist da?": Bilder nur im Arbeitsspeicher, nie auf Platte/DB, nach 30 s weg ----------
-const FR = new Map();           // geraet -> { buf, seq, at, meta }
+// Steuerung: Das Board setzt "Fokus" (nur ein Geraet sendet, mit bis zu 30 Bildern/s) oder laesst alles auf "normal".
+// Jedes Geraet fragt seine erlaubte Rate (Bilder/s, 0 = pausiert) ueber /moki/ctl und in der Antwort auf jedes Bild (x-mw) ab.
+// Schutz: misst die Verzoegerung der Ereignisschleife, den Speicher und den Eingangsverkehr. Wird es eng, sinken alle Raten stufenweise.
+const FR = new Map();           // geraet -> { buf, seq, at }
 let FRSEQ = 0, VIEWERS = 0, FRTOTAL = { n: 0, t: Date.now() };
-const FR_CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type", "access-control-max-age": "600" };
-const trimTxt = (v, n) => String(v || "").replace(/[\u0000-\u001f\u007f<>]/g, "").slice(0, n);
-setInterval(() => { const now = Date.now(); for (const [k, v] of FR) if (now - v.at > 30000) FR.delete(k); }, 5000).unref();
+const FR_CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type", "access-control-expose-headers": "x-mw, x-mw-w", "access-control-max-age": "600" };
+const FPS_OK = [1, 2, 5, 10, 15, 20, 30];
+const CTL = { focus: "", fps: 10 };
+const DEV_RE = /^[a-f0-9]{6,40}$|^mem-[a-z0-9]{6,40}$/;
+const LEVEL_F = [1, 0.5, 0.25, 0.1];
+let LEVEL = 0, LAG = 0, RSS = 0, INBYTES = 0, INBR = 0, badRun = 0, calmRun = 0, cool = 0;
+setInterval(() => { const now = Date.now(); for (const [k, v] of FR) if (now - v.at > 30000) FR.delete(k); if (CTL.focus && !FR.has(CTL.focus) && VIEWERS < 1) { CTL.focus = ""; CTL.fps = 10; } }, 5000).unref();
+let lastTick = Date.now(), tickN = 0;
+setInterval(() => {
+  const now = Date.now(); LAG = LAG * 0.7 + Math.max(0, now - lastTick - 200) * 0.3; lastTick = now;
+  if (++tickN % 5 === 0) { INBR = INBYTES; INBYTES = 0; RSS = process.memoryUsage().rss / 1048576; }
+  const bad = LAG > 80 || RSS > 380 || INBR > 3000000;
+  if (cool > 0) cool--;
+  if (bad) { calmRun = 0; if (++badRun >= 2 && LEVEL < 3 && cool === 0) { LEVEL++; badRun = 0; cool = 8; } }
+  else { badRun = 0; if (++calmRun >= 50 && LEVEL > 0) { LEVEL--; calmRun = 0; cool = 8; } }
+}, 200).unref();
+function rateFor(dev) {
+  if (VIEWERS < 1) return 0;
+  let b;
+  if (CTL.focus) b = dev === CTL.focus ? CTL.fps : 0;
+  else b = Math.min(10, Math.max(1, Math.floor(60 / Math.max(1, FR.size + (FR.has(dev) ? 0 : 1)))));
+  if (!b) return 0;
+  return Math.max(1, Math.floor(b * LEVEL_F[LEVEL]));
+}
+const ctlState = () => ({ focus: CTL.focus, fps: CTL.fps, level: LEVEL, lag: Math.round(LAG), rss: Math.round(RSS), kbps: Math.round(INBR / 1024), n: FR.size });
+const widFor = (dev) => (CTL.focus === dev ? (LEVEL >= 3 ? 320 : LEVEL === 2 ? 480 : LEVEL === 1 ? 720 : 960) : 320);
+function ctlGet(req, res, url) {
+  const dev = url.searchParams.get("d") || "";
+  if (!DEV_RE.test(dev)) { res.writeHead(400, FR_CORS); return res.end(); }
+  res.writeHead(200, { ...FR_CORS, "content-type": "application/json", "cache-control": "no-store" });
+  res.end(JSON.stringify({ r: rateFor(dev), w: widFor(dev) }));
+}
 function takeFrame(req, res, url) {
   const dev = url.searchParams.get("d") || "";
-  const bad = (code) => { res.writeHead(code, FR_CORS); res.end(); };
-  if (!/^[a-f0-9]{6,40}$|^mem-[a-z0-9]{6,40}$/.test(dev)) return bad(400);
+  const rate = DEV_RE.test(dev) ? rateFor(dev) : 0;
+  const hdr = { ...FR_CORS, "x-mw": String(rate), "x-mw-w": String(DEV_RE.test(dev) ? widFor(dev) : 320) };
+  const bad = (code) => { res.writeHead(code, hdr); res.end(); };
+  if (!DEV_RE.test(dev)) return bad(400);
   if (!/^image\/jpeg\b/i.test(req.headers["content-type"] || "")) return bad(415);
-  if (VIEWERS < 1) return bad(204);                          // niemand schaut zu: nichts annehmen
+  if (rate < 1) return bad(204);                              // pausiert oder niemand schaut zu: nichts annehmen
   const now = Date.now();
   if (now - FRTOTAL.t > 1000) FRTOTAL = { n: 0, t: now };
-  if (++FRTOTAL.n > 300) return bad(429);                    // global max. 300 Bilder/s
+  if (++FRTOTAL.n > 400) return bad(429);                    // global max. 400 Bilder/s
   const old = FR.get(dev);
-  if (old && now - old.at < 60) return bad(429);              // je Geraet max. ca. 16 Bilder/s
+  if (old && now - old.at < 1000 / (rate * 1.7)) return bad(429);   // nicht schneller als erlaubt
   if (!old && FR.size >= 200) return bad(503);
   const len = Number(req.headers["content-length"] || 0);
-  if (len > 60000) return bad(413);
+  const MAXB = CTL.focus === dev ? 130000 : 60000;
+  if (len > MAXB) return bad(413);
   const chunks = []; let got = 0, dead = false;
   const t = setTimeout(() => { dead = true; req.destroy(); }, 3000);
-  req.on("data", (c) => { got += c.length; if (got > 60000) { dead = true; clearTimeout(t); req.destroy(); } else chunks.push(c); });
+  req.on("data", (c) => { got += c.length; if (got > MAXB) { dead = true; clearTimeout(t); req.destroy(); } else chunks.push(c); });
   req.on("error", () => clearTimeout(t));
   req.on("end", () => {
     clearTimeout(t); if (dead) return;
     const buf = Buffer.concat(chunks);
     if (buf.length < 200 || buf[0] !== 0xff || buf[1] !== 0xd8 || buf[2] !== 0xff || buf[buf.length - 2] !== 0xff || buf[buf.length - 1] !== 0xd9) return bad(400);
+    INBYTES += buf.length;
     FR.set(dev, { buf, seq: ++FRSEQ, at: Date.now() });
-    res.writeHead(204, FR_CORS); res.end();
+    res.writeHead(204, hdr); res.end();
   });
 }
 function liveStream(req, res) {
   res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store", connection: "keep-alive", "x-accel-buffering": "no", "x-content-type-options": "nosniff" });
-  VIEWERS++; const sent = new Map();
+  VIEWERS++; const sent = new Map(); let n = 0;
   const iv = setInterval(() => {
     if (res.writableNeedDrain) return;
     for (const [k, v] of FR) if (sent.get(k) !== v.seq) { sent.set(k, v.seq); res.write("data: " + JSON.stringify({ id: k, at: v.at, img: "data:image/jpeg;base64," + v.buf.toString("base64") }) + "\n\n"); }
+    if (++n % 10 === 0) res.write("event: st\ndata: " + JSON.stringify(ctlState()) + "\n\n");
   }, 100);
   const ka = setInterval(() => { if (!res.writableNeedDrain) res.write(": ka\n\n"); }, 15000);
   req.on("close", () => { clearInterval(iv); clearInterval(ka); VIEWERS = Math.max(0, VIEWERS - 1); });
@@ -623,6 +745,16 @@ const server = http.createServer(async (req, res) => {
     if (p === "/moki/frame") {
       if (req.method === "OPTIONS") { res.writeHead(204, FR_CORS); return res.end(); }
       if (req.method === "POST") return takeFrame(req, res, url);
+    }
+    if (p === "/moki/ctl" && req.method === "GET") return ctlGet(req, res, url);
+    if (p === "/moki/watch/ctl" && req.method === "POST") {
+      if (!admin || req.headers["x-mw-admin"] !== "1") { res.writeHead(401); return res.end(); }
+      const f = await readForm(req);
+      const fps = Number(f.fps), focus = String(f.focus || "");
+      if (FPS_OK.includes(fps)) CTL.fps = fps;
+      if (focus === "" || DEV_RE.test(focus)) { CTL.focus = focus; if (!focus) CTL.fps = FPS_OK.includes(fps) ? Math.min(fps, 10) : 10; }
+      res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+      return res.end(JSON.stringify(ctlState()));
     }
     if (p === "/moki/watch/live" && req.method === "GET") {
       if (!admin) { res.writeHead(401); return res.end(); }
