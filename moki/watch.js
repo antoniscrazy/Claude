@@ -130,6 +130,7 @@
   // Der Dienst bestimmt die erlaubte Rate (Bilder/s, 0 = pausiert, z.B. wenn ein anderes Geraet im Fokus ist) und haelt
   // die Bilder nur kurz im Arbeitsspeicher. Fragt jede Sekunde-ish /moki/ctl ab und liest x-mw aus jeder Antwort.
   const RELAY = "https://game-gate-mjng.onrender.com";
+  let reloadBase = null, reloadPend = null;
   let rate = 0, wid = 320, ctlAt = 0, relayFails = 0, snapP = null, inflight = 0;
   const relayAlive = () => Date.now() - ctlAt < 6000 && relayFails < 3;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -137,7 +138,9 @@
   async function pollCtl() {
     try {
       const r = await withTimeout(fetch(RELAY + "/moki/ctl?d=" + encodeURIComponent(DID), { cache: "no-store" }), 3000);
-      if (r && r.ok) { const j = await r.json(); rate = j.r | 0; wid = j.w | 0 || 320; ctlAt = Date.now(); relayFails = 0; } else relayFails++;
+      if (r && r.ok) { const j = await r.json(); rate = j.r | 0; wid = j.w | 0 || 320; ctlAt = Date.now(); relayFails = 0;
+        if (j.x) { if (reloadBase === null) reloadBase = j.x; else if (j.x !== reloadBase) { reloadBase = j.x; reloadPend = j.xm === "idle" ? "idle" : "all"; } }
+        if (reloadPend && (reloadPend === "all" || (location.hash || "").indexOf("#/play/") !== 0)) { reloadPend = null; location.reload(); } } else relayFails++;
     } catch (e) { relayFails++; }
   }
   function sendFrame(img) {
