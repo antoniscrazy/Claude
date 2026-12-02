@@ -25,6 +25,7 @@
     } catch (e) { return "mem-" + Math.random().toString(16).slice(2) + Date.now().toString(16); }
   }
   const DID = deviceId();
+  window.MOKI_DID = DID;
 
   function deviceType() {
     const ua = navigator.userAgent || "", plat = navigator.platform || "";
