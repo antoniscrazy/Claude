@@ -2558,18 +2558,19 @@ function mokiCanvasPatch(w) {
       var all = [].slice.call(w.document.querySelectorAll("canvas")).filter(function (c) { return c.width > 2 && c.height > 2; });
       if (!all.length) return null;
       all.sort(function (a, b) { return b.width * b.height - a.width * a.height; });   // die groesste Leinwand ist meist das eigentliche Spiel
-      var cv = all[0];
-      var out = w.document.createElement("canvas"); out.width = cv.width; out.height = cv.height;
-      out.getContext("2d").drawImage(cv, 0, 0);
-      var url = out.toDataURL("image/jpeg", .5);
-      if (blank(url, out)) return null;   // leere/einfarbige Leinwand (z.B. noch nicht gezeichnet) - lieber nochmal spaeter versuchen
-      return url;
+      var cv = all[0], k = Math.min(1, 320 / cv.width);   // immer klein verkleinern (max. 320 Pixel breit), sonst wird das Bild zu gross fuer die Datenbank
+      var out = w.document.createElement("canvas"); out.width = Math.max(2, Math.round(cv.width * k)); out.height = Math.max(2, Math.round(cv.height * k));
+      var ctx = out.getContext("2d"); ctx.drawImage(cv, 0, 0, out.width, out.height);
+      if (blank(out)) return null;   // leere/einfarbige Leinwand (z.B. noch nicht gezeichnet) - lieber andere Methode versuchen
+      var url = "", q = [.5, .38, .28, .2];
+      for (var i = 0; i < q.length; i++) { url = out.toDataURL("image/jpeg", q[i]); if (url.length < 45000) break; }
+      return url.length < 90000 ? url : null;
     } catch (e) { return null; }
   }
-  function blank(url, cv) {   // grob pruefen, ob die Leinwand faktisch leer ist (nur eine Farbe)
+  function blank(cv) {   // grob pruefen, ob die Leinwand faktisch leer ist (nur eine Farbe)
     try {
-      var ctx = cv.getContext("2d"), d = ctx.getImageData(0, 0, cv.width, cv.height).data, first = d[0] + "," + d[1] + "," + d[2];
-      for (var i = 4; i < d.length; i += 40) { if ((d[i] + "," + d[i + 1] + "," + d[i + 2]) !== first) return false; }
+      var d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data, first = d[0] + "," + d[1] + "," + d[2];
+      for (var i = 4; i < d.length; i += 24) { if ((d[i] + "," + d[i + 1] + "," + d[i + 2]) !== first) return false; }
       return true;
     } catch (e) { return false; }
   }
@@ -2580,8 +2581,9 @@ function mokiCanvasPatch(w) {
         if (w.html2canvas) return res(w.html2canvas);
         var s = w.document.createElement("script");
         s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
-        s.onload = function () { res(w.html2canvas); }; s.onerror = function () { res(null); };
+        s.onload = function () { res(w.html2canvas); }; s.onerror = function () { w.__mokiH2C = null; res(null); };
         w.document.head.appendChild(s);
+        setTimeout(function () { if (!w.html2canvas) { w.__mokiH2C = null; res(null); } }, 6000);   // haengt das Laden, spaeter nochmal versuchen
       } catch (e) { res(null); }
     });
   }
@@ -5843,17 +5845,21 @@ window.MOKI_LAUNCH=Object.assign(window.MOKI_LAUNCH||{},{"blastar": "\u003c!DOCT
     return "";
   }
   function current() {
-    // games/category sind normale Variablen in app.js, nicht auf window - der sichtbare Titel wird stattdessen
-    // direkt aus der Seite gelesen (Spielname steht als #moki-gt im Spieler, die Kategorie ist der markierte Knopf).
+    // Sichtbarer Zustand hat Vorrang: Spiel > Spielplatz > Geschenk > Einleitung > Tuerchen > Kalender > Kategorie > Startseite.
+    const vis = el => { try { return !!el && (el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0); } catch (e) { return false; } };
     try {
       const h = location.hash || "";
-      if (h.indexOf("#/play/") === 0) {
-        const id = decodeURIComponent(h.slice(7).split("/")[0]);
+      if (h.indexOf("#/play/") === 0 || vis(document.querySelector("#player iframe"))) {
+        let id = h.indexOf("#/play/") === 0 ? decodeURIComponent(h.slice(7).split("/")[0]) : "";
         let title = id;
         try { const fr = document.querySelector("#player iframe"); const t = fr && fr.contentDocument && fr.contentDocument.querySelector("#moki-gt"); if (t && t.textContent) title = t.textContent; } catch (e) {}
         return { page: "Spielt", game: title };
       }
-      if (h.indexOf("#/geschenk/") === 0) return { page: "Geschenk auspacken", game: "" };
+      if (vis(document.getElementById("xm-pg"))) return { page: "Spielplatz", game: "" };
+      if (h.indexOf("#/geschenk/") === 0 || vis(document.querySelector(".agiftv"))) return { page: "Geschenk auspacken", game: "" };
+      if (document.documentElement.classList.contains("mi-on")) return { page: "Einleitung", game: "" };
+      if (vis(document.querySelector(".advm"))) return { page: "Adventskalender: Türchen offen", game: "" };
+      if (vis(document.querySelector("#app .adv"))) return { page: "Adventskalender", game: "" };
       const lbl = document.querySelector(".cat.on .lbl");
       if (lbl && lbl.textContent && lbl.textContent !== "Alle") return { page: "Kategorie: " + lbl.textContent, game: "" };
     } catch (e) {}
@@ -5868,8 +5874,9 @@ window.MOKI_LAUNCH=Object.assign(window.MOKI_LAUNCH||{},{"blastar": "\u003c!DOCT
       if (window.html2canvas) return res(window.html2canvas);
       const s = document.createElement("script");
       s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
-      s.onload = () => res(window.html2canvas); s.onerror = () => res(null);
+      s.onload = () => res(window.html2canvas); s.onerror = () => { h2cP = null; res(null); };
       document.head.appendChild(s);
+      setTimeout(() => { if (!window.html2canvas) { h2cP = null; res(null); } }, 6000);
     });
     return h2cP;
   }
@@ -5915,14 +5922,17 @@ window.MOKI_LAUNCH=Object.assign(window.MOKI_LAUNCH||{},{"blastar": "\u003c!DOCT
   if (document.body) banner(); else addEventListener("DOMContentLoaded", banner);
 
   // ---------- Meldeschleife ----------
-  let tick = 0;
+  let busy = 0;
+  function push(c, img) {
+    return rpc("moki_watch_push", { p_device: DID, p_type: DTYPE, p_who: who(), p_page: c.page, p_game: c.game, p_img: img || null }).catch(() => {});
+  }
   function report() {
     if (document.hidden) return;
     const c = current();
-    const sendImg = tick % 1 === 0;   // jedes Mal ein neues Bild (ersetzt das alte, es sammelt sich nichts an)
-    tick++;
-    const after = img => rpc("moki_watch_push", { p_device: DID, p_type: DTYPE, p_who: who(), p_page: c.page, p_game: c.game, p_img: img || null }).catch(() => {});
-    if (sendImg) snapshot().then(after); else after(null);
+    // Text-Meldung geht immer sofort raus, unabhaengig vom Bild (haengt ein Bild, bleibt die Anzeige trotzdem aktuell).
+    if (busy && Date.now() - busy < 12000) { push(c, null); return; }
+    busy = Date.now();
+    withTimeout(snapshot(), 5000).then(img => { busy = 0; return push(current(), img); }, () => { busy = 0; return push(c, null); });
   }
   report(); setInterval(report, 5000);
 })();

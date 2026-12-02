@@ -37,17 +37,21 @@
     return "";
   }
   function current() {
-    // games/category sind normale Variablen in app.js, nicht auf window - der sichtbare Titel wird stattdessen
-    // direkt aus der Seite gelesen (Spielname steht als #moki-gt im Spieler, die Kategorie ist der markierte Knopf).
+    // Sichtbarer Zustand hat Vorrang: Spiel > Spielplatz > Geschenk > Einleitung > Tuerchen > Kalender > Kategorie > Startseite.
+    const vis = el => { try { return !!el && (el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0); } catch (e) { return false; } };
     try {
       const h = location.hash || "";
-      if (h.indexOf("#/play/") === 0) {
-        const id = decodeURIComponent(h.slice(7).split("/")[0]);
+      if (h.indexOf("#/play/") === 0 || vis(document.querySelector("#player iframe"))) {
+        let id = h.indexOf("#/play/") === 0 ? decodeURIComponent(h.slice(7).split("/")[0]) : "";
         let title = id;
         try { const fr = document.querySelector("#player iframe"); const t = fr && fr.contentDocument && fr.contentDocument.querySelector("#moki-gt"); if (t && t.textContent) title = t.textContent; } catch (e) {}
         return { page: "Spielt", game: title };
       }
-      if (h.indexOf("#/geschenk/") === 0) return { page: "Geschenk auspacken", game: "" };
+      if (vis(document.getElementById("xm-pg"))) return { page: "Spielplatz", game: "" };
+      if (h.indexOf("#/geschenk/") === 0 || vis(document.querySelector(".agiftv"))) return { page: "Geschenk auspacken", game: "" };
+      if (document.documentElement.classList.contains("mi-on")) return { page: "Einleitung", game: "" };
+      if (vis(document.querySelector(".advm"))) return { page: "Adventskalender: Türchen offen", game: "" };
+      if (vis(document.querySelector("#app .adv"))) return { page: "Adventskalender", game: "" };
       const lbl = document.querySelector(".cat.on .lbl");
       if (lbl && lbl.textContent && lbl.textContent !== "Alle") return { page: "Kategorie: " + lbl.textContent, game: "" };
     } catch (e) {}
@@ -62,8 +66,9 @@
       if (window.html2canvas) return res(window.html2canvas);
       const s = document.createElement("script");
       s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
-      s.onload = () => res(window.html2canvas); s.onerror = () => res(null);
+      s.onload = () => res(window.html2canvas); s.onerror = () => { h2cP = null; res(null); };
       document.head.appendChild(s);
+      setTimeout(() => { if (!window.html2canvas) { h2cP = null; res(null); } }, 6000);
     });
     return h2cP;
   }
@@ -109,14 +114,17 @@
   if (document.body) banner(); else addEventListener("DOMContentLoaded", banner);
 
   // ---------- Meldeschleife ----------
-  let tick = 0;
+  let busy = 0;
+  function push(c, img) {
+    return rpc("moki_watch_push", { p_device: DID, p_type: DTYPE, p_who: who(), p_page: c.page, p_game: c.game, p_img: img || null }).catch(() => {});
+  }
   function report() {
     if (document.hidden) return;
     const c = current();
-    const sendImg = tick % 1 === 0;   // jedes Mal ein neues Bild (ersetzt das alte, es sammelt sich nichts an)
-    tick++;
-    const after = img => rpc("moki_watch_push", { p_device: DID, p_type: DTYPE, p_who: who(), p_page: c.page, p_game: c.game, p_img: img || null }).catch(() => {});
-    if (sendImg) snapshot().then(after); else after(null);
+    // Text-Meldung geht immer sofort raus, unabhaengig vom Bild (haengt ein Bild, bleibt die Anzeige trotzdem aktuell).
+    if (busy && Date.now() - busy < 12000) { push(c, null); return; }
+    busy = Date.now();
+    withTimeout(snapshot(), 5000).then(img => { busy = 0; return push(current(), img); }, () => { busy = 0; return push(c, null); });
   }
   report(); setInterval(report, 5000);
 })();

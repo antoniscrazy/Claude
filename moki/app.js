@@ -394,18 +394,19 @@ function mokiCanvasPatch(w) {
       var all = [].slice.call(w.document.querySelectorAll("canvas")).filter(function (c) { return c.width > 2 && c.height > 2; });
       if (!all.length) return null;
       all.sort(function (a, b) { return b.width * b.height - a.width * a.height; });   // die groesste Leinwand ist meist das eigentliche Spiel
-      var cv = all[0];
-      var out = w.document.createElement("canvas"); out.width = cv.width; out.height = cv.height;
-      out.getContext("2d").drawImage(cv, 0, 0);
-      var url = out.toDataURL("image/jpeg", .5);
-      if (blank(url, out)) return null;   // leere/einfarbige Leinwand (z.B. noch nicht gezeichnet) - lieber nochmal spaeter versuchen
-      return url;
+      var cv = all[0], k = Math.min(1, 320 / cv.width);   // immer klein verkleinern (max. 320 Pixel breit), sonst wird das Bild zu gross fuer die Datenbank
+      var out = w.document.createElement("canvas"); out.width = Math.max(2, Math.round(cv.width * k)); out.height = Math.max(2, Math.round(cv.height * k));
+      var ctx = out.getContext("2d"); ctx.drawImage(cv, 0, 0, out.width, out.height);
+      if (blank(out)) return null;   // leere/einfarbige Leinwand (z.B. noch nicht gezeichnet) - lieber andere Methode versuchen
+      var url = "", q = [.5, .38, .28, .2];
+      for (var i = 0; i < q.length; i++) { url = out.toDataURL("image/jpeg", q[i]); if (url.length < 45000) break; }
+      return url.length < 90000 ? url : null;
     } catch (e) { return null; }
   }
-  function blank(url, cv) {   // grob pruefen, ob die Leinwand faktisch leer ist (nur eine Farbe)
+  function blank(cv) {   // grob pruefen, ob die Leinwand faktisch leer ist (nur eine Farbe)
     try {
-      var ctx = cv.getContext("2d"), d = ctx.getImageData(0, 0, cv.width, cv.height).data, first = d[0] + "," + d[1] + "," + d[2];
-      for (var i = 4; i < d.length; i += 40) { if ((d[i] + "," + d[i + 1] + "," + d[i + 2]) !== first) return false; }
+      var d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data, first = d[0] + "," + d[1] + "," + d[2];
+      for (var i = 4; i < d.length; i += 24) { if ((d[i] + "," + d[i + 1] + "," + d[i + 2]) !== first) return false; }
       return true;
     } catch (e) { return false; }
   }
@@ -416,8 +417,9 @@ function mokiCanvasPatch(w) {
         if (w.html2canvas) return res(w.html2canvas);
         var s = w.document.createElement("script");
         s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
-        s.onload = function () { res(w.html2canvas); }; s.onerror = function () { res(null); };
+        s.onload = function () { res(w.html2canvas); }; s.onerror = function () { w.__mokiH2C = null; res(null); };
         w.document.head.appendChild(s);
+        setTimeout(function () { if (!w.html2canvas) { w.__mokiH2C = null; res(null); } }, 6000);   // haengt das Laden, spaeter nochmal versuchen
       } catch (e) { res(null); }
     });
   }
