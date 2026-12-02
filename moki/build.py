@@ -25,13 +25,9 @@ _mj="window.MOKI_XMAS_MUSIC="+json.dumps([{"n":n,"u":"data:audio/mpeg;base64,"+_
 _xg=re.sub(r'"(xmas/[\w-]+\.jpg)"',lambda m:'"data:image/jpeg;base64,'+base64.b64encode(open(m.group(1),"rb").read()).decode()+'"',r("xmasgames.js"))
 _xl={f[:-5]:re.sub(r'<iframe\b[^>]*>',lambda m:re.sub(r' allow="[^"]*"','',m.group(0)).replace('<iframe','<iframe allow="autoplay *; fullscreen *; gamepad *; pointer-lock *; clipboard-write *"',1),open("xmas/launchers/"+f,encoding="utf-8").read()) for f in sorted(os.listdir("xmas/launchers")) if f.endswith(".html")}
 _xj=json.dumps(_xl,ensure_ascii=False).replace("<","\\u003c").replace(">","\\u003e").replace("\u2028","\\u2028").replace("\u2029","\\u2029")
-_sx={f[:-4]:"data:audio/mpeg;base64,"+_b64.b64encode(open("sfx/"+f,"rb").read()).decode() for f in sorted(os.listdir("sfx")) if f.endswith(".mp3")} if os.path.isdir("sfx") else {}
-_vi={"v":json.load(open("voices/index.json",encoding="utf-8")),"c":json.load(open("voices/chapters.json",encoding="utf-8"))} if os.path.exists("voices/index.json") else {"v":{},"c":{}}
-_vb=open("voices/BASE.txt").read().strip() if os.path.exists("voices/BASE.txt") else "voices/"
-_au="window.MOKI_SFXDATA="+json.dumps(_sx)+";window.MOKI_VOICEIDX="+json.dumps(_vi,ensure_ascii=False).replace("<","\\u003c")+";window.MOKI_VOICE_BASE="+json.dumps(_vb)+";"
-_xm="<script>\n"+_mj+"\n"+_au+"\n"+_xg+"\nwindow.MOKI_LAUNCH=Object.assign(window.MOKI_LAUNCH||{},"+_xj+");\n"+r("advent.js")+"\n"+r("storyrig.js")+"\n"+r("storybg.js")+"\n"+r("storyengine.js")+"\n"+r("storyscenes.js")+"\n"+r("storyhub.js")+"\n"+r("stickmen.js")+"\n"+r("playground.js")+"\n</script>"
+_xm="<script>\n"+_mj+"\n"+_xg+"\nwindow.MOKI_LAUNCH=Object.assign(window.MOKI_LAUNCH||{},"+_xj+");\n"+r("advent.js")+"\n"+r("stickmen.js")+"\n"+r("playground.js")+"\n</script>"
 if os.path.exists("xmasintro.js"): _xm+="\n<script>\n"+r("xmasintro.js")+"\n</script>"
-x=h.replace(_mi,_xm).replace("moki-intro-v3","moki-xmas-intro-v1").replace("</head>","<style>\n"+r("weihnachten.css")+"\n"+r("story.css")+"\n</style>\n</head>",1)
+x=h.replace(_mi,_xm).replace("moki-intro-v3","moki-xmas-intro-v1").replace("</head>","<style>\n"+r("weihnachten.css")+"\n</style>\n</head>",1)
 open("moki_weinachten.html","w",encoding="utf-8").write(x)
 
 
