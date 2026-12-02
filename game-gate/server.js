@@ -214,7 +214,7 @@ async function adminPage(newCodes, err) {
 }
 
 // ---------- Moki-Verwaltung: selbstgemachte Spiele löschen, Geräte sperren ----------
-async function mokiPage(msg, err) {
+async function mokiPage(msg, err, showLinux) {
   const [list, bans] = await Promise.all([
     rpc("moki_admin_list", { p_admin: DB_SECRET }),
     rpc("moki_admin_bans", { p_admin: DB_SECRET }),
@@ -237,7 +237,7 @@ async function mokiPage(msg, err) {
   const banRows = bans.map((b) => `<tr><td>${esc(b.creator || "(ohne Name)")}<div class="mut">Gerät ${esc(b.owner)}</div></td>
       <td>${esc(b.reason || "")}</td><td class="mut">${esc(dtf.format(Date.parse(b.banned_at)))}</td><td>${b.games} Spiele</td>
       <td><form method="post" action="/moki/act">${hid(b.id, "unban")}<button class="sec">Entsperren</button></form></td></tr>`).join("");
-  const testerHtml = (await statsSection()) + (await announcementsSection()) + (await testerSection());
+  const testerHtml = (await statsSection(showLinux)) + (await announcementsSection()) + (await testerSection());
   return shell("Moki-Spiele", `
     <div class="top"><h1>Moki-Spiele</h1><form method="post" action="/logout"><button class="sec">Abmelden</button></form></div>
     <p><a class="btn" href="/moki/watch">Wer ist gerade da?</a></p>
@@ -489,10 +489,13 @@ function watchPage() {
 // ---------- Statistik: Aufrufe, Besuche, gespielte Spiele und Spielzeit (anonyme Tageszaehler aus moki_stats_daily) ----------
 const berlinDate = (d = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(d);
 const fmtShort = (sec) => { sec = Math.round(Number(sec) || 0); const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60); return h ? `${h} Std ${m} Min` : m ? `${m} Min ${sec % 60} Sek` : `${sec} Sek`; };
-async function statsSection() {
+async function statsSection(showLinux) {
   let rows;
   try { rows = await rpc("moki_admin_stats", { p_admin: DB_SECRET, p_days: 14 }); }
   catch (e) { return `<div class="card"><h2>Statistik</h2><div class="err">Statistik nicht erreichbar: ${esc(e.message)}</div></div>`; }
+  // Linux-Geräte werden auf Moki getrennt gezählt (Messwert + "_lx"). Standard: ausgeblendet, per Schalter dazurechnen.
+  const lxRows = rows.filter((r) => /_lx$/.test(r.metric)), lxViews = lxRows.filter((r) => r.metric === "view_lx").reduce((a, r) => a + Number(r.n), 0);
+  rows = showLinux ? rows.map((r) => (/_lx$/.test(r.metric) ? { ...r, metric: r.metric.replace(/_lx$/, "") } : r)) : rows.filter((r) => !/_lx$/.test(r.metric));
   const days = []; for (let i = 0; i < 14; i++) days.push(berlinDate(new Date(Date.now() - i * 86400000)));
   const today = days[0], week = days[6];
   const on = (metric, day) => rows.filter((r) => r.metric === metric && r.day === day).reduce((a, r) => a + Number(r.n), 0);
@@ -507,7 +510,7 @@ async function statsSection() {
   const list = (title, m) => { const a = sorted(m).slice(0, 8), max = Math.max(1, ...a.map((x) => x[1])); return `<div><h2>${title}</h2>${a.map(([k, v]) => `<div class="mut">${esc(k)} · ${v}</div><span class="bar" style="width:${Math.max(3, Math.round(v / max * 100))}%"></span>`).join("") || `<div class="mut">Noch keine Daten.</div>`}</div>`; };
   const hv = byKey("hour", week), hmax = Math.max(1, ...hv.values());
   const hours = Array.from({ length: 24 }, (_, i) => { const h = String(i).padStart(2, "0"), v = hv.get(h) || 0; return `<i style="height:${Math.max(2, Math.round(v / hmax * 100))}%" title="${h} Uhr: ${v}"></i>`; }).join("");
-  return `<div class="card"><h2>Statistik</h2><p class="mut">Anonyme Tageszähler ohne Personendaten, Tag nach deutscher Zeit. Die Spielzeit zählt nur, solange ein Spiel in Moki offen und der Tab sichtbar ist.</p>
+  return `<div class="card"><h2>Statistik</h2><p style="margin:0 0 8px"><a class="btn sec" style="display:inline-block;padding:8px 14px;margin:0" href="/moki?linux=${showLinux ? 0 : 1}">${showLinux ? "Linux-Geräte ausblenden" : "Linux-Geräte einblenden"}</a> <span class="mut">${showLinux ? "Linux-Aufrufe sind in den Zahlen enthalten." : lxViews ? `Ohne ${lxViews} Linux-Aufrufe (14 Tage).` : "Linux-Aufrufe sind ausgeblendet."}</span></p><p class="mut">Anonyme Tageszähler ohne Personendaten, Tag nach deutscher Zeit. Die Spielzeit zählt nur, solange ein Spiel in Moki offen und der Tab sichtbar ist.</p>
     <div class="kpis">${kpis}</div>
     <h2>Letzte 14 Tage</h2><div class="scroll"><table><thead><tr><th>Tag</th><th class="n">Aufrufe</th><th class="n">Besuche</th><th class="n">Neu</th><th class="n">Spiele</th><th class="n">Spielzeit</th></tr></thead><tbody>${dayRows}</tbody></table></div>
     <h2 style="margin-top:16px">Top-Spiele (nach Starts in 7 Tagen)</h2><div class="scroll"><table><thead><tr><th>Spiel</th><th class="n">Heute</th><th class="n">Zeit heute</th><th class="n">7 Tage</th><th class="n">Zeit 7 Tage</th><th class="n">Ø je Start</th></tr></thead><tbody>${gameRows || `<tr><td colspan="6" class="mut">Noch keine Daten.</td></tr>`}</tbody></table></div>
@@ -855,7 +858,7 @@ const server = http.createServer(async (req, res) => {
 
     if (p === "/moki" && req.method === "GET") {
       if (!admin) return redirect(res, "/");
-      return send(res, 200, await mokiPage(url.searchParams.get("msg"), url.searchParams.get("err")));
+      return send(res, 200, await mokiPage(url.searchParams.get("msg"), url.searchParams.get("err"), url.searchParams.get("linux") === "1"));
     }
     if (p === "/moki/watch" && req.method === "GET") {
       if (!admin) return redirect(res, "/");
