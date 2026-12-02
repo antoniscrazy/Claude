@@ -69,6 +69,7 @@
   // ---------- Zustand ----------
   let st = { state: "none", name: "", notice: null, cooldown_until: null };
   let board = { confirmed: new Set(), claims: new Map() };
+  window.MOKI_TESTER_NAME = () => (st.state === "tester" && st.name) || "";
   let session = null;   // { game, title, submitted }
 
   async function loadState() {
