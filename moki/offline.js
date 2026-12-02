@@ -27,7 +27,7 @@
 @keyframes mof-ffa{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}50%{transform:translate(28px,-34px);opacity:.4}75%{opacity:1}100%{opacity:0;transform:translate(-14px,-70px)}}
 #${ID} .mof-box{position:relative;width:min(520px,100%);text-align:center;animation:mof-up .6s cubic-bezier(.2,.9,.3,1) both}
 @keyframes mof-up{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
-#${ID} .mof-mascot{display:block;width:min(310px,80%);height:auto;margin:0 auto 2px;overflow:visible}
+#${ID} .mof-mascot{display:block;width:min(400px,92%);height:auto;margin:0 auto 2px;overflow:visible}
 #${ID} .mof-m{display:flex;align-items:center;justify-content:center;gap:10px;font:800 .78rem/1 system-ui,sans-serif;letter-spacing:.26em;text-transform:uppercase;background:linear-gradient(90deg,#00e5a8,#ffd23f);-webkit-background-clip:text;background-clip:text;color:transparent;margin:4px 0 8px}
 #${ID} .mof-m u{display:block;width:34px;height:2px;background:linear-gradient(90deg,transparent,#00e5a8);border-radius:2px}
 #${ID} .mof-m u:last-child{background:linear-gradient(90deg,#ffd23f,transparent)}
@@ -43,21 +43,7 @@
 @keyframes mof-sh{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
 #${ID} .mof-time{margin-top:12px;color:#9fb0d4;font-size:.8rem}
 #${ID} .mof-time b{color:#dbe3fa;font-variant-numeric:tabular-nums}
-/* Maskottchen */
-#${ID} .mof-fl{animation:mof-fl 3.6s ease-in-out infinite}
 @keyframes mof-fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-#${ID} .mof-eye{transform-box:fill-box;transform-origin:50% 50%;animation:mof-bl 5s infinite}
-@keyframes mof-bl{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
-#${ID} .mof-pup{animation:mof-lk 6s ease-in-out infinite}
-@keyframes mof-lk{0%,15%,100%{transform:translate(0,0)}30%,45%{transform:translate(-4px,1px)}60%,75%{transform:translate(4px,0)}}
-#${ID} .mof-spr{transform-box:fill-box;transform-origin:50% 100%;animation:mof-sw 3s ease-in-out infinite}
-#${ID} .mof-arm{transform-box:fill-box;transform-origin:0% 50%;animation:mof-wv 2.4s ease-in-out infinite}
-@keyframes mof-wv{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(8deg)}}
-#${ID} .mof-spark{transform-box:fill-box;transform-origin:center;animation:mof-sp 1.2s ease-in-out infinite}
-#${ID} .mof-spark.s2{animation-delay:.4s}#${ID} .mof-spark.s3{animation-delay:.8s}
-@keyframes mof-sp{0%,100%{opacity:0;transform:scale(.4)}40%{opacity:1;transform:scale(1.2) rotate(20deg)}70%{opacity:.3}}
-#${ID} .mof-sweat{animation:mof-sd 2.6s ease-in infinite}
-@keyframes mof-sd{0%{opacity:0;transform:translateY(-6px)}20%{opacity:.9}100%{opacity:0;transform:translateY(14px)}}
 #${ID} .mof-dot3::after{content:"";display:inline-block;width:1.1em;text-align:left;animation:mof-dt 1.4s steps(4,end) infinite}
 @keyframes mof-dt{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 /* Wieder online: Tag bricht an */
@@ -73,63 +59,12 @@
 #${ID}.mof-ok .mof-cloud{background:#ffffffcc}
 #${ID}.mof-ok .mof-garden{filter:brightness(1.55) saturate(1.2)}
 #${ID}.mof-ok .mof-ff{display:none}
-#${ID}.mof-ok .mof-spark{display:none}
-#${ID} .mof-plug{transform:translate(222px,146px);transition:transform .7s cubic-bezier(.3,1.4,.5,1) .5s}
-#${ID}.mof-ok .mof-plug{transform:translate(240px,150px)}
-#${ID} .mof-smile,#${ID} .mof-happy{display:none}
-#${ID}.mof-ok .mof-smile,#${ID}.mof-ok .mof-happy{display:inline}
-#${ID}.mof-ok .mof-frown,#${ID}.mof-ok .mof-sweat,#${ID}.mof-ok .mof-eye,#${ID}.mof-ok .mof-brow{display:none}
-#${ID}.mof-ok .mof-cheek{opacity:.6}
-#${ID}.mof-ok .mof-jump{animation:mof-jp .7s .9s ease-out 2}
-@keyframes mof-jp{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px)}}
-#${ID}.mof-ok .mof-spr{animation-duration:.8s}
 #${ID} .mof-okbox{display:none;text-align:center;animation:mof-up .5s .5s cubic-bezier(.2,.9,.3,1) both}
 #${ID}.mof-ok .mof-okbox{display:block}#${ID}.mof-ok .mof-main{display:none}
 #${ID}.mof-ok h1,#${ID}.mof-ok .mof-lead{text-shadow:0 2px 14px #0a3a66cc}
 #${ID} .mof-conf{position:absolute;left:50%;top:22%;width:8px;height:8px;border-radius:2px;opacity:0;animation:mof-cf 1.3s ease-out forwards}
 @keyframes mof-cf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
 @media (prefers-reduced-motion:reduce){#${ID} *{animation-duration:.01s!important;animation-iteration-count:1!important}}`;
-
-  const MASCOT = `<svg class="mof-mascot" viewBox="0 0 320 210" aria-hidden="true">
-  <defs>
-    <linearGradient id="mof-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00e5a8"/><stop offset="1" stop-color="#ffd23f"/></linearGradient>
-    <linearGradient id="mof-body" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#00e5a8"/><stop offset=".6" stop-color="#7be08a"/><stop offset="1" stop-color="#ffd23f"/></linearGradient>
-    <radialGradient id="mof-shine" cx=".32" cy=".25" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-  </defs>
-  <ellipse cx="160" cy="196" rx="84" ry="9" fill="#000" opacity=".28"/>
-  <!-- Kabel + Steckdose rechts -->
-  <path d="M262 168C236 190 214 176 206 186C196 198 150 204 90 196" stroke="#2b3566" stroke-width="7" stroke-linecap="round" fill="none"/>
-  <path d="M262 168C236 190 214 176 206 186C196 198 150 204 90 196" stroke="#46548f" stroke-width="2" stroke-linecap="round" fill="none" opacity=".7"/>
-  <g transform="translate(262 140)"><rect x="0" y="0" width="34" height="52" rx="9" fill="#26305e" stroke="#ffffff30" stroke-width="2"/><rect x="9" y="14" width="5" height="11" rx="2" fill="#0a0d2b"/><rect x="20" y="14" width="5" height="11" rx="2" fill="#0a0d2b"/><path d="M10 36q7 6 14 0" stroke="#0a0d2b" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="17" cy="-8" r="0" fill="#ffd23f"/></g>
-  <!-- Funken in der Luecke -->
-  <g stroke="#ffd23f" stroke-width="3" stroke-linecap="round" fill="none"><g class="mof-spark"><path d="M246 150v-9M241 154l-7-6M251 154l7-6"/></g><g class="mof-spark s2"><path d="M238 164l-9 2M242 170l-7 7"/></g><g class="mof-spark s3"><path d="M252 160l9-3M248 146l4-8"/></g></g>
-  <!-- Stecker in der Hand -->
-  <g class="mof-plug"><g class="mof-arm"><rect x="-14" y="-9" width="26" height="18" rx="5" fill="#46548f"/><rect x="10" y="-6" width="10" height="3" rx="1.5" fill="#d7def5"/><rect x="10" y="3" width="10" height="3" rx="1.5" fill="#d7def5"/></g></g>
-  <g class="mof-fl">
-    <!-- Sprosse -->
-    <g class="mof-spr"><path d="M158 44c0-12 2-20 4-26" stroke="#2fbf72" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M162 22c-14-12-30-6-32 4 14 6 26 4 32-4z" fill="#00e5a8"/><path d="M162 20c12-14 30-10 32 0-12 8-24 8-32 0z" fill="#ffd23f"/></g>
-    <!-- Koerper -->
-    <g class="mof-jump"><g class="mof-bob">
-      <path d="M160 42C214 42 240 86 237 132C235 168 205 188 160 188C115 188 85 168 83 132C80 86 106 42 160 42Z" fill="url(#mof-body)"/>
-      <path d="M160 42C214 42 240 86 237 132C235 168 205 188 160 188C115 188 85 168 83 132C80 86 106 42 160 42Z" fill="url(#mof-shine)"/>
-      <!-- Fuesse -->
-      <ellipse cx="128" cy="188" rx="20" ry="9" fill="#12b890"/><ellipse cx="192" cy="188" rx="20" ry="9" fill="#12b890"/>
-      <!-- Bauch-Ring wie das Moki-Logo -->
-      <circle cx="160" cy="158" r="13" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5"/>
-      <!-- Augen -->
-      <g class="mof-happy"><path d="M120 112q16-22 32 0M170 112q16-22 32 0" stroke="#0a0d2b" stroke-width="5" stroke-linecap="round" fill="none"/></g><g class="mof-eye"><ellipse cx="136" cy="108" rx="17" ry="21" fill="#fff"/><g class="mof-pup"><ellipse cx="138" cy="112" rx="8" ry="10" fill="#0a0d2b"/><circle cx="141" cy="107" r="3" fill="#fff"/></g></g>
-      <g class="mof-eye"><ellipse cx="186" cy="108" rx="17" ry="21" fill="#fff"/><g class="mof-pup"><ellipse cx="184" cy="112" rx="8" ry="10" fill="#0a0d2b"/><circle cx="187" cy="107" r="3" fill="#fff"/></g></g>
-      <path class="mof-brow" d="M118 84q16-10 32-2M170 82q16-8 32 2" stroke="#0a0d2b" stroke-width="4" stroke-linecap="round" fill="none" opacity=".75"/>
-      <circle class="mof-cheek" cx="116" cy="136" r="8" fill="#ff6b9a" opacity=".35"/><circle class="mof-cheek" cx="206" cy="136" r="8" fill="#ff6b9a" opacity=".35"/>
-      <path class="mof-frown" d="M146 146q14-12 30 0" stroke="#0a0d2b" stroke-width="4.5" stroke-linecap="round" fill="none"/><path class="mof-smile" d="M138 138q22 30 44 0z" fill="#0a0d2b"/><path class="mof-smile" d="M148 150q12 8 24 0" stroke="#ff6b9a" stroke-width="5" stroke-linecap="round" fill="none"/>
-      <path class="mof-sweat" d="M214 78c6 9 8 14 3 18-5 3-10-2-3-18z" fill="#9fe7ff"/>
-      <!-- linke Hand -->
-      <ellipse cx="82" cy="140" rx="12" ry="18" transform="rotate(14 82 140)" fill="#27d6a2"/>
-      <!-- rechte Hand zum Stecker -->
-      <path d="M232 128q-6 10 -10 16" stroke="#27d6a2" stroke-width="16" stroke-linecap="round" fill="none"/>
-    </g></g>
-  </g>
-</svg>`;
 
   function gardenSvg() {
     const rnd = (a, b) => a + Math.random() * (b - a), W = 1200;
@@ -169,7 +104,7 @@
     for (let i = 0; i < 3; i++) sky += '<i class="mof-cloud" style="width:' + (110 + i * 40) + 'px;top:' + (10 + i * 11) + '%;animation-duration:' + (70 + i * 30) + 's;animation-delay:' + (-i * 35) + 's"></i>';
     let ff = ""; for (let i = 0; i < 16; i++) ff += '<i class="mof-ff" style="left:' + (Math.random() * 98).toFixed(1) + '%;bottom:' + (3 + Math.random() * 26).toFixed(1) + '%;animation-delay:' + (-Math.random() * 8).toFixed(1) + 's;animation-duration:' + (6 + Math.random() * 6).toFixed(1) + 's"></i>';
     el.innerHTML = '<div class="mof-bg"><div class="mof-day"></div><i class="mof-sun"></i>' + sky + '<i class="mof-moon"></i>' + gardenSvg() + ff + '</div>'
-      + '<div class="mof-box">' + MASCOT + '<div class="mof-main">'
+      + '<div class="mof-box">' + (window.MokiGhost ? MokiGhost.svg({ scene: "offline", mood: "sad", cls: "mof-mascot" }) : "") + '<div class="mof-main">'
       + '<div class="mof-m"><u></u>moki<u></u></div><h1>Kein Internet</h1>'
       + '<p class="mof-lead">Bitte schalte dein Internet wieder an.</p>'
       + '<p class="mof-sub">Moki speichert deinen Spielstand online. Ohne Verbindung könnten deine Spieldaten verloren gehen, deshalb geht es erst weiter, wenn du wieder online bist.</p>'
@@ -178,13 +113,14 @@
       + '<div class="mof-okbox"><div class="mof-m"><u></u>moki<u></u></div><h1>Wieder online</h1><p class="mof-lead">Alles gut, es geht gleich weiter.</p></div></div>';
     el.querySelector(".mof-btn").onclick = () => { const b = el && el.querySelector(".mof-stx"); if (b) b.textContent = "Prüfe Verbindung"; setTimeout(update, 600); };
     document.body.appendChild(el);
+    if (window.MokiGhost) MokiGhost.mount(el.querySelector(".mg"));
     since = Date.now();
     clearInterval(tClock); tClock = setInterval(() => { const c = el && el.querySelector(".mof-clock"); if (c) c.textContent = fmt(Math.round((Date.now() - since) / 1000)); }, 1000);
   }
 
   function show() {
     clearTimeout(tHide);
-    if (el && el.isConnected) { el.classList.remove("mof-out", "mof-ok"); el.querySelectorAll(".mof-conf").forEach(n => n.remove()); return; }
+    if (el && el.isConnected) { el.classList.remove("mof-out", "mof-ok"); if (window.MokiGhost) MokiGhost.setMood(el.querySelector(".mg"), "sad"); el.querySelectorAll(".mof-conf").forEach(n => n.remove()); return; }
     build();
     // Tastatur aus dem Spiel nehmen, sonst laeuft die Eingabe hinter dem Hinweis weiter
     try { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); el.querySelector(".mof-btn").focus({ preventScroll: true }); } catch (e) {}
@@ -192,7 +128,7 @@
   function hide() {
     if (!el || !el.isConnected || el.classList.contains("mof-ok")) return;
     const e = el; clearInterval(tClock);
-    e.classList.add("mof-ok");                                  // kurz "Wieder online" mit Haken und Konfetti
+    e.classList.add("mof-ok"); if (window.MokiGhost) MokiGhost.setMood(e.querySelector(".mg"), "happy");                                  // kurz "Wieder online" mit Haken und Konfetti
     const cols = ["#00e5a8", "#ffd23f", "#6a5cff", "#ff6b6b"];
     for (let i = 0; i < 22; i++) { const c = document.createElement("i"); c.className = "mof-conf"; const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 150; c.style.cssText = "background:" + cols[i % 4] + ";--dx:" + Math.round(Math.cos(a) * d) + "px;--dy:" + Math.round(Math.sin(a) * d - 30) + "px;--r:" + Math.round(Math.random() * 540 - 270) + "deg;animation-delay:" + (1.1 + Math.random() * 0.2).toFixed(2) + "s"; e.appendChild(c); }
     tHide = setTimeout(() => { e.classList.add("mof-out"); setTimeout(() => { try { e.remove(); } catch (x) {} if (el === e) el = null; }, 450); }, 3200);

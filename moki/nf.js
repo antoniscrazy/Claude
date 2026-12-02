@@ -14,7 +14,7 @@
     '#nf .num{position:relative;inset:auto;display:flex;justify-content:center;align-items:center;gap:clamp(4px,1.5vw,14px);font-weight:900;font-size:clamp(96px,24vw,190px);line-height:1;letter-spacing:-.04em;animation:nfgl 5s 2s infinite}' +
     '#nf .d{display:inline-block;background:linear-gradient(135deg,#00e5a8,#ffd23f);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;transform:translateY(-60px) scale(.7);animation:nfdrop .7s cubic-bezier(.3,1.6,.5,1) forwards}' +
     '#nf .d.l{animation-delay:.1s}#nf .d.r{animation-delay:.35s}@keyframes nfdrop{to{opacity:1;transform:none}}' +
-    '#nf .ring{width:.82em;height:.82em;cursor:pointer;animation:nfroll .9s .25s cubic-bezier(.3,1.4,.5,1) both;filter:drop-shadow(0 8px 24px #00e5a855);-webkit-tap-highlight-color:transparent}' +
+    '#nf .ring{width:1.12em;height:1.16em;margin:-.12em -.05em;cursor:pointer;animation:nfroll .9s .25s cubic-bezier(.3,1.4,.5,1) both;filter:drop-shadow(0 8px 24px #00e5a855);-webkit-tap-highlight-color:transparent}' +
     '#nf .ring svg{width:100%;height:100%;display:block;overflow:visible}#nf .spin{transform-origin:64px 64px;animation:nfspin 9s linear infinite}' +
     '#nf .ring.hop{animation:nfhop .6s ease-out}@keyframes nfroll{from{opacity:0;transform:scale(.2) rotate(-360deg)}}@keyframes nfspin{to{transform:rotate(360deg)}}' +
     '@keyframes nfhop{30%{transform:translateY(-50px) scale(1.1,.9)}60%{transform:translateY(0) scale(.92,1.08)}100%{transform:none}}' +
@@ -27,10 +27,10 @@
     '@keyframes nfgl{0%,92%,100%{transform:none;filter:none}93%{transform:translateX(-6px) skewX(-6deg);filter:hue-rotate(60deg)}95%{transform:translateX(7px) skewX(5deg)}97%{transform:none}}' +
     '@media (prefers-reduced-motion:reduce){#nf *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}';
   var html = '<canvas aria-hidden="true"></canvas><main class="wrap"><div class="num" aria-label="404"><span class="d l">4</span>' +
-    '<span class="ring" role="img" aria-label="Moki-Logo" title="Tipp mich an"><svg viewBox="0 0 128 128"><defs><linearGradient id="nfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00e5a8"/><stop offset="1" stop-color="#ffd23f"/></linearGradient></defs><circle class="spin" cx="64" cy="64" r="44" fill="none" stroke="url(#nfg)" stroke-width="22" stroke-dasharray="190 86" stroke-linecap="round"/><path d="M55 47L84 64L55 81Z" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg></span>' +
+    '<span class="ring" role="img" aria-label="Moki-Geist" title="Tipp mich an">' + (window.MokiGhost ? MokiGhost.svg({ mood: 'confused' }) : '') + '</span>' +
     '<span class="d r">4</span></div><h1>Hier ist leider kein Spiel</h1><p>Die Seite <span class="path"></span> gibt es nicht. Vielleicht ein Tippfehler oder sie wurde verschoben.</p>' +
     '<button class="btn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span></span></button>' +
-    '<p class="hint">Tipp: Tippe auf die Null in der Mitte.</p></main>';
+    '<p class="hint">Tipp: Tippe auf den Geist in der Mitte.</p></main>';
   var el = null, raf = 0;
   function hide() { if (!el) return; cancelAnimationFrame(raf); el.remove(); el = null; document.documentElement.style.overflow = ''; }
   function show() {
@@ -50,8 +50,8 @@
     for (var i = 0; i < 90; i++) st.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.8 + .3, s: Math.random() * .0004 + .0001, p: Math.random() * 6 });
     var cols = ['#00e5a8', '#ffd23f', '#ff4d6d', '#4cc9f0', '#ffffff'];
     function burst(px, py) { for (var i = 0; i < 46; i++) { var a = Math.random() * 6.283, v = Math.random() * 7 + 2; ps.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, l: 1, c: cols[i % 5], s: Math.random() * 5 + 3 }); } }
-    var ring = el.querySelector('.ring'), w = el.querySelector('.wrap');
-    ring.addEventListener('click', function () { var r = ring.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2); ring.classList.remove('hop'); void ring.offsetWidth; ring.classList.add('hop'); });
+    var ring = el.querySelector('.ring'), w = el.querySelector('.wrap'), gh = ring.querySelector('.mg'); if (window.MokiGhost) MokiGhost.mount(gh);
+    ring.addEventListener('click', function () { var r = ring.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2); ring.classList.remove('hop'); void ring.offsetWidth; ring.classList.add('hop'); if (window.MokiGhost) { MokiGhost.setMood(gh, 'happy'); clearTimeout(ring._t); ring._t = setTimeout(function () { MokiGhost.setMood(gh, 'confused'); }, 1600); } });
     el.addEventListener('pointermove', function (e) { mx = e.clientX / W - .5; my = e.clientY / H - .5; w.style.transform = 'translate(' + (-mx * 14) + 'px,' + (-my * 14) + 'px)'; });
     setTimeout(function () { if (!el) return; var r = ring.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2); }, 1100);
     (function f(t) {
