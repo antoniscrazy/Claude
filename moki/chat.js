@@ -6,7 +6,9 @@
   const DID = window.MOKI_DID;
   if (!DID || !window.fetch) return;
   const ID = "moki-chat";
-  let last = 0, thread = [], el = null, list = null, input = null, fab = null, open = false, unread = 0, fails = 0, timer = 0, seen = new Set(), ac = null;
+  const LK = "moki-chat-last-" + DID;
+  let last = 0; try { last = Number(localStorage.getItem(LK)) || 0; } catch (e) {}
+  let thread = [], el = null, list = null, input = null, fab = null, open = false, unread = 0, fails = 0, timer = 0, seen = new Set(), ac = null;
 
   const CSS = `
 #${ID}{position:fixed;right:14px;bottom:14px;z-index:2147482000;width:min(360px,calc(100vw - 28px));max-height:min(480px,calc(100vh - 28px));display:none;flex-direction:column;border-radius:22px;overflow:hidden;color:#eaf0ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#171e45f6,#0c1030fa);border:1px solid #ffffff2e;box-shadow:0 24px 70px #000c,0 0 50px #00e5a828}
@@ -18,6 +20,8 @@
 #${ID} .t{flex:1;min-width:0;line-height:1.2}#${ID} .t b{display:block;font-size:.98rem}#${ID} .t span{font-size:.72rem;color:#9fe9cf}
 #${ID} .t span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#34d399;margin-right:5px;animation:mkc-p 2s infinite}
 @keyframes mkc-p{0%{box-shadow:0 0 0 0 #34d39988}70%{box-shadow:0 0 0 6px #34d39900}100%{box-shadow:0 0 0 0 #34d39900}}
+#${ID} .end{border:0;background:#ff4d6d33;color:#ffd0d8;border:1px solid #ff4d6d66;border-radius:999px;padding:6px 11px;font:inherit;font-size:.74rem;font-weight:700;cursor:pointer;white-space:nowrap}
+#${ID} .end:hover{background:#ff4d6d55}
 #${ID} .x{border:0;background:#ffffff14;color:#fff;width:30px;height:30px;border-radius:50%;font-size:15px;cursor:pointer}
 #${ID} .x:hover{background:#ffffff26}
 #${ID} .ls{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:110px;overscroll-behavior:contain}
@@ -41,7 +45,7 @@
     if (el) return;
     const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
     el = document.createElement("div"); el.id = ID; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Nachricht von Anton");
-    el.innerHTML = '<div class="h"><div class="av"></div><div class="t"><b>Anton</b><span>schreibt dir</span></div><button type="button" class="x" title="Schließen" aria-label="Schließen">✕</button></div>'
+    el.innerHTML = '<div class="h"><div class="av"></div><div class="t"><b>Anton</b><span>schreibt dir</span></div><button type="button" class="end" title="Gespräch beenden und Fenster schließen">Chat beenden</button><button type="button" class="x" title="Verkleinern" aria-label="Verkleinern">✕</button></div>'
       + '<div class="ls"></div><div class="n">Nur Anton sieht deine Antwort.</div>'
       + '<form class="f" autocomplete="off"><input type="text" maxlength="300" placeholder="Antworten …" aria-label="Antwort"><button type="submit" class="s">Senden</button></form>';
     document.body.appendChild(el);
@@ -49,10 +53,12 @@
     try { if (window.MokiGhost) { el.querySelector(".av").innerHTML = MokiGhost.svg({ mood: "idle" }); } } catch (e) {}
     ["keydown", "keyup", "keypress"].forEach(t => input.addEventListener(t, e => e.stopPropagation()));   // Spiel soll beim Tippen nicht mitlaufen
     el.querySelector(".x").onclick = () => setOpen(false);
+    el.querySelector(".end").onclick = endChat;
     el.querySelector("form").onsubmit = e => { e.preventDefault(); send(); };
-    fab = document.createElement("button"); fab.id = ID + "-fab"; fab.type = "button"; fab.setAttribute("aria-label", "Chat öffnen"); fab.innerHTML = '💬<i></i>';
+    fab = document.createElement("button"); fab.id = ID + "-fab"; fab.type = "button"; fab.setAttribute("aria-label", "Chat öffnen"); fab.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/></svg><i></i>';
     fab.onclick = () => setOpen(true); document.body.appendChild(fab);
   }
+  function saveLast() { try { localStorage.setItem(LK, String(last)); } catch (e) {} }
   function fmt(t) { const d = new Date(t); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
   function render() {
     if (!list) return; list.innerHTML = "";
@@ -71,7 +77,7 @@
   }
   function add(m, fromPoll) {
     if (seen.has(m.n)) return; seen.add(m.n); thread.push({ n: m.n, f: m.f, t: m.t, x: String(m.x).slice(0, 300) }); thread.sort((a, b) => a.n - b.n);
-    if (m.n > last) last = m.n;
+    if (m.n > last) { last = m.n; saveLast(); }
     if (m.f === "a" && fromPoll) { build(); if (!open) { setOpen(true); } ping(); }
     render();
   }
@@ -82,6 +88,7 @@
       const r = await fetch(RELAY + "/moki/msg?d=" + encodeURIComponent(DID) + "&s=" + last, { cache: "no-store" });
       if (!r.ok) throw 0;
       const j = await r.json(); fails = 0;
+      if (typeof j.n === "number" && j.n < last) { last = 0; seen = new Set(); saveLast(); }   // Server neu gestartet
       (j.m || []).forEach(m => add(m, true));
     } catch (e) { fails = Math.min(fails + 1, 6); }
     schedule();
@@ -90,6 +97,12 @@
     clearTimeout(timer);
     const base = ms || (open ? 1500 : document.hidden ? 15000 : 5000);
     timer = setTimeout(poll, base * (1 + fails * .8));
+  }
+  async function endChat() {
+    thread = []; seen = new Set(); unread = 0; open = false;
+    if (el) el.classList.remove("on"); if (fab) fab.classList.remove("on"); render(); badge();
+    try { await fetch(RELAY + "/moki/msg?d=" + encodeURIComponent(DID) + "&end=1", { method: "POST", headers: { "Content-Type": "text/plain" }, body: "{}" }); } catch (e) {}
+    schedule();
   }
   async function send() {
     const x = input.value.trim(); if (!x) return; input.value = "";
