@@ -240,6 +240,7 @@ async function mokiPage(msg, err) {
   const testerHtml = (await statsSection()) + (await announcementsSection()) + (await testerSection());
   return shell("Moki-Spiele", `
     <div class="top"><h1>Moki-Spiele</h1><form method="post" action="/logout"><button class="sec">Abmelden</button></form></div>
+    <p><a class="btn" href="/moki/watch">Wer ist gerade da?</a></p>
     ${testerHtml}
     <p><a href="/" class="mut">&larr; Zugangscodes</a></p>
     ${msg ? `<div class="okbox">${esc(msg)}</div>` : ""}${err ? `<div class="err">${esc(err)}</div>` : ""}
@@ -248,6 +249,41 @@ async function mokiPage(msg, err) {
     <div class="card"><h2>Gesperrte Geräte (${bans.length})</h2><div class="scroll"><table><thead><tr><th>Ersteller</th><th>Grund</th><th>Seit</th><th>Spiele</th><th></th></tr></thead>
       <tbody>${banRows || `<tr><td colspan="5" class="mut">Keine gesperrten Geräte.</td></tr>`}</tbody></table></div>
       <p class="mut">Ein Gerät ist der Schlüssel im Browser. Wer den Browser-Speicher löscht, bekommt einen neuen Schlüssel. Die Sperre ist also nicht wasserdicht.</p></div>`);
+}
+
+// ---------- "Wer ist gerade da?": Live-Anwesenheit auf Moki (moki_watch_*, meldet sich alle 5s von selbst). ----------
+// Zeigt Geraetetyp, Namen (falls angemeldet oder Tester) und die aktuelle Seite/das Spiel, dazu ein kleines Bild
+// der Moki-Oberflaeche. Das Bild zeigt NUR den Seitenrahmen - der Inhalt von Spielen (Iframe, meist eine
+// Unity-Zeichenflaeche) kann von aussen nicht gelesen werden und bleibt deshalb leer, solange gespielt wird.
+// Auf Moki steht dauerhaft der Hinweis "Anton schaut zu", damit niemand unbemerkt beobachtet wird.
+function watchPage() {
+  return shell("Wer ist da?", `
+    <div class="top"><h1>Wer ist gerade da?</h1><form method="post" action="/logout"><button class="sec">Abmelden</button></form></div>
+    <p class="mut">Aktualisiert sich alle 5 Sekunden von selbst. Auf Moki steht dazu immer sichtbar: „Anton schaut zu". Während ein Spiel läuft, bleibt das Bild leer - der Inhalt des Spiels (meist eine Unity-Zeichenfläche) lässt sich von außen nicht lesen, nur Name, Gerät und welches Spiel es ist.</p>
+    <p><a href="/moki" class="mut">&larr; Moki-Spiele</a></p>
+    <div id="wcards" class="watchgrid"><p class="mut">Lade…</p></div>
+    <style>
+      .watchgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+      .wcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;overflow:hidden}
+      .wcard img{width:100%;aspect-ratio:220/154;object-fit:cover;border-radius:8px;background:#0b0c10;display:block;margin-bottom:8px}
+      .wcard .ph{width:100%;aspect-ratio:220/154;border-radius:8px;background:#0b0c10;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:.8rem;text-align:center;margin-bottom:8px;padding:6px}
+      .wcard b{display:block}.wcard .mut{font-size:.82rem}
+    </style>
+    <script>(function(){
+      var box = document.getElementById('wcards');
+      function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}) }
+      function ago(iso){ var s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000)); return s < 2 ? 'gerade eben' : s + ' Sek. her'; }
+      function render(list){
+        if (!list.length) { box.innerHTML = '<p class="mut">Gerade ist niemand auf Moki.</p>'; return; }
+        box.innerHTML = list.map(function(d){
+          var pic = d.img ? '<img src="' + esc(d.img) + '" alt="">' : '<div class="ph">kein Bild (Spiel läuft)</div>';
+          return '<div class="wcard">' + pic + '<b>' + esc(d.who || 'Gast') + '</b><div class="mut">' + esc(d.device_type || '') + '</div>'
+            + '<div>' + esc(d.page || '') + (d.game ? ': ' + esc(d.game) : '') + '</div><div class="mut">' + ago(d.updated_at) + '</div></div>';
+        }).join('');
+      }
+      function tick(){ fetch('/moki/watch/data', { cache: 'no-store' }).then(function(r){ return r.json() }).then(render).catch(function(){}); }
+      tick(); setInterval(tick, 5000);
+    })()</script>`);
 }
 
 // ---------- Statistik: Aufrufe, Besuche, gespielte Spiele und Spielzeit (anonyme Tageszaehler aus moki_stats_daily) ----------
@@ -513,6 +549,17 @@ const server = http.createServer(async (req, res) => {
     if (p === "/moki" && req.method === "GET") {
       if (!admin) return redirect(res, "/");
       return send(res, 200, await mokiPage(url.searchParams.get("msg"), url.searchParams.get("err")));
+    }
+    if (p === "/moki/watch" && req.method === "GET") {
+      if (!admin) return redirect(res, "/");
+      return send(res, 200, watchPage());
+    }
+    if (p === "/moki/watch/data" && req.method === "GET") {
+      if (!admin) { res.writeHead(401, { "content-type": "application/json" }); return res.end("[]"); }
+      let list = [];
+      try { list = await rpc("moki_watch_list", { p_admin: DB_SECRET }); } catch (e) {}
+      res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+      return res.end(JSON.stringify(list || []));
     }
     if (p === "/moki/ann" && req.method === "POST") {
       if (!admin) return redirect(res, "/");
