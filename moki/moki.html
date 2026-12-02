@@ -2522,7 +2522,11 @@ try { applyPrivate(); } catch (e) {}
   const off = (location.protocol === "file:" && !window.__MOKI_STATS_FORCE) || navigator.doNotTrack === "1" || !CFG.sbUrl;
   if (off) { window.mokiStat = function () {}; return; }
 
+  // Linux-PCs (z.B. Test-Browser) werden getrennt gezaehlt (Messwert + "_lx"), damit das Admin-Dashboard sie ausblenden kann.
+  // Android zaehlt nicht dazu (dessen Plattform heisst auch "Linux").
+  const LX = (() => { try { return /Linux|X11/.test(navigator.userAgent || "") && !/Android|CrOS/.test(navigator.userAgent || ""); } catch (e) { return false; } })();
   function hit(metric, key, n) {
+    if (LX) metric += "_lx";
     try {
       fetch(CFG.sbUrl + "/rest/v1/rpc/moki_stat_hit", {
         method: "POST", keepalive: true,
