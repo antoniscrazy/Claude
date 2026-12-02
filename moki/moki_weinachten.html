@@ -2549,9 +2549,17 @@ addEventListener("moki-priv", () => { applyPrivate(); if (location.hash.startsWi
 function mokiCanvasPatch(w) {
   var SELF = (document.currentScript && document.currentScript.outerHTML) || "";
   if (!w || w.__mokiPatched) return; try { w.__mokiPatched = true; w.__MOKI_SNIP = SELF; } catch (e) { return; }
+  // WICHTIG: kein Eingriff mehr in getContext/preserveDrawingBuffer (das hat bei manchen Geraeten, v.a. Safari/iPad,
+  // dazu gefuehrt, dass Spiele ihren WebGL-Kontext nicht bekamen: "GLctx undefined"). Stattdessen wird die Leinwand
+  // direkt nach dem Zeichnen eines Bildes gelesen (innerhalb von requestAnimationFrame ist der Inhalt noch da).
+  var want = 0, wantW = 0, waiters = [];
+  function grab() { var out = mokiFromCanvas(wantW), ws = waiters; waiters = []; ws.forEach(function (r) { r(out); }); }
   try {
-    var proto = w.HTMLCanvasElement.prototype, orig = proto.getContext;
-    proto.getContext = function (type, attrs) { if (/webgl/i.test(type)) attrs = Object.assign({}, attrs, { preserveDrawingBuffer: true }); return orig.call(this, type, attrs); };
+    var raf0 = w.requestAnimationFrame;
+    if (raf0 && !raf0.__moki) {
+      var rafW = function (cb) { return raf0.call(w, function (t) { try { return cb(t); } finally { if (want) { want = 0; try { grab(); } catch (e) {} } } }); };
+      rafW.__moki = true; w.requestAnimationFrame = rafW;
+    }
   } catch (e) {}
   function mokiFromCanvas(maxW) {
     maxW = maxW > 320 ? Math.min(maxW, 1280) : 320; var big = maxW > 320, lim = big ? 90000 : 45000;
@@ -2590,7 +2598,12 @@ function mokiCanvasPatch(w) {
   }
   try {
     w.__mokiSnap = function (maxW) {
-      var byCanvas = mokiFromCanvas(maxW); if (byCanvas) return Promise.resolve(byCanvas);
+      return new Promise(function (res) {
+        if (!w.document.querySelector("canvas")) return res(null);          // kein Canvas-Spiel: gleich die andere Methode
+        wantW = maxW; want = 1; waiters.push(res);
+        setTimeout(function () { var i = waiters.indexOf(res); if (i >= 0) { waiters.splice(i, 1); if (!waiters.length) want = 0; res(null); } }, 400);
+      }).then(function (byCanvas) {
+      if (byCanvas) return byCanvas;
       return mokiLoadH2C().then(function (h2c) {
         if (!h2c) return null;
         try {
@@ -2598,6 +2611,7 @@ function mokiCanvasPatch(w) {
             .then(function (cv) { try { return cv.toDataURL("image/jpeg", .5); } catch (e) { return null; } });
         } catch (e) { return null; }
       }).catch(function () { return null; });
+      });
     };
   } catch (e) {}
   try {
