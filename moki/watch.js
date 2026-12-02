@@ -101,7 +101,7 @@
     return loadH2C().then(h2c => {
       if (!h2c || document.hidden) return null;
       // nur der sichtbare Ausschnitt (sonst nimmt html2canvas die ganze, oft sehr lange Seite)
-      return h2c(document.body, { logging: false, backgroundColor: "#15121f", scale: Math.max(.08, 420 / innerWidth), x: scrollX, y: scrollY, width: innerWidth, height: innerHeight, windowWidth: innerWidth, windowHeight: innerHeight, useCORS: false, allowTaint: false, imageTimeout: 2500, ignoreElements: el => el.tagName === "IFRAME" || el.id === "watch-banner" })
+      return h2c(document.body, { logging: false, backgroundColor: "#15121f", scale: Math.max(.08, (maxW > 420 ? Math.min(maxW, 1280) : 420) / innerWidth), x: scrollX, y: scrollY, width: innerWidth, height: innerHeight, windowWidth: innerWidth, windowHeight: innerHeight, useCORS: false, allowTaint: false, imageTimeout: 2500, ignoreElements: el => el.tagName === "IFRAME" || el.id === "watch-banner" })
         .then(cv => { try { return cv.toDataURL("image/jpeg", .45); } catch (e) { return null; } })
         .catch(() => null);
     }).catch(() => null);
@@ -160,12 +160,16 @@
       if (relayFails >= 3) { await sleep(10000); relayFails = 2; await pollCtl(); continue; }   // Relay weg: Rueckfall auf Datenbank
       if (document.hidden || rate <= 0) { await sleep(rate <= 0 ? 400 : 500); continue; }      // pausiert: nichts aufnehmen, nichts senden
       const t0 = Date.now();
+      // Im Spiel: Leinwand lesen (schnell). Auf Startseite/Kategorie/Kalender: die Moki-Oberflaeche selbst abbilden
+      // (html2canvas, schwerer): deshalb hoechstens alle 2 s und nie mehr als ca. 25 % der Zeit.
+      const inGame = !!document.querySelector("#player iframe");
       try {
-        if (!snapP) snapP = snapshot(true, wid).finally(() => { snapP = null; });   // nie mehrere Aufnahmen gleichzeitig
-        const img = await withTimeout(snapP, 1500);
+        if (!snapP) snapP = snapshot(inGame, wid).finally(() => { snapP = null; });   // nie mehrere Aufnahmen gleichzeitig
+        const img = await withTimeout(snapP, inGame ? 1500 : 4000);
         if (img && inflight < 3) sendFrame(img);
       } catch (e) {}
-      await sleep(Math.max(5, 1000 / Math.max(1, rate) - (Date.now() - t0)));
+      const took = Date.now() - t0;
+      await sleep(Math.max(5, inGame ? 1000 / Math.max(1, rate) - took : Math.max(2000, took * 4) - took));
     }
   }
   frameLoop();
