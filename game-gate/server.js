@@ -320,7 +320,7 @@ function watchPage() {
     <div id="wbig"><div class="bh"><b id="bname"></b><span id="bfps" class="pill">–</span><label class="mut">Bilder/s <select id="bsel"><option>5</option><option>10</option><option selected>15</option><option>20</option><option>30</option></select></label><button type="button" id="bclose" class="sec">Schließen ✕</button></div><div class="bi"><img id="bimg" alt=""><div class="spin"></div><div class="bn"></div></div></div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mgb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00e5a8"/><stop offset="1" stop-color="#ffd23f"/></linearGradient><linearGradient id="mgr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#ffb35c"/></linearGradient></defs></svg>
     <div id="wcards" class="watchgrid"><p class="mut">Lade…</p></div>
-    <div id="wchat" role="dialog" aria-label="Nachricht schreiben"><div class="ch"><span class="chi"><svg class="ci" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/></svg></span><span class="ct"></span><button type="button" class="cx" title="Schließen">✕</button></div><div class="cl"></div><div class="cn">Gerät gerade nicht online. Die Nachricht wird zugestellt, sobald es wieder da ist.</div><form class="cf" autocomplete="off"><input type="text" maxlength="300" placeholder="Nachricht an dieses Gerät …" aria-label="Nachricht"><button type="submit" class="cs">Senden</button></form></div>
+    <div id="wchat" role="dialog" aria-label="Nachricht schreiben"><div class="ch"><span class="chi"><svg class="ci" viewBox="0 0 24 24"><path d="M5 3h14a3 3 0 0 1 3 3v8.5a3 3 0 0 1-3 3h-6.2L8 21.6v-4.1H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="url(#mgb)"/><circle cx="8" cy="10.2" r="1.5" fill="#0d1233"/><circle cx="12" cy="10.2" r="1.5" fill="#0d1233"/><circle cx="16" cy="10.2" r="1.5" fill="#0d1233"/></svg></span><span class="ct"></span><button type="button" class="cx" title="Schließen">✕</button></div><div class="cl"></div><div class="cn">Gerät gerade nicht online. Die Nachricht wird zugestellt, sobald es wieder da ist.</div><form class="cf" autocomplete="off"><input type="text" maxlength="300" placeholder="Nachricht an dieses Gerät …" aria-label="Nachricht"><button type="submit" class="cs">Senden</button></form></div>
     <div id="wtoast"></div>
     </div>
     <style>
@@ -416,10 +416,10 @@ function watchPage() {
       #wchat .cf{display:flex;gap:8px;padding:10px;border-top:1px solid #ffffff18}
       #wchat input{flex:1;min-width:0;font:inherit;padding:9px 12px;border-radius:12px;border:1px solid var(--edge);background:#ffffff0d;color:var(--text);width:auto}
       #wchat .cs{width:auto;padding:9px 16px;border:0;border-radius:12px;font:inherit;font-weight:800;color:#06231c;cursor:pointer;background:linear-gradient(90deg,#00e5a8,#ffd23f)}
-      .ctl2{margin-top:8px}.ctl2 button.chb{position:relative;width:100%;font:inherit;font-size:.82rem;font-weight:700;padding:8px 10px;border-radius:10px;border:1px solid #00e5a855;background:linear-gradient(90deg,#00e5a81a,#ffd23f14);color:var(--text);cursor:pointer;transition:background .15s}
+      .ctl2{margin-top:8px}.ctl2 button.chb{position:relative;width:100%;font:inherit;font-size:.88rem;font-weight:700;padding:9px 10px;border-radius:10px;border:1px solid #00e5a855;background:linear-gradient(90deg,#00e5a81a,#ffd23f14);color:var(--text);cursor:pointer;transition:background .15s}
       .ctl2 button.chb:hover{background:linear-gradient(90deg,#00e5a833,#ffd23f26)}
-      .ci{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;margin-right:7px}
-      #wchat .chi{display:grid;place-items:center;color:#00e5a8}
+      .ci{width:1.7em;height:1.7em;vertical-align:-.45em;margin-right:8px;filter:drop-shadow(0 0 6px #00e5a855)}
+      #wchat .chi{display:grid;place-items:center}#wchat .chi .ci{width:30px;height:30px;margin:0}
       .cbd{display:none;margin-left:8px;min-width:20px;padding:1px 6px;border-radius:999px;background:#ff4d6d;color:#fff;font-style:normal;font-size:.72rem;font-weight:800;animation:wpu 1.6s infinite}
       .wcard.hasu{border-color:#ff6b9a;box-shadow:0 0 0 1px #ff6b9a88,0 0 26px #ff6b9a30}
       #wtoast{position:fixed;left:16px;bottom:16px;z-index:80;display:none;max-width:min(360px,calc(100vw - 32px));padding:12px 16px;border-radius:14px;background:#171e45;border:1px solid #ff6b9a88;box-shadow:0 14px 40px #000a;cursor:pointer;font-size:.9rem}
@@ -500,7 +500,7 @@ function watchPage() {
         cp.classList.toggle('gone', !c || (c._d && c._d.online === false));
       }
       function toast(id, m){
-        var c = cards[id]; toastEl.innerHTML = ''; var b = document.createElement('b'); b.innerHTML = '<svg class="ci" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/></svg>'; b.appendChild(document.createTextNode((c ? nameOf(c._d) : 'Gerät') + ' antwortet')); var t = document.createElement('span'); t.textContent = m.x; toastEl.appendChild(b); toastEl.appendChild(t);
+        var c = cards[id]; toastEl.innerHTML = ''; var b = document.createElement('b'); b.innerHTML = '<svg class="ci" viewBox="0 0 24 24"><path d="M5 3h14a3 3 0 0 1 3 3v8.5a3 3 0 0 1-3 3h-6.2L8 21.6v-4.1H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="url(#mgb)"/><circle cx="8" cy="10.2" r="1.5" fill="#0d1233"/><circle cx="12" cy="10.2" r="1.5" fill="#0d1233"/><circle cx="16" cy="10.2" r="1.5" fill="#0d1233"/></svg>'; b.appendChild(document.createTextNode((c ? nameOf(c._d) : 'Gerät') + ' antwortet')); var t = document.createElement('span'); t.textContent = m.x; toastEl.appendChild(b); toastEl.appendChild(t);
         toastEl.onclick = function(){ toastEl.classList.remove('on'); openChat(id); };
         toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function(){ toastEl.classList.remove('on'); }, 9000);
       }
@@ -527,7 +527,7 @@ function watchPage() {
           .then(function(r){ if (!r.ok) throw 0; return r.json(); }).then(function(m){ chatAdd(id, m); })
           .catch(function(){ cin.value = x; stat.textContent = '⚠ Nachricht konnte nicht gesendet werden'; setTimeout(function(){ if (/Nachricht konnte/.test(stat.textContent)) stat.textContent = ''; }, 4000); });
       };
-      var bcb = document.createElement('button'); bcb.type = 'button'; bcb.innerHTML = '<svg class="ci" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/></svg>Chat'; bcb.onclick = function(){ if (bigId) openChat(bigId); };
+      var bcb = document.createElement('button'); bcb.type = 'button'; bcb.innerHTML = '<svg class="ci" viewBox="0 0 24 24"><path d="M5 3h14a3 3 0 0 1 3 3v8.5a3 3 0 0 1-3 3h-6.2L8 21.6v-4.1H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="url(#mgb)"/><circle cx="8" cy="10.2" r="1.5" fill="#0d1233"/><circle cx="12" cy="10.2" r="1.5" fill="#0d1233"/><circle cx="16" cy="10.2" r="1.5" fill="#0d1233"/></svg>Chat'; bcb.onclick = function(){ if (bigId) openChat(bigId); };
       big.querySelector('.bh').insertBefore(bcb, document.getElementById('bclose'));
       setInterval(chatState, 1000);
       var ICON = {
@@ -579,7 +579,7 @@ function watchPage() {
           if (!c) {
             c = cards[id] = document.createElement('div'); c.className = 'wcard';
             c.innerHTML = '<div class="pv"><div class="ph">Warte auf Bild …</div><span class="bdg"></span><div class="spin"></div><div class="bn"></div><div class="pgt"></div></div><div class="cb"><div class="r1"><i class="dot"></i><button type="button" class="nm"></button><span class="ag"></span></div><div class="dt"></div><div class="pg"></div></div>'
-              + '<div class="ctl"><select title="Bilder pro Sekunde: stellt dieses Gerät in den Fokus, alle anderen pausieren"><option value="auto">Auto</option><option>1</option><option>2</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option></select><button type="button" class="fb">🎯 Fokus</button><button type="button" class="vb">⛶ Vollbild</button></div><div class="ctl2"><button type="button" class="chb"><svg class="ci" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/></svg>Nachricht schreiben<i class="cbd"></i></button></div>';
+              + '<div class="ctl"><select title="Bilder pro Sekunde: stellt dieses Gerät in den Fokus, alle anderen pausieren"><option value="auto">Auto</option><option>1</option><option>2</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option></select><button type="button" class="fb">🎯 Fokus</button><button type="button" class="vb">⛶ Vollbild</button></div><div class="ctl2"><button type="button" class="chb"><svg class="ci" viewBox="0 0 24 24"><path d="M5 3h14a3 3 0 0 1 3 3v8.5a3 3 0 0 1-3 3h-6.2L8 21.6v-4.1H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="url(#mgb)"/><circle cx="8" cy="10.2" r="1.5" fill="#0d1233"/><circle cx="12" cy="10.2" r="1.5" fill="#0d1233"/><circle cx="16" cy="10.2" r="1.5" fill="#0d1233"/></svg>Nachricht schreiben<i class="cbd"></i></button></div>';
             box.appendChild(c);
             c.querySelector('.nm').onclick = function(){
               var d0 = c._d, cur = d0.alias || d0.who || '';
