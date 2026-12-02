@@ -259,29 +259,64 @@ async function mokiPage(msg, err) {
 function watchPage() {
   return shell("Wer ist da?", `
     <div class="top"><h1>Wer ist gerade da?</h1><form method="post" action="/logout"><button class="sec">Abmelden</button></form></div>
-    <p class="mut">Aktualisiert sich alle 5 Sekunden von selbst. Auf Moki steht dazu immer sichtbar: „Anton schaut zu". Während ein Spiel läuft, bleibt das Bild leer - der Inhalt des Spiels (meist eine Unity-Zeichenfläche) lässt sich von außen nicht lesen, nur Name, Gerät und welches Spiel es ist.</p>
+    <p class="mut">Aktualisiert sich alle 5 Sekunden von selbst. Auf Moki steht dazu immer sichtbar: „Anton schaut zu". <span id="wstat"></span></p>
     <p><a href="/moki" class="mut">&larr; Moki-Spiele</a></p>
+    <div id="wbig"><img alt=""></div>
     <div id="wcards" class="watchgrid"><p class="mut">Lade…</p></div>
     <style>
-      .watchgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+      .watchgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
       .wcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;overflow:hidden}
-      .wcard img{width:100%;aspect-ratio:220/154;object-fit:cover;border-radius:8px;background:#0b0c10;display:block;margin-bottom:8px}
+      .wcard img{width:100%;height:auto;object-fit:contain;border-radius:8px;background:#0b0c10;display:block;margin-bottom:8px;cursor:zoom-in}
+      .wcard .nm{display:block;width:100%;text-align:left;background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer}
+      .wcard .nm.unk{color:#f5c542}
+      #wbig{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:50;cursor:zoom-out}#wbig img{max-width:96vw;max-height:94vh;object-fit:contain}
       .wcard .ph{width:100%;aspect-ratio:220/154;border-radius:8px;background:#0b0c10;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:.8rem;text-align:center;margin-bottom:8px;padding:6px}
       .wcard b{display:block}.wcard .mut{font-size:.82rem}
     </style>
     <script>(function(){
-      var box = document.getElementById('wcards');
-      function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}) }
+      var big = document.getElementById('wbig'), box = document.getElementById('wcards'), stat = document.getElementById('wstat'), fails = 0, cards = {};
       function ago(iso){ var s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000)); return s < 2 ? 'gerade eben' : s + ' Sek. her'; }
       function render(list){
-        if (!list.length) { box.innerHTML = '<p class="mut">Gerade ist niemand auf Moki.</p>'; return; }
-        box.innerHTML = list.map(function(d){
-          var pic = d.img ? '<img src="' + esc(d.img) + '" alt="">' : '<div class="ph">kein Bild (Spiel läuft)</div>';
-          return '<div class="wcard">' + pic + '<b>' + esc(d.who || 'Gast') + '</b><div class="mut">' + esc(d.device_type || '') + '</div>'
-            + '<div>' + esc(d.page || '') + (d.game ? ': ' + esc(d.game) : '') + '</div><div class="mut">' + ago(d.updated_at) + '</div></div>';
-        }).join('');
+        var seen = {};
+        if (!list.length) { box.innerHTML = '<p class="mut" id="wnone">Gerade ist niemand auf Moki.</p>'; cards = {}; return; }
+        var none = document.getElementById('wnone'); if (none) none.remove();
+        list.forEach(function(d){
+          seen[d.device_id] = 1;
+          var c = cards[d.device_id];
+          if (!c) { c = cards[d.device_id] = document.createElement('div'); c.className = 'wcard'; c.innerHTML = '<div class="ph"></div><button type="button" class="nm"></button><div class="mut dt"></div><div class="pg"></div><div class="mut ag"></div>'; box.appendChild(c);
+            c.querySelector('.nm').onclick = function(){
+              var d0 = c._d, cur = d0.alias || d0.who || '';
+              var n = prompt('Name für dieses Gerät (leer lassen = Namen entfernen):', cur);
+              if (n === null) return;
+              fetch('/moki/watch/name', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'device=' + encodeURIComponent(d0.device_id) + '&name=' + encodeURIComponent(n) }).then(function(){ tick(); });
+            };
+            c.onclick = function(e){ if (e.target.tagName === 'IMG') { big.firstChild.src = e.target.src; big.style.display = 'flex'; } };
+          }
+          c._d = d;
+          var ph = c.firstChild;
+          if (d.img) {
+            if (ph.tagName !== 'IMG') { var im = document.createElement('img'); im.alt = ''; c.replaceChild(im, ph); ph = im; }
+            if (ph.getAttribute('data-at') !== d.img_at) { ph.src = d.img; ph.setAttribute('data-at', d.img_at); }
+          } else if (ph.tagName === 'IMG') {
+            /* kurzer Bildausfall: letztes Bild stehen lassen, das Alter steht unten */
+          } else ph.textContent = 'gerade kein Bild';
+          var nmEl = c.querySelector('.nm'), nm = d.alias || d.who;
+          nmEl.textContent = nm ? nm + (d.alias && d.who && d.alias !== d.who ? ' (' + d.who + ')' : '') : 'Unbekannt – antippen zum Benennen ✎';
+          nmEl.className = nm ? 'nm' : 'nm unk';
+          c.querySelector('.dt').textContent = d.device_type || '';
+          c.querySelector('.pg').textContent = (d.page || '') + (d.game ? ': ' + d.game : '');
+          c.querySelector('.ag').textContent = ago(d.updated_at) + (d.img_at ? ' · Bild ' + ago(d.img_at) : '');
+        });
+        Object.keys(cards).forEach(function(k){ if (!seen[k]) { cards[k].remove(); delete cards[k]; } });
       }
-      function tick(){ fetch('/moki/watch/data', { cache: 'no-store' }).then(function(r){ return r.json() }).then(render).catch(function(){}); }
+      function tick(){
+        fetch('/moki/watch/data', { cache: 'no-store' }).then(function(r){
+          if (r.status === 401) { location.href = '/'; throw 0; }
+          if (!r.ok) throw new Error('x'); return r.json();
+        }).then(function(l){ fails = 0; stat.textContent = ''; render(l); })
+        .catch(function(e){ if (e === 0) return; fails++; stat.textContent = '⚠ Verbindung gestört (' + fails + '), zeige letzten Stand …'; });
+      }
+      big.onclick = function(){ big.style.display = 'none'; };
       tick(); setInterval(tick, 5000);
     })()</script>`);
 }
@@ -554,10 +589,18 @@ const server = http.createServer(async (req, res) => {
       if (!admin) return redirect(res, "/");
       return send(res, 200, watchPage());
     }
+    if (p === "/moki/watch/name" && req.method === "POST") {
+      if (!admin) { res.writeHead(401); return res.end(); }
+      const f = await readForm(req);
+      try { await rpc("moki_watch_setname", { p_admin: DB_SECRET, p_device: String(f.device || "").slice(0, 40), p_name: String(f.name || "").slice(0, 40) }); }
+      catch (e) { res.writeHead(502); return res.end(); }
+      res.writeHead(204); return res.end();
+    }
     if (p === "/moki/watch/data" && req.method === "GET") {
       if (!admin) { res.writeHead(401, { "content-type": "application/json" }); return res.end("[]"); }
       let list = [];
-      try { list = await rpc("moki_watch_list", { p_admin: DB_SECRET }); } catch (e) {}
+      try { list = await rpc("moki_watch_list", { p_admin: DB_SECRET }); }
+      catch (e) { try { list = await rpc("moki_watch_list", { p_admin: DB_SECRET }); } catch (e2) { res.writeHead(502, { "content-type": "application/json" }); return res.end("[]"); } }
       res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
       return res.end(JSON.stringify(list || []));
     }
