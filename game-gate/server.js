@@ -120,36 +120,84 @@ function redirect(res, loc, headers = {}) {
   res.end();
 }
 
+const LOGO = `<svg class="logo" viewBox="-14 -20 392 170" aria-hidden="true"><defs><linearGradient id="nlg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="362" y2="0"><stop offset="0" stop-color="#00e5a8"/><stop offset="1" stop-color="#ffd23f"/></linearGradient></defs><g fill="none" stroke="url(#nlg)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 120V70C12 52 22 44 38 44S64 52 64 70V120"/>
+<path d="M64 70C64 52 74 44 90 44S116 52 116 70V120"/>
+<circle cx="192" cy="82" r="38"/>
+<path d="M268 12V120"/><path d="M268 90L304 48"/><path d="M286 74L310 120"/>
+<path d="M350 44V120"/>
+</g>
+<circle cx="350" cy="6" r="14" fill="url(#nlg)"/>
+<path d="M183 66L207 82L183 98Z" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg>`;
 const CSS = `
-:root{color-scheme:dark;--bg:#14151a;--card:#1e2028;--line:#2e313c;--text:#e8eaf0;--mut:#9aa0b0;--acc:#7c9cff;--bad:#ff6b6b;--ok:#5fd18a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif;padding:16px}
-main{max-width:860px;margin:0 auto}h1{font-size:1.5rem;margin:.2em 0 .6em}h2{font-size:1.1rem;margin:0 0 .6em}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
-input,button{font:inherit;border-radius:8px;border:1px solid var(--line);background:#14151a;color:var(--text);padding:10px 12px}
-input{width:100%}button{background:var(--acc);color:#0b0d14;border:0;font-weight:600;cursor:pointer}
-button.sec{background:transparent;color:var(--text);border:1px solid var(--line)}button.bad{background:var(--bad)}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>div{flex:1;min-width:90px}label{display:block;color:var(--mut);font-size:.85rem;margin-bottom:4px}
-.err{color:var(--bad);margin:.6em 0}.okbox{border:1px solid var(--ok);border-radius:10px;padding:12px;margin-bottom:16px}
-.code{font:700 1.4rem ui-monospace,monospace;letter-spacing:.08em}.mut{color:var(--mut)}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:.92rem}
-th{color:var(--mut);font-weight:500}td form{display:inline}.tag{padding:2px 8px;border-radius:99px;font-size:.8rem;border:1px solid var(--line)}
-.t-ok{color:var(--ok);border-color:var(--ok)}.t-bad{color:var(--bad);border-color:var(--bad)}
-.scroll{overflow-x:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-a.btn{display:block;text-align:center;text-decoration:none;background:var(--acc);color:#0b0d14;font-weight:600;border-radius:8px;padding:14px;margin:8px 0}
-
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:10px 0 16px}.kpi{background:#14151a;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.kpi b{display:block;font-size:1.35rem}.kpi span{color:var(--mut);font-size:.8rem}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:16px}
-.bar{display:block;height:7px;border-radius:5px;background:var(--acc);margin:2px 0 8px}.hours{display:flex;align-items:flex-end;gap:2px;height:80px;margin-top:6px}.hours i{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px}
+:root{color-scheme:dark;--bg:#0a0d15;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.09);--text:#e9ecf5;--mut:#98a0b5;--acc:#7c9cff;--bad:#ff6b6b;--ok:#5fd18a;--mint:#00e5a8;--sun:#ffd23f;--brand:linear-gradient(90deg,#00e5a8,#ffd23f)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 520px at 6% -8%,#16304a66,transparent 60%),radial-gradient(800px 480px at 100% 0%,#3a2a5a44,transparent 60%),var(--bg);background-attachment:fixed;color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px;min-height:100vh;-webkit-font-smoothing:antialiased}
+main{max-width:1180px;margin:0 auto;animation:pgin .35s ease both}
+@keyframes pgin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:1.7rem;font-weight:800;letter-spacing:-.01em;margin:.1em 0 .5em}h2{font-size:1.05rem;font-weight:700;margin:0 0 .7em}
+a{color:#9db4ff}
+.nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 22px;padding:10px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(8px);position:sticky;top:10px;z-index:30}
+.nav .brand{display:flex;align-items:center;gap:10px;text-decoration:none}.nav .logo{height:28px;width:auto}
+.nav .sub{font:800 .66rem/1 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;padding:5px 8px;border-radius:999px;background:var(--brand);color:#06231c}
+.nav .tabs{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+.nav .t{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:12px;color:var(--mut);text-decoration:none;font-weight:600;font-size:.92rem;transition:background .15s,color .15s}
+.nav .t:hover{background:#ffffff10;color:var(--text)}.nav .t[aria-current=page]{background:#ffffff18;color:#fff;box-shadow:inset 0 -2px 0 var(--mint)}
+.nav .live{width:8px;height:8px;border-radius:50%;background:#34d399;animation:npu 2s infinite}
+@keyframes npu{0%{box-shadow:0 0 0 0 #34d39988}70%{box-shadow:0 0 0 7px #34d39900}100%{box-shadow:0 0 0 0 #34d39900}}
+.nav form{margin:0}.nav button{width:auto;padding:8px 14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.top form{display:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 18px}.chips a{padding:7px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:.85rem;font-weight:600;transition:background .15s,border-color .15s}.chips a:hover{background:#ffffff1a;border-color:#00e5a888}
+html{scroll-behavior:smooth}.card{scroll-margin-top:84px}
+.card{background:linear-gradient(180deg,#ffffff0a,#ffffff04);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:18px;box-shadow:0 8px 30px #0003}
+input,button,select,textarea{font:inherit;border-radius:11px;border:1px solid var(--line);background:#ffffff0a;color:var(--text);padding:10px 13px;transition:border-color .15s,box-shadow .15s,background .15s,transform .1s}
+input,textarea,select{width:100%;color-scheme:dark}
+input[type=checkbox],input[type=radio]{width:auto;padding:0;accent-color:#00e5a8}
+details summary{cursor:pointer;padding:4px 0}details[open]{margin-top:6px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--mint);box-shadow:0 0 0 3px #00e5a826;background:#ffffff10}
+button{background:var(--brand);color:#06231c;border:0;font-weight:700;cursor:pointer}
+button:hover{filter:brightness(1.08)}button:active{transform:scale(.97)}
+button.sec{background:#ffffff0d;color:var(--text);border:1px solid var(--line)}button.sec:hover{background:#ffffff1c;filter:none}
+button.bad{background:linear-gradient(90deg,#ff6b6b,#ffb35c);color:#2a0a0a}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.row>div{flex:1;min-width:90px}label{display:block;color:var(--mut);font-size:.8rem;font-weight:600;letter-spacing:.02em;margin-bottom:5px}
+.err{color:#ff8e8e;background:#ff6b6b14;border:1px solid #ff6b6b44;border-radius:12px;padding:10px 14px;margin:.6em 0}
+.okbox{border:1px solid #00e5a866;background:linear-gradient(90deg,#00e5a814,#ffd23f10);border-radius:16px;padding:14px 16px;margin-bottom:18px}
+.code{font:700 1.4rem ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em}.mut{color:var(--mut)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:.92rem}
+th{color:var(--mut);font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em}tbody tr{transition:background .12s}tbody tr:hover{background:#ffffff08}tbody tr:last-child td{border-bottom:0}
+td form{display:inline}
+.tag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.78rem;font-weight:600;border:1px solid var(--line);background:#ffffff08}
+.t-ok{color:var(--ok);border-color:#5fd18a66;background:#5fd18a14}.t-bad{color:var(--bad);border-color:#ff6b6b66;background:#ff6b6b14}
+.scroll{overflow-x:auto}
+a.btn{display:block;text-align:center;text-decoration:none;background:var(--brand);color:#06231c;font-weight:700;border-radius:12px;padding:13px;margin:8px 0;transition:filter .15s,transform .1s}
+a.btn:hover{filter:brightness(1.08)}a.btn.sec{background:#ffffff0d;color:var(--text);border:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:12px 0 18px}
+.kpi{position:relative;background:#ffffff08;border:1px solid var(--line);border-radius:14px;padding:12px 14px;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--brand)}
+.kpi b{display:block;font-size:1.5rem;font-weight:800;line-height:1.2}.kpi span{color:var(--mut);font-size:.8rem}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:18px}
+.bar{display:block;height:7px;border-radius:5px;background:var(--brand);margin:3px 0 9px}
+.hours{display:flex;align-items:flex-end;gap:3px;height:90px;margin-top:8px}.hours i{flex:1;background:linear-gradient(0deg,#00e5a8,#ffd23f);border-radius:4px 4px 0 0;min-height:2px;opacity:.9}
 .hl{display:flex;justify-content:space-between;color:var(--mut);font-size:.75rem}td.n,th.n{text-align:right;white-space:nowrap}
+.login{max-width:420px;margin:9vh auto 0;text-align:center}.login .logo{height:46px;width:auto;margin:0 auto 6px;display:block}
+.login .card{text-align:left;margin-top:18px;padding:22px}.login h1{font-size:1.2rem;margin:.4em 0;text-align:center;color:var(--mut);font-weight:600}
+.login button{width:100%;padding:12px}
+@media (max-width:640px){.nav{position:static}.nav .tabs{order:3;flex-basis:100%}h1{font-size:1.4rem}}
 `;
+const NAVTITLES = { "Zugangscodes": "/", "Moki-Spiele": "/moki", "Wer ist da?": "/moki/watch" };
+const navHtml = (title) => `<nav class="nav"><a class="brand" href="/">${LOGO}<span class="sub">Admin</span></a><div class="tabs">
+  <a class="t" href="/"${NAVTITLES[title] === "/" ? ' aria-current="page"' : ""}>Zugangscodes</a>
+  <a class="t" href="/moki"${NAVTITLES[title] === "/moki" ? ' aria-current="page"' : ""}>Moki</a>
+  <a class="t" href="/moki/watch"${NAVTITLES[title] === "/moki/watch" ? ' aria-current="page"' : ""}><i class="live"></i>Wer ist da?</a></div>
+  <form method="post" action="/logout"><button class="sec">Abmelden</button></form></nav>`;
 const shell = (title, body, extraHead = "") =>
-  `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${CSS}</style>${extraHead}</head><body><main>${body}</main></body></html>`;
+  `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${CSS}</style>${extraHead}</head><body><main>${NAVTITLES[title] ? navHtml(title) : ""}${body}</main></body></html>`;
 
 // ---------- Seiten ----------
 function loginPage(err) {
-  return shell("Admin", `<h1>Admin-Bereich</h1><div class="card"><form method="post" action="/login">
+  return shell("Admin", `<div class="login">${LOGO}<h1>Admin-Bereich</h1><div class="card"><form method="post" action="/login">
     <label for="pw">Passwort</label><input id="pw" name="password" type="password" autocomplete="current-password" autofocus required>
-    ${err ? `<div class="err">${esc(err)}</div>` : ""}<p><button>Anmelden</button></p></form></div>`);
+    ${err ? `<div class="err">${esc(err)}</div>` : ""}<p style="margin-bottom:0"><button>Anmelden</button></p></form></div></div>`);
 }
 
 function status(c) {
@@ -195,8 +243,7 @@ async function adminPage(newCodes, err) {
     ? `<div class="okbox"><b>Neue Codes</b> (einmalig einlösbar):${newCodes.map((c) => `<div class="code">${esc(fmtCode(c))}</div>`).join("")}</div>` : "";
   const links = Object.values(SITES).filter((s) => s.url).map((s) => `<a href="${esc(s.url)}" class="mut">${esc(s.name)}</a>`).join(" · ");
   return shell("Zugangscodes", `
-    <div class="top"><h1>Zugangscodes</h1><form method="post" action="/logout"><button class="sec">Abmelden</button></form></div>
-    <p><a class="btn" href="/moki">Moki: Spiele und Geräte verwalten</a></p>
+    <div class="top"><h1>Zugangscodes</h1></div>
     ${fresh}${err ? `<div class="err">${esc(err)}</div>` : ""}${reqCard}
     <div class="card"><h2>Neuen Code erstellen</h2>
       <form method="post" action="/create"><div class="row">
@@ -239,14 +286,13 @@ async function mokiPage(msg, err, showLinux) {
       <td><form method="post" action="/moki/act">${hid(b.id, "unban")}<button class="sec">Entsperren</button></form></td></tr>`).join("");
   const testerHtml = (await statsSection(showLinux)) + (await announcementsSection()) + (await testerSection());
   return shell("Moki-Spiele", `
-    <div class="top"><h1>Moki-Spiele</h1><form method="post" action="/logout"><button class="sec">Abmelden</button></form></div>
-    <p><a class="btn" href="/moki/watch">Wer ist gerade da?</a></p>
+    <div class="top"><h1>Moki</h1></div>
+    <div class="chips"><a href="#stat">📊 Statistik</a><a href="#ann">📣 Ankündigungen</a><a href="#test">🧪 Tester</a><a href="#spiele">🎮 Spiele (${list.length})</a><a href="#bans">⛔ Gesperrt (${bans.length})</a></div>
     ${testerHtml}
-    <p><a href="/" class="mut">&larr; Zugangscodes</a></p>
     ${msg ? `<div class="okbox">${esc(msg)}</div>` : ""}${err ? `<div class="err">${esc(err)}</div>` : ""}
-    <div class="card"><h2>Selbstgemachte Spiele (${list.length})</h2><div class="scroll"><table><thead><tr><th>Spiel</th><th>Ersteller</th><th>Status</th><th></th></tr></thead>
+    <div class="card" id="spiele"><h2>Selbstgemachte Spiele (${list.length})</h2><div class="scroll"><table><thead><tr><th>Spiel</th><th>Ersteller</th><th>Status</th><th></th></tr></thead>
       <tbody>${rows || `<tr><td colspan="4" class="mut">Noch keine Spiele.</td></tr>`}</tbody></table></div></div>
-    <div class="card"><h2>Gesperrte Geräte (${bans.length})</h2><div class="scroll"><table><thead><tr><th>Ersteller</th><th>Grund</th><th>Seit</th><th>Spiele</th><th></th></tr></thead>
+    <div class="card" id="bans"><h2>Gesperrte Geräte (${bans.length})</h2><div class="scroll"><table><thead><tr><th>Ersteller</th><th>Grund</th><th>Seit</th><th>Spiele</th><th></th></tr></thead>
       <tbody>${banRows || `<tr><td colspan="5" class="mut">Keine gesperrten Geräte.</td></tr>`}</tbody></table></div>
       <p class="mut">Ein Gerät ist der Schlüssel im Browser. Wer den Browser-Speicher löscht, bekommt einen neuen Schlüssel. Die Sperre ist also nicht wasserdicht.</p></div>`);
 }
@@ -259,21 +305,11 @@ async function mokiPage(msg, err, showLinux) {
 function watchPage() {
   return shell("Wer ist da?", `
     <div class="wd">
-    <header class="wh"><div class="brand"><svg class="logo" viewBox="-14 -20 392 170" aria-hidden="true"><defs><linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="362" y2="0"><stop offset="0" stop-color="#00e5a8"/><stop offset="1" stop-color="#ffd23f"/></linearGradient></defs><g fill="none" stroke="url(#lg)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
-<path d="M12 120V70C12 52 22 44 38 44S64 52 64 70V120"/>
-<path d="M64 70C64 52 74 44 90 44S116 52 116 70V120"/>
-<circle cx="192" cy="82" r="38"/>
-<path d="M268 12V120"/><path d="M268 90L304 48"/><path d="M286 74L310 120"/>
-<path d="M350 44V120"/>
-</g>
-<circle cx="350" cy="6" r="14" fill="url(#lg)"/>
-<path d="M183 66L207 82L183 98Z" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><span class="sub">Live</span></div><form method="post" action="/logout"><button class="sec">Abmelden</button></form></header>
     <div class="kp">
       <div class="k"><i class="kd on"></i><b id="kon">0</b><span>online</span></div>
       <div class="k"><i class="kd pl"></i><b id="kpl">0</b><span>spielen</span></div>
       <div class="k"><i class="kd off"></i><b id="kof">0</b><span>offline</span></div>
       <span id="wload" class="pill ok">Render: ruhig</span>
-      <a href="/moki" class="back">&larr; Moki-Spiele</a>
     </div>
     <div id="wbar">
       <div class="grp"><span id="wmode" class="pill">Alle normal</span><button type="button" id="wreset" class="sec" style="display:none">Zurück auf Normal</button></div>
@@ -286,8 +322,7 @@ function watchPage() {
     <div id="wcards" class="watchgrid"><p class="mut">Lade…</p></div>
     </div>
     <style>
-      body{background:radial-gradient(900px 500px at 8% -8%,#16304a55,transparent 60%),radial-gradient(800px 480px at 100% 0%,#3a2a5a40,transparent 60%),#0a0d15;min-height:100vh}
-      .wd{max-width:1280px;margin:0 auto;--glass:rgba(255,255,255,.045);--edge:rgba(255,255,255,.09);--mint:#00e5a8;--sun:#ffd23f}
+      .wd{--glass:rgba(255,255,255,.045);--edge:rgba(255,255,255,.09);--mint:#00e5a8;--sun:#ffd23f}
       .wh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
       .brand{display:flex;align-items:center;gap:12px}.brand .logo{height:34px;width:auto}
       .brand .sub{font:800 .7rem/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;padding:5px 9px;border-radius:999px;background:linear-gradient(90deg,#00e5a8,#ffd23f);color:#06231c}
@@ -577,7 +612,7 @@ async function statsSection(showLinux) {
   const list = (title, m) => { const a = sorted(m).slice(0, 8), max = Math.max(1, ...a.map((x) => x[1])); return `<div><h2>${title}</h2>${a.map(([k, v]) => `<div class="mut">${esc(k)} · ${v}</div><span class="bar" style="width:${Math.max(3, Math.round(v / max * 100))}%"></span>`).join("") || `<div class="mut">Noch keine Daten.</div>`}</div>`; };
   const hv = byKey("hour", week), hmax = Math.max(1, ...hv.values());
   const hours = Array.from({ length: 24 }, (_, i) => { const h = String(i).padStart(2, "0"), v = hv.get(h) || 0; return `<i style="height:${Math.max(2, Math.round(v / hmax * 100))}%" title="${h} Uhr: ${v}"></i>`; }).join("");
-  return `<div class="card"><h2>Statistik</h2><p style="margin:0 0 8px"><a class="btn sec" style="display:inline-block;padding:8px 14px;margin:0" href="/moki?linux=${showLinux ? 0 : 1}">${showLinux ? "Linux-Geräte ausblenden" : "Linux-Geräte einblenden"}</a> <span class="mut">${showLinux ? "Linux-Aufrufe sind in den Zahlen enthalten." : lxViews ? `Ohne ${lxViews} Linux-Aufrufe (14 Tage).` : "Linux-Aufrufe sind ausgeblendet."}</span></p><p class="mut">Anonyme Tageszähler ohne Personendaten, Tag nach deutscher Zeit. Die Spielzeit zählt nur, solange ein Spiel in Moki offen und der Tab sichtbar ist.</p>
+  return `<div class="card" id="stat"><h2>Statistik</h2><p style="margin:0 0 8px"><a class="btn sec" style="display:inline-block;padding:8px 14px;margin:0" href="/moki?linux=${showLinux ? 0 : 1}">${showLinux ? "Linux-Geräte ausblenden" : "Linux-Geräte einblenden"}</a> <span class="mut">${showLinux ? "Linux-Aufrufe sind in den Zahlen enthalten." : lxViews ? `Ohne ${lxViews} Linux-Aufrufe (14 Tage).` : "Linux-Aufrufe sind ausgeblendet."}</span></p><p class="mut">Anonyme Tageszähler ohne Personendaten, Tag nach deutscher Zeit. Die Spielzeit zählt nur, solange ein Spiel in Moki offen und der Tab sichtbar ist.</p>
     <div class="kpis">${kpis}</div>
     <h2>Letzte 14 Tage</h2><div class="scroll"><table><thead><tr><th>Tag</th><th class="n">Aufrufe</th><th class="n">Besuche</th><th class="n">Neu</th><th class="n">Spiele</th><th class="n">Spielzeit</th></tr></thead><tbody>${dayRows}</tbody></table></div>
     <h2 style="margin-top:16px">Top-Spiele (nach Starts in 7 Tagen)</h2><div class="scroll"><table><thead><tr><th>Spiel</th><th class="n">Heute</th><th class="n">Zeit heute</th><th class="n">7 Tage</th><th class="n">Zeit 7 Tage</th><th class="n">Ø je Start</th></tr></thead><tbody>${gameRows || `<tr><td colspan="6" class="mut">Noch keine Daten.</td></tr>`}</tbody></table></div>
@@ -607,7 +642,7 @@ async function testerSection() {
   const confirmed = (o.confirmed || []).map((g) => `<tr><td><b>${esc(g)}</b></td><td><form method="post" action="/moki/act"><input type="hidden" name="id" value="${esc(g)}"><input type="hidden" name="act" value="unconfirm"><button class="sec">Als ungetestet zurücksetzen</button></form></td></tr>`).join("");
   const claims = (o.claims || []).map((c) => `<tr><td><b>${esc(c.game_id)}</b></td><td class="mut">Gerät ${esc(c.device)} prüft gerade</td><td><form method="post" action="/moki/act"><input type="hidden" name="id" value="${esc(c.game_id)}"><input type="hidden" name="act" value="release"><button class="sec">Prüfung freigeben</button></form></td></tr>`).join("");
   const none = (t) => `<tr><td colspan="3" class="mut">${t}</td></tr>`;
-  return `<div class="card" style="border-color:var(--acc)"><h2>Tester-Bewerbungen (${(o.applications || []).length})</h2><div class="scroll"><table><tbody>${apps || none("Keine offenen Bewerbungen.")}</tbody></table></div></div>
+  return `<div class="card" id="test" style="border-color:var(--acc)"><h2>Tester-Bewerbungen (${(o.applications || []).length})</h2><div class="scroll"><table><tbody>${apps || none("Keine offenen Bewerbungen.")}</tbody></table></div></div>
     <div class="card"><h2>Meldungen zur Prüfung (${(o.reports || []).length})</h2><div class="scroll"><table><tbody>${reports || none("Keine offenen Meldungen.")}</tbody></table></div></div>
     <div class="card"><h2>Tester (${(o.testers || []).length})</h2><div class="scroll"><table><tbody>${testers || none("Noch keine Tester.")}</tbody></table></div></div>
     <div class="card"><h2>Bestätigt getestet (${(o.confirmed || []).length})</h2><div class="scroll"><table><tbody>${confirmed || none("Noch kein Spiel bestätigt.")}</tbody></table></div></div>
@@ -622,7 +657,7 @@ async function announcementsSection() {
     <td>${a.active ? `<span class="tag t-ok">aktiv</span>` : `<span class="tag">aus</span>`}</td>
     <td><form method="post" action="/moki/ann"><input type="hidden" name="id" value="${esc(a.id)}"><input type="hidden" name="act" value="${a.active ? "off" : "on"}"><button class="sec">${a.active ? "Ausschalten" : "Einschalten"}</button></form>
     <form method="post" action="/moki/ann" onsubmit="return confirm('Ankündigung löschen?')"><input type="hidden" name="id" value="${esc(a.id)}"><input type="hidden" name="act" value="delete"><button class="bad">Löschen</button></form></td></tr>`).join("");
-  return `<div class="card" style="border-color:var(--gold, #ffd23f)"><h2>Ankündigungen</h2>
+  return `<div class="card" id="ann" style="border-color:var(--gold, #ffd23f)"><h2>Ankündigungen</h2>
     <p class="mut">Erscheinen als Popup, wenn jemand Moki das nächste Mal öffnet. Der Schließen-Knopf wird nach 3 Sekunden freigegeben.</p>
     <form method="post" action="/moki/ann"><input type="hidden" name="act" value="create">
       <div class="row"><div style="flex:0 0 90px"><label for="an-e">Symbol</label><input id="an-e" name="emoji" maxlength="8" placeholder="🎉"></div>
