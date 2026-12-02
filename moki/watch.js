@@ -92,11 +92,12 @@
     try { if (win.__mokiSnap) { const r = await withTimeout(Promise.resolve(win.__mokiSnap()), 3500); if (r) return r; } } catch (e) {}
     return null;
   }
-  async function snapshot() {
+  async function snapshot(gameOnly) {
     try {
       const fr = document.querySelector("#player iframe");
       if (fr && fr.contentWindow) { const s = await findSnap(fr.contentWindow, 0); if (s) return s; }
     } catch (e) {}
+    if (gameOnly) return null;
     return loadH2C().then(h2c => {
       if (!h2c || document.hidden) return null;
       // nur der sichtbare Ausschnitt (sonst nimmt html2canvas die ganze, oft sehr lange Seite)
@@ -125,6 +126,29 @@
       .then(v => { const was = active; active = v === true; banner(active); if (active && !was) report(); });
   }
 
+  // ---------- Live-Bilder (ca. 10 pro Sekunde) direkt an den Render-Dienst ----------
+  // Der Dienst haelt sie nur im Arbeitsspeicher (kurz) und nimmt nur etwas an, solange das Admin-Board offen ist.
+  const RELAY = "https://game-gate-mjng.onrender.com";
+  let relayOkAt = 0, relayFails = 0, snapP = null;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  function toBlob(url) { const b = atob(url.split(",")[1]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: "image/jpeg" }); }
+  async function frameLoop() {
+    for (;;) {
+      if (!active || document.hidden || relayFails >= 5) { if (relayFails >= 5 && !document.hidden) { await sleep(20000); relayFails = 2; } else await sleep(500); continue; }
+      const t0 = Date.now();
+      try {
+        if (!snapP) snapP = snapshot(true).finally(() => { snapP = null; });   // nie mehrere Aufnahmen gleichzeitig
+        const img = await withTimeout(snapP, 1500);
+        if (img) {
+          const r = await withTimeout(fetch(RELAY + "/moki/frame?d=" + encodeURIComponent(DID), { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: toBlob(img) }), 4000);
+          if (r && (r.status === 204 || r.status === 200)) { relayOkAt = Date.now(); relayFails = 0; } else if (r) { if (r.status !== 429) relayFails++; } else relayFails++;
+        }
+      } catch (e) { relayFails++; }
+      await sleep(Math.max(15, 100 - (Date.now() - t0)));
+    }
+  }
+  frameLoop();
+
   // ---------- Meldeschleife ----------
   let busy = 0;
   function push(c, img) {
@@ -137,6 +161,7 @@
     const c = current();
     // Text-Meldung geht immer sofort raus, unabhaengig vom Bild (haengt ein Bild, bleibt die Anzeige trotzdem aktuell).
     if (busy && Date.now() - busy < 12000) { push(c, null); return; }
+    if (Date.now() - relayOkAt < 3000) { push(c, null); return; }   // Relay liefert die Bilder, hier nur der Text
     busy = Date.now();
     withTimeout(snapshot(), 5000).then(img => { busy = 0; return push(current(), img); }, () => { busy = 0; return push(c, null); });
   }
