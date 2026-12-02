@@ -320,6 +320,8 @@ function watchPage() {
     <div id="wbig"><div class="bh"><b id="bname"></b><span id="bfps" class="pill">–</span><label class="mut">Bilder/s <select id="bsel"><option>5</option><option>10</option><option selected>15</option><option>20</option><option>30</option></select></label><button type="button" id="bclose" class="sec">Schließen ✕</button></div><div class="bi"><img id="bimg" alt=""><div class="spin"></div><div class="bn"></div></div></div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mgb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00e5a8"/><stop offset="1" stop-color="#ffd23f"/></linearGradient><linearGradient id="mgr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#ffb35c"/></linearGradient></defs></svg>
     <div id="wcards" class="watchgrid"><p class="mut">Lade…</p></div>
+    <div id="wchat" role="dialog" aria-label="Nachricht schreiben"><div class="ch"><span>💬</span><span class="ct"></span><button type="button" class="cx" title="Schließen">✕</button></div><div class="cl"></div><div class="cn">Gerät gerade nicht online. Die Nachricht wird zugestellt, sobald es wieder da ist.</div><form class="cf" autocomplete="off"><input type="text" maxlength="300" placeholder="Nachricht an dieses Gerät …" aria-label="Nachricht"><button type="submit" class="cs">Senden</button></form></div>
+    <div id="wtoast"></div>
     </div>
     <style>
       .wd{--glass:rgba(255,255,255,.045);--edge:rgba(255,255,255,.09);--mint:#00e5a8;--sun:#ffd23f}
@@ -398,6 +400,28 @@ function watchPage() {
       #wbig .bi{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
       #wbig .bi img{width:100%;height:100%;object-fit:contain}
       #wbig select{font:inherit;background:#ffffff10;color:var(--text);border:1px solid var(--edge);border-radius:8px;padding:3px 8px;color-scheme:dark}
+      #wchat{position:fixed;right:16px;bottom:16px;width:min(380px,calc(100vw - 32px));max-height:min(540px,calc(100vh - 32px));display:none;flex-direction:column;border-radius:20px;background:linear-gradient(180deg,#171e45f4,#0e1330f8);border:1px solid #ffffff2a;box-shadow:0 24px 70px #000b,0 0 40px #00e5a822;backdrop-filter:blur(10px);z-index:70;overflow:hidden}
+      #wchat.on{display:flex;animation:wup .25s ease both}
+      #wchat .ch{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #ffffff18;background:linear-gradient(90deg,#00e5a814,#ffd23f10)}
+      #wchat .ct{font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      #wchat .cx{width:auto;padding:4px 10px;border-radius:9px;border:1px solid var(--edge);background:#ffffff0d;color:var(--text);cursor:pointer;font:inherit}
+      #wchat .cl{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:170px}
+      #wchat .cm{max-width:84%;padding:8px 12px;border-radius:16px;font-size:.92rem;line-height:1.35;word-break:break-word;animation:wup .2s ease both}
+      #wchat .cm small{display:block;font-size:.66rem;opacity:.62;margin-top:3px}
+      #wchat .cm.me{align-self:flex-end;background:linear-gradient(90deg,#00e5a8,#7be08a);color:#04201a;border-bottom-right-radius:5px}
+      #wchat .cm.th{align-self:flex-start;background:#ffffff14;border:1px solid #ffffff1c;border-bottom-left-radius:5px}
+      #wchat .ce{color:var(--mut);font-size:.85rem;text-align:center;margin:auto;padding:10px;line-height:1.4}
+      #wchat .cn{padding:0 14px 6px;font-size:.74rem;color:#f5c542;display:none}
+      #wchat.gone .cn{display:block}
+      #wchat .cf{display:flex;gap:8px;padding:10px;border-top:1px solid #ffffff18}
+      #wchat input{flex:1;min-width:0;font:inherit;padding:9px 12px;border-radius:12px;border:1px solid var(--edge);background:#ffffff0d;color:var(--text);width:auto}
+      #wchat .cs{width:auto;padding:9px 16px;border:0;border-radius:12px;font:inherit;font-weight:800;color:#06231c;cursor:pointer;background:linear-gradient(90deg,#00e5a8,#ffd23f)}
+      .ctl2{margin-top:8px}.ctl2 button.chb{position:relative;width:100%;font:inherit;font-size:.82rem;font-weight:700;padding:8px 10px;border-radius:10px;border:1px solid #00e5a855;background:linear-gradient(90deg,#00e5a81a,#ffd23f14);color:var(--text);cursor:pointer;transition:background .15s}
+      .ctl2 button.chb:hover{background:linear-gradient(90deg,#00e5a833,#ffd23f26)}
+      .cbd{display:none;margin-left:8px;min-width:20px;padding:1px 6px;border-radius:999px;background:#ff4d6d;color:#fff;font-style:normal;font-size:.72rem;font-weight:800;animation:wpu 1.6s infinite}
+      .wcard.hasu{border-color:#ff6b9a;box-shadow:0 0 0 1px #ff6b9a88,0 0 26px #ff6b9a30}
+      #wtoast{position:fixed;left:16px;bottom:16px;z-index:80;display:none;max-width:min(360px,calc(100vw - 32px));padding:12px 16px;border-radius:14px;background:#171e45;border:1px solid #ff6b9a88;box-shadow:0 14px 40px #000a;cursor:pointer;font-size:.9rem}
+      #wtoast.on{display:block;animation:wup .25s ease both}#wtoast b{display:block;margin-bottom:2px}
       @media (max-width:640px){#wbar .grp+.grp{padding-left:0;border-left:0}.kp .back{margin-left:0}.watchgrid{grid-template-columns:1fr}}
     </style>
     <script>(function(){
@@ -454,6 +478,56 @@ function watchPage() {
       document.getElementById('bclose').onclick = closeBig;
       document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeBig(); });
       bsel.onchange = function(){ if (bigId) ctl(bigId, +bsel.value); };
+      // ---- Chat mit einem Geraet ----
+      var chatId = '', thread = {}, unread = {}, cp = document.getElementById('wchat'), clist = cp.querySelector('.cl'), cin = cp.querySelector('input'), ctit = cp.querySelector('.ct'), toastEl = document.getElementById('wtoast'), toastT = 0, ac = null;
+      function hhmm(t){ var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+      function ping(){ try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); var o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = 880; g.gain.value = .0001; o.connect(g); g.connect(ac.destination); var t = ac.currentTime; g.gain.exponentialRampToValueAtTime(.12, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .35); o.start(t); o.frequency.setValueAtTime(1175, t + .12); o.stop(t + .4); } catch (e) {} }
+      function chatRender(){
+        clist.innerHTML = '';
+        var arr = thread[chatId] || [];
+        if (!arr.length) { var e = document.createElement('div'); e.className = 'ce'; e.textContent = 'Schreib eine Nachricht. Sie erscheint sofort auf dem Bildschirm des Geräts, und die Antwort kommt hier an.'; clist.appendChild(e); }
+        arr.forEach(function(m){ var b = document.createElement('div'); b.className = 'cm ' + (m.f === 'a' ? 'me' : 'th'); var x = document.createElement('span'); x.textContent = m.x; var tm = document.createElement('small'); tm.textContent = hhmm(m.t); b.appendChild(x); b.appendChild(tm); clist.appendChild(b); });
+        clist.scrollTop = clist.scrollHeight;
+      }
+      function updBadges(){
+        Object.keys(cards).forEach(function(id){ var c = cards[id], u = unread[id] || 0, b = c.querySelector('.cbd'); b.textContent = u; b.style.display = u ? 'inline-block' : 'none'; c.classList.toggle('hasu', !!u); });
+      }
+      function chatState(){
+        if (!chatId) return;
+        var c = cards[chatId]; if (c) ctit.textContent = nameOf(c._d) + ' · ' + (c._d.device_type || '');
+        cp.classList.toggle('gone', !c || (c._d && c._d.online === false));
+      }
+      function toast(id, m){
+        var c = cards[id]; toastEl.innerHTML = ''; var b = document.createElement('b'); b.textContent = '💬 ' + (c ? nameOf(c._d) : 'Gerät') + ' antwortet'; var t = document.createElement('span'); t.textContent = m.x; toastEl.appendChild(b); toastEl.appendChild(t);
+        toastEl.onclick = function(){ toastEl.classList.remove('on'); openChat(id); };
+        toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function(){ toastEl.classList.remove('on'); }, 9000);
+      }
+      function chatAdd(id, m){
+        var a = thread[id] || (thread[id] = []);
+        if (a.some(function(x){ return x.n === m.n; })) return;
+        a.push(m); a.sort(function(x, y){ return x.n - y.n; });
+        if (chatId === id) chatRender();
+        if (m.f === 'u' && chatId !== id) { unread[id] = (unread[id] || 0) + 1; ping(); toast(id, m); }
+        else if (m.f === 'u') ping();
+        updBadges();
+      }
+      function openChat(id){
+        chatId = id; unread[id] = 0; toastEl.classList.remove('on'); cp.classList.add('on'); chatState(); chatRender(); updBadges();
+        fetch('/moki/watch/msgs?d=' + encodeURIComponent(id), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : []; }).then(function(l){ if (chatId === id) { thread[id] = l; chatRender(); } }).catch(function(){});
+        setTimeout(function(){ cin.focus(); }, 50);
+      }
+      function closeChat(){ chatId = ''; cp.classList.remove('on'); }
+      cp.querySelector('.cx').onclick = closeChat;
+      cp.querySelector('form').onsubmit = function(e){
+        e.preventDefault();
+        var x = cin.value.trim(), id = chatId; if (!x || !id) return; cin.value = '';
+        fetch('/moki/watch/msg', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', 'x-mw-admin': '1' }, body: 'd=' + encodeURIComponent(id) + '&x=' + encodeURIComponent(x) })
+          .then(function(r){ if (!r.ok) throw 0; return r.json(); }).then(function(m){ chatAdd(id, m); })
+          .catch(function(){ cin.value = x; stat.textContent = '⚠ Nachricht konnte nicht gesendet werden'; setTimeout(function(){ if (/Nachricht konnte/.test(stat.textContent)) stat.textContent = ''; }, 4000); });
+      };
+      var bcb = document.createElement('button'); bcb.type = 'button'; bcb.textContent = '💬 Chat'; bcb.onclick = function(){ if (bigId) openChat(bigId); };
+      big.querySelector('.bh').insertBefore(bcb, document.getElementById('bclose'));
+      setInterval(chatState, 1000);
       var ICON = {
         off: '<path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/><path d="M15 3.5h3.5L15 7h3.5"/>',
         wifi: '<path d="M2.5 9a15 15 0 0 1 19 0"/><path d="M5.7 12.6a10 10 0 0 1 12.6 0"/><path d="M9 16.1a5 5 0 0 1 6 0"/><circle cx="12" cy="19.6" r="1.1"/><path d="M3.5 3.5l17 17"/>',
@@ -503,7 +577,7 @@ function watchPage() {
           if (!c) {
             c = cards[id] = document.createElement('div'); c.className = 'wcard';
             c.innerHTML = '<div class="pv"><div class="ph">Warte auf Bild …</div><span class="bdg"></span><div class="spin"></div><div class="bn"></div><div class="pgt"></div></div><div class="cb"><div class="r1"><i class="dot"></i><button type="button" class="nm"></button><span class="ag"></span></div><div class="dt"></div><div class="pg"></div></div>'
-              + '<div class="ctl"><select title="Bilder pro Sekunde: stellt dieses Gerät in den Fokus, alle anderen pausieren"><option value="auto">Auto</option><option>1</option><option>2</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option></select><button type="button" class="fb">🎯 Fokus</button><button type="button" class="vb">⛶ Vollbild</button></div>';
+              + '<div class="ctl"><select title="Bilder pro Sekunde: stellt dieses Gerät in den Fokus, alle anderen pausieren"><option value="auto">Auto</option><option>1</option><option>2</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option></select><button type="button" class="fb">🎯 Fokus</button><button type="button" class="vb">⛶ Vollbild</button></div><div class="ctl2"><button type="button" class="chb">💬 Nachricht schreiben<i class="cbd"></i></button></div>';
             box.appendChild(c);
             c.querySelector('.nm').onclick = function(){
               var d0 = c._d, cur = d0.alias || d0.who || '';
@@ -513,6 +587,7 @@ function watchPage() {
             };
             c.querySelector('.pv').onclick = function(){ openBig(id); };
             c.querySelector('.vb').onclick = function(){ openBig(id); };
+            c.querySelector('.chb').onclick = function(){ openChat(id); };
             c.querySelector('.fb').onclick = function(){ if (st.focus === id) ctl('', 10); else ctl(id, 10); };
             c.querySelector('select').onchange = function(){ var v = this.value; if (v === 'auto') { if (st.focus === id) ctl('', 10); } else ctl(id, +v); };
             applyState(st);
@@ -530,8 +605,9 @@ function watchPage() {
           var pgTxt = (d.page || '') + (d.game ? ': ' + d.game : ''), pgEl = c.querySelector('.pg'); pgEl.textContent = pgTxt; pgEl.style.display = pgTxt ? '' : 'none';
           c.querySelector('.pgt').textContent = d.game || (d.page || '');
           c.querySelector('.ag').textContent = d.online === false ? 'zuletzt gesehen vor ' + dur(ageOf(d)) : ago(d.updated_at) + (fpsNow[id] ? ' · ' + fpsNow[id] + ' Bilder/s' : '');
-          c.querySelector('.ctl').style.display = d.online === false ? 'none' : '';
+          c.querySelector('.ctl').style.display = d.online === false ? 'none' : ''; c.querySelector('.ctl2').style.display = d.online === false ? 'none' : '';
         });
+        updBadges();
         Object.keys(cards).forEach(function(k){ if (!seen[k]) { cards[k].remove(); delete cards[k]; delete last[k]; if (bigId === k) closeBig(); if (st.focus === k) ctl('', 10); } });
         applyState(st);
       }
@@ -555,6 +631,7 @@ function watchPage() {
         };
         es.onopen = function(){ sseDown = false; }; es.onerror = function(){ sseDown = true; };
         es.addEventListener('st', function(m){ try { applyState(JSON.parse(m.data)); } catch (e) {} });
+        es.addEventListener('msg', function(m){ try { var j = JSON.parse(m.data); chatAdd(j.d, { n: j.n, f: j.f, t: j.t, x: j.x }); } catch (e) {} });
       } catch (e) {}
       // Banner (offline / Verbindung unterbrochen / Tab im Hintergrund / eigene Verbindung weg), Ladesymbol, "pausiert"-Hinweis
       function refreshState(){
@@ -899,14 +976,60 @@ function takeFrame(req, res, url) {
 }
 function liveStream(req, res) {
   res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store", connection: "keep-alive", "x-accel-buffering": "no", "x-content-type-options": "nosniff" });
-  VIEWERS++; const sent = new Map(); let n = 0;
+  VIEWERS++; const sent = new Map(); let n = 0, lastG = MSGG;
   const iv = setInterval(() => {
     if (res.writableNeedDrain) return;
+    for (const m of MSGLOG) if (m.g > lastG) { lastG = m.g; res.write("event: msg\ndata: " + JSON.stringify(m) + "\n\n"); }
     for (const [k, v] of FR) if (sent.get(k) !== v.seq) { sent.set(k, v.seq); res.write("data: " + JSON.stringify({ id: k, at: v.at, img: "data:image/jpeg;base64," + v.buf.toString("base64") }) + "\n\n"); }
     if (++n % 10 === 0) res.write("event: st\ndata: " + JSON.stringify(ctlState()) + "\n\n");
   }, 100);
   const ka = setInterval(() => { if (!res.writableNeedDrain) res.write(": ka\n\n"); }, 15000);
   req.on("close", () => { clearInterval(iv); clearInterval(ka); VIEWERS = Math.max(0, VIEWERS - 1); });
+}
+
+// ---------- Chat: Admin <-> Geraet. Nur im Arbeitsspeicher (max. 60 Nachrichten je Geraet, nach 12 h Ruhe weg) ----------
+// Nur der Admin eroeffnet ein Gespraech. Das Geraet darf erst antworten, wenn es eine Nachricht vom Admin bekommen hat (Schutz vor Spam).
+const MSG = new Map();          // geraet -> { list: [{ n, f: "a"|"u", t, x }], n, at, rl: [] }
+const MSGLOG = []; let MSGG = 0;
+const MSG_CORS = { ...FR_CORS, "access-control-allow-headers": "content-type" };
+const cleanMsg = (t) => String(t || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 300);
+function msgAdd(dev, f, text) {
+  let e = MSG.get(dev);
+  if (!e) { if (MSG.size >= 300) return null; e = { list: [], n: 0, at: 0, rl: [] }; MSG.set(dev, e); }
+  const m = { n: ++e.n, f, t: Date.now(), x: text };
+  e.list.push(m); if (e.list.length > 60) e.list.shift(); e.at = m.t;
+  MSGLOG.push({ g: ++MSGG, d: dev, ...m }); if (MSGLOG.length > 200) MSGLOG.shift();
+  return m;
+}
+setInterval(() => { const now = Date.now(); for (const [k, v] of MSG) if (now - v.at > 12 * 3600e3) MSG.delete(k); }, 60000).unref();
+function msgGet(req, res, url) {
+  const dev = url.searchParams.get("d") || "";
+  if (!DEV_RE.test(dev)) { res.writeHead(400, MSG_CORS); return res.end(); }
+  const s = Number(url.searchParams.get("s")) || 0, e = MSG.get(dev);
+  res.writeHead(200, { ...MSG_CORS, "content-type": "application/json", "cache-control": "no-store" });
+  res.end(JSON.stringify({ n: e ? e.n : 0, m: e ? e.list.filter((m) => m.n > s) : [] }));
+}
+function msgPost(req, res, url) {
+  const dev = url.searchParams.get("d") || "";
+  const bad = (code) => { res.writeHead(code, MSG_CORS); res.end(); };
+  if (!DEV_RE.test(dev)) return bad(400);
+  const e = MSG.get(dev);
+  if (!e || !e.list.some((m) => m.f === "a")) return bad(403);          // Gespraech muss vom Admin kommen
+  const now = Date.now(); e.rl = e.rl.filter((t) => now - t < 20000);
+  if (e.rl.length >= 8) return bad(429);
+  let d = "", dead = false;
+  const t = setTimeout(() => { dead = true; req.destroy(); }, 3000);
+  req.on("data", (c) => { d += c; if (d.length > 2000) { dead = true; clearTimeout(t); req.destroy(); } });
+  req.on("error", () => clearTimeout(t));
+  req.on("end", () => {
+    clearTimeout(t); if (dead) return;
+    let x = ""; try { x = cleanMsg(JSON.parse(d).x); } catch (err) { return bad(400); }
+    if (!x) return bad(400);
+    e.rl.push(now);
+    const m = msgAdd(dev, "u", x);
+    res.writeHead(200, { ...MSG_CORS, "content-type": "application/json", "cache-control": "no-store" });
+    res.end(JSON.stringify({ n: m ? m.n : 0 }));
+  });
 }
 
 const server = http.createServer(async (req, res) => {
@@ -919,6 +1042,26 @@ const server = http.createServer(async (req, res) => {
     if (p === "/moki/frame") {
       if (req.method === "OPTIONS") { res.writeHead(204, FR_CORS); return res.end(); }
       if (req.method === "POST") return takeFrame(req, res, url);
+    }
+    if (p === "/moki/msg") {
+      if (req.method === "OPTIONS") { res.writeHead(204, MSG_CORS); return res.end(); }
+      if (req.method === "GET") return msgGet(req, res, url);
+      if (req.method === "POST") return msgPost(req, res, url);
+    }
+    if (p === "/moki/watch/msg" && req.method === "POST") {
+      if (!admin || req.headers["x-mw-admin"] !== "1") { res.writeHead(401); return res.end(); }
+      const f = await readForm(req), dev = String(f.d || ""), x = cleanMsg(f.x);
+      if (!DEV_RE.test(dev) || !x) { res.writeHead(400); return res.end(); }
+      const m = msgAdd(dev, "a", x);
+      if (!m) { res.writeHead(503); return res.end(); }
+      res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+      return res.end(JSON.stringify(m));
+    }
+    if (p === "/moki/watch/msgs" && req.method === "GET") {
+      if (!admin) { res.writeHead(401); return res.end(); }
+      const dev = url.searchParams.get("d") || "", e = DEV_RE.test(dev) ? MSG.get(dev) : null;
+      res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+      return res.end(JSON.stringify(e ? e.list : []));
     }
     if (p === "/moki/ctl" && req.method === "GET") return ctlGet(req, res, url);
     if (p === "/moki/watch/reload" && req.method === "POST") {
