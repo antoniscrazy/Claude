@@ -274,7 +274,7 @@ function watchPage() {
       .wcard b{display:block}.wcard .mut{font-size:.82rem}
     </style>
     <script>(function(){
-      var big = document.getElementById('wbig'), box = document.getElementById('wcards'), stat = document.getElementById('wstat'), fails = 0, cards = {};
+      var live = {}, big = document.getElementById('wbig'), box = document.getElementById('wcards'), stat = document.getElementById('wstat'), fails = 0, cards = {};
       function ago(iso){ var s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000)); return s < 2 ? 'gerade eben' : s + ' Sek. her'; }
       function render(list){
         var seen = {};
@@ -296,7 +296,7 @@ function watchPage() {
           var ph = c.firstChild;
           if (d.img) {
             if (ph.tagName !== 'IMG') { var im = document.createElement('img'); im.alt = ''; c.replaceChild(im, ph); ph = im; }
-            if (ph.getAttribute('data-at') !== d.img_at) { ph.src = d.img; ph.setAttribute('data-at', d.img_at); }
+            if (live[d.device_id] && Date.now() - live[d.device_id] < 3000) { /* Live-Bild hat Vorrang */ } else if (ph.getAttribute('data-at') !== d.img_at) { ph.src = d.img; ph.setAttribute('data-at', d.img_at); }
           } else if (ph.tagName === 'IMG') {
             /* kurzer Bildausfall: letztes Bild stehen lassen, das Alter steht unten */
           } else ph.textContent = 'gerade kein Bild';
@@ -316,6 +316,18 @@ function watchPage() {
         }).then(function(l){ fails = 0; stat.textContent = ''; render(l); })
         .catch(function(e){ if (e === 0) return; fails++; stat.textContent = '⚠ Verbindung gestört (' + fails + '), zeige letzten Stand …'; });
       }
+      try {
+        var es = new EventSource('/moki/watch/live');
+        es.onmessage = function(m){
+          var f; try { f = JSON.parse(m.data); } catch (e) { return; }
+          live[f.id] = Date.now();
+          var c = cards[f.id]; if (!c) return;
+          var im = c.firstChild;
+          if (im.tagName !== 'IMG') { var n = document.createElement('img'); n.alt = ''; c.replaceChild(n, im); im = n; }
+          im.src = f.img; im.setAttribute('data-at', 'live');
+          var ag = c.querySelector('.ag'); if (ag) ag.setAttribute('data-live', '1');
+        };
+      } catch (e) {}
       big.onclick = function(){ big.style.display = 'none'; };
       tick(); setInterval(tick, 5000);
     })()</script>`);
@@ -558,12 +570,64 @@ function chooserPage(exp) {
 }
 
 // ---------- Server ----------
+// ---------- Live-Relay fuer "Wer ist da?": Bilder nur im Arbeitsspeicher, nie auf Platte/DB, nach 30 s weg ----------
+const FR = new Map();           // geraet -> { buf, seq, at, meta }
+let FRSEQ = 0, VIEWERS = 0, FRTOTAL = { n: 0, t: Date.now() };
+const FR_CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type", "access-control-max-age": "600" };
+const trimTxt = (v, n) => String(v || "").replace(/[\u0000-\u001f\u007f<>]/g, "").slice(0, n);
+setInterval(() => { const now = Date.now(); for (const [k, v] of FR) if (now - v.at > 30000) FR.delete(k); }, 5000).unref();
+function takeFrame(req, res, url) {
+  const dev = url.searchParams.get("d") || "";
+  const bad = (code) => { res.writeHead(code, FR_CORS); res.end(); };
+  if (!/^[a-f0-9]{6,40}$|^mem-[a-z0-9]{6,40}$/.test(dev)) return bad(400);
+  if (!/^image\/jpeg\b/i.test(req.headers["content-type"] || "")) return bad(415);
+  if (VIEWERS < 1) return bad(204);                          // niemand schaut zu: nichts annehmen
+  const now = Date.now();
+  if (now - FRTOTAL.t > 1000) FRTOTAL = { n: 0, t: now };
+  if (++FRTOTAL.n > 300) return bad(429);                    // global max. 300 Bilder/s
+  const old = FR.get(dev);
+  if (old && now - old.at < 60) return bad(429);              // je Geraet max. ca. 16 Bilder/s
+  if (!old && FR.size >= 200) return bad(503);
+  const len = Number(req.headers["content-length"] || 0);
+  if (len > 60000) return bad(413);
+  const chunks = []; let got = 0, dead = false;
+  const t = setTimeout(() => { dead = true; req.destroy(); }, 3000);
+  req.on("data", (c) => { got += c.length; if (got > 60000) { dead = true; clearTimeout(t); req.destroy(); } else chunks.push(c); });
+  req.on("error", () => clearTimeout(t));
+  req.on("end", () => {
+    clearTimeout(t); if (dead) return;
+    const buf = Buffer.concat(chunks);
+    if (buf.length < 200 || buf[0] !== 0xff || buf[1] !== 0xd8 || buf[2] !== 0xff || buf[buf.length - 2] !== 0xff || buf[buf.length - 1] !== 0xd9) return bad(400);
+    FR.set(dev, { buf, seq: ++FRSEQ, at: Date.now() });
+    res.writeHead(204, FR_CORS); res.end();
+  });
+}
+function liveStream(req, res) {
+  res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store", connection: "keep-alive", "x-accel-buffering": "no", "x-content-type-options": "nosniff" });
+  VIEWERS++; const sent = new Map();
+  const iv = setInterval(() => {
+    if (res.writableNeedDrain) return;
+    for (const [k, v] of FR) if (sent.get(k) !== v.seq) { sent.set(k, v.seq); res.write("data: " + JSON.stringify({ id: k, at: v.at, img: "data:image/jpeg;base64," + v.buf.toString("base64") }) + "\n\n"); }
+  }, 100);
+  const ka = setInterval(() => { if (!res.writableNeedDrain) res.write(": ka\n\n"); }, 15000);
+  req.on("close", () => { clearInterval(iv); clearInterval(ka); VIEWERS = Math.max(0, VIEWERS - 1); });
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     if (!configured) return send(res, 503, shell("Nicht konfiguriert", "<h1>Gesperrt</h1><p>Dienst ist nicht konfiguriert.</p>"));
     const url = new URL(req.url, "http://x");
     const p = url.pathname;
     const admin = !!verify(getCookie(req, "ga"), "admin");
+
+    if (p === "/moki/frame") {
+      if (req.method === "OPTIONS") { res.writeHead(204, FR_CORS); return res.end(); }
+      if (req.method === "POST") return takeFrame(req, res, url);
+    }
+    if (p === "/moki/watch/live" && req.method === "GET") {
+      if (!admin) { res.writeHead(401); return res.end(); }
+      return liveStream(req, res);
+    }
 
     // --- Admin ---
     if (p === "/" && req.method === "GET") {
