@@ -260,7 +260,7 @@ function watchPage() {
   return shell("Wer ist da?", `
     <div class="top"><h1>Wer ist gerade da?</h1><form method="post" action="/logout"><button class="sec">Abmelden</button></form></div>
     <p class="mut">Live-Bilder direkt über Render. Auf Moki steht dazu immer sichtbar: „Anton schaut zu". <span id="wstat"></span></p>
-    <div id="wbar"><a href="/moki" class="mut">&larr; Moki-Spiele</a><span id="wmode" class="pill">Alle normal</span><button type="button" id="wreset" class="sec" style="display:none">Zurück auf Normal</button><button type="button" id="wrl" class="sec" title="Lädt die Moki-Seite bei allen Geräten neu, die schon die neue Version haben">↻ Alle neu laden</button><button type="button" id="wrli" class="sec" title="Nur bei Geräten, die gerade kein Spiel spielen; die anderen laden neu, sobald sie das Spiel verlassen">↻ Nur wer nicht spielt</button><button type="button" id="woff" class="sec">Offline-Geräte anzeigen</button><span id="wload" class="pill ok">Render: ruhig</span></div>
+    <div id="wbar"><a href="/moki" class="mut">&larr; Moki-Spiele</a><span id="wmode" class="pill">Alle normal</span><button type="button" id="wreset" class="sec" style="display:none">Zurück auf Normal</button><button type="button" id="wrl" class="sec" title="Lädt die Moki-Seite bei allen Geräten neu, die schon die neue Version haben">↻ Alle neu laden</button><button type="button" id="wrli" class="sec" title="Nur bei Geräten, die gerade kein Spiel spielen; die anderen laden neu, sobald sie das Spiel verlassen">↻ Nur wer nicht spielt</button><button type="button" id="woff" class="sec">Offline-Geräte anzeigen</button><button type="button" id="wlx" class="sec">Linux-Geräte einblenden</button><span id="wload" class="pill ok">Render: ruhig</span></div>
     <div id="wbig"><div class="bh"><b id="bname"></b><span id="bfps" class="pill">–</span><label class="mut">Bilder/s <select id="bsel"><option>5</option><option>10</option><option selected>15</option><option>20</option><option>30</option></select></label><button type="button" id="bclose" class="sec">Schließen ✕</button></div><div class="bi"><img id="bimg" alt=""><div class="spin"></div><div class="bn"></div></div></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mgb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00e5a8"/><stop offset="1" stop-color="#ffd23f"/></linearGradient><linearGradient id="mgr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#ffb35c"/></linearGradient></defs></svg>
     <div id="wcards" class="watchgrid"><p class="mut">Lade…</p></div>
     <style>
@@ -311,7 +311,7 @@ function watchPage() {
     <script>(function(){
       var big = document.getElementById('wbig'), bimg = document.getElementById('bimg'), bspin = big.querySelector('.spin'), bname = document.getElementById('bname'), bfps = document.getElementById('bfps'), bsel = document.getElementById('bsel');
       var box = document.getElementById('wcards'), stat = document.getElementById('wstat'), wmode = document.getElementById('wmode'), wload = document.getElementById('wload'), wreset = document.getElementById('wreset');
-      var showOff = false, adminDown = false, sseDown = false, lastList = [], fails = 0, cards = {}, last = {}, cnt = {}, fpsNow = {}, st = { focus: '', fps: 10, level: 0 }, bigId = '', prev = null, bigLast = 0, bigCnt = 0;
+      var showLx = false, showOff = false, adminDown = false, sseDown = false, lastList = [], fails = 0, cards = {}, last = {}, cnt = {}, fpsNow = {}, st = { focus: '', fps: 10, level: 0 }, bigId = '', prev = null, bigLast = 0, bigCnt = 0;
       function ago(iso){ var s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000)); return s < 2 ? 'gerade eben' : s + ' Sek. her'; }
       function nameOf(d){ return (d && (d.alias || d.who)) || 'Unbekannt'; }
       function ctl(focus, fps){
@@ -391,6 +391,10 @@ function watchPage() {
       }
       function render(all){
         lastList = all;
+        var isLx = function(d){ return /^Linux/.test(d.device_type || ''); };
+        var lxN = all.filter(isLx).length;
+        document.getElementById('wlx').textContent = showLx ? 'Linux-Geräte ausblenden (' + lxN + ')' : 'Linux-Geräte einblenden (' + lxN + ')';
+        all = all.filter(function(d){ return showLx || !isLx(d); });
         var offN = all.filter(function(d){ return d.online === false; }).length;
         document.getElementById('woff').textContent = showOff ? 'Offline-Geräte ausblenden (' + offN + ')' : 'Offline-Geräte anzeigen (' + offN + ')';
         var list = all.filter(function(d){ return d.online !== false || showOff; });
@@ -478,6 +482,7 @@ function watchPage() {
       setInterval(refreshState, 500);
       addEventListener('online', refreshState); addEventListener('offline', refreshState);
       document.getElementById('woff').onclick = function(){ showOff = !showOff; render(lastList); };
+      document.getElementById('wlx').onclick = function(){ showLx = !showLx; render(lastList); };
       setInterval(function(){
         fpsNow = {}; Object.keys(cnt).forEach(function(k){ fpsNow[k] = Math.round(cnt[k] / 2 * 10) / 10; }); cnt = {};
         if (bigId) { bfps.textContent = Math.round(bigCnt / 2 * 10) / 10 + ' Bilder/s'; bigCnt = 0; }
