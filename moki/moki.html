@@ -2303,13 +2303,48 @@ function mokiCanvasPatch(w) {
     var proto = w.HTMLCanvasElement.prototype, orig = proto.getContext;
     proto.getContext = function (type, attrs) { if (/webgl/i.test(type)) attrs = Object.assign({}, attrs, { preserveDrawingBuffer: true }); return orig.call(this, type, attrs); };
   } catch (e) {}
+  function mokiFromCanvas() {
+    try {
+      var all = [].slice.call(w.document.querySelectorAll("canvas")).filter(function (c) { return c.width > 2 && c.height > 2; });
+      if (!all.length) return null;
+      all.sort(function (a, b) { return b.width * b.height - a.width * a.height; });   // die groesste Leinwand ist meist das eigentliche Spiel
+      var cv = all[0];
+      var out = w.document.createElement("canvas"); out.width = cv.width; out.height = cv.height;
+      out.getContext("2d").drawImage(cv, 0, 0);
+      var url = out.toDataURL("image/jpeg", .5);
+      if (blank(url, out)) return null;   // leere/einfarbige Leinwand (z.B. noch nicht gezeichnet) - lieber nochmal spaeter versuchen
+      return url;
+    } catch (e) { return null; }
+  }
+  function blank(url, cv) {   // grob pruefen, ob die Leinwand faktisch leer ist (nur eine Farbe)
+    try {
+      var ctx = cv.getContext("2d"), d = ctx.getImageData(0, 0, cv.width, cv.height).data, first = d[0] + "," + d[1] + "," + d[2];
+      for (var i = 4; i < d.length; i += 40) { if ((d[i] + "," + d[i + 1] + "," + d[i + 2]) !== first) return false; }
+      return true;
+    } catch (e) { return false; }
+  }
+  function mokiLoadH2C() {   // manche Spiele sind nicht Canvas, sondern normales HTML/CSS (z.B. Flappy Bird) -
+    if (w.__mokiH2C) return w.__mokiH2C;                                // dafuer html2canvas direkt in dieser Ebene laden
+    return w.__mokiH2C = new Promise(function (res) {
+      try {
+        if (w.html2canvas) return res(w.html2canvas);
+        var s = w.document.createElement("script");
+        s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+        s.onload = function () { res(w.html2canvas); }; s.onerror = function () { res(null); };
+        w.document.head.appendChild(s);
+      } catch (e) { res(null); }
+    });
+  }
   try {
     w.__mokiSnap = function () {
-      try {
-        var cv = w.document.querySelector("canvas"); if (!cv || !cv.width) return null;
-        var out = w.document.createElement("canvas"); out.width = cv.width; out.height = cv.height;
-        out.getContext("2d").drawImage(cv, 0, 0); return out.toDataURL("image/jpeg", .5);
-      } catch (e) { return null; }
+      var byCanvas = mokiFromCanvas(); if (byCanvas) return Promise.resolve(byCanvas);
+      return mokiLoadH2C().then(function (h2c) {
+        if (!h2c) return null;
+        try {
+          return h2c(w.document.body, { logging: false, backgroundColor: "#111", scale: Math.max(.08, 220 / w.innerWidth), windowWidth: w.innerWidth, windowHeight: w.innerHeight, useCORS: true, ignoreElements: function (el) { return el.tagName === "IFRAME"; } })
+            .then(function (cv) { try { return cv.toDataURL("image/jpeg", .5); } catch (e) { return null; } });
+        } catch (e) { return null; }
+      }).catch(function () { return null; });
     };
   } catch (e) {}
   try {
@@ -4214,9 +4249,9 @@ try { applyPrivate(); } catch (e) {}
 <script>
 // Moki: einfache Live-Anwesenheit fuer das Admin-Panel (game-gate, "Wer ist da"). Meldet alle 5 Sekunden Geraetetyp,
 // Name (Konto oder Tester, falls vorhanden) und die aktuelle Seite/das aktuelle Spiel an moki_watch_push (Supabase).
-// Dazu ein kleines Bild der Moki-Oberflaeche: html2canvas kann NUR den eigenen Seiteninhalt lesen, keine Spiele im
-// Iframe (die laufen als eigenes Dokument, oft als Unity-Canvas ohne preserveDrawingBuffer) - dort bleibt das Bild
-// leer. Deshalb steht dauerhaft ein Hinweis auf der Seite: "Anton schaut zu". Es wird nichts heimlich aufgenommen.
+// Dazu ein Bild vom laufenden Spiel: app.js traegt dafuer einen Patch (mokiCanvasPatch) in jede Spiel-Ebene, der
+// die Zeichenflaeche liest oder, bei nicht-Canvas-Spielen, html2canvas direkt in der Spiel-Ebene laedt.
+// Dauerhaft sichtbarer Hinweis auf der Seite: "Anton schaut zu". Es wird nichts heimlich aufgenommen.
 (function () {
   "use strict";
   const CFG = window.MOKI_CFG || {};
@@ -4281,26 +4316,27 @@ try { applyPrivate(); } catch (e) {}
     });
     return h2cP;
   }
-  // Laeuft gerade ein Spiel: direkt dessen <canvas> lesen (app.js traegt dafuer einen kleinen Patch in jede
-  // verschachtelte Spiel-Ebene, siehe mokiCanvasPatch dort). Klappt bei den meisten Spielen; manche WebGL-Spiele
-  // zeigen trotzdem nichts, wenn der Patch zu spaet greift oder das Spiel den Zugriff selbst blockiert.
-  function findSnap(win, depth) {
+  // Laeuft gerade ein Spiel: direkt dessen Zeichenflaeche lesen, oder - wenn es keine gibt (z.B. Flappy Bird
+  // laeuft nur mit HTML/CSS) - html2canvas IN der Spiel-Ebene selbst (app.js traegt mokiCanvasPatch dafuer in
+  // jede verschachtelte Ebene). Mit Zeitlimit, falls ein Versuch haengen bleibt.
+  const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
+  async function findSnap(win, depth) {
     if (!win || depth > 4) return null;
     try {
       const frames = win.document.querySelectorAll("iframe");
       for (let i = frames.length - 1; i >= 0; i--) {
         let cw; try { cw = frames[i].contentWindow; } catch (e) { continue; }
-        const deeper = findSnap(cw, depth + 1);
+        const deeper = await findSnap(cw, depth + 1);
         if (deeper) return deeper;
       }
     } catch (e) {}
-    try { if (win.__mokiSnap) { const r = win.__mokiSnap(); if (r) return r; } } catch (e) {}
+    try { if (win.__mokiSnap) { const r = await withTimeout(Promise.resolve(win.__mokiSnap()), 3500); if (r) return r; } } catch (e) {}
     return null;
   }
-  function snapshot() {
+  async function snapshot() {
     try {
       const fr = document.querySelector("#player iframe");
-      if (fr && fr.contentWindow) { const s = findSnap(fr.contentWindow, 0); if (s) return Promise.resolve(s); }
+      if (fr && fr.contentWindow) { const s = await findSnap(fr.contentWindow, 0); if (s) return s; }
     } catch (e) {}
     return loadH2C().then(h2c => {
       if (!h2c || document.hidden) return null;

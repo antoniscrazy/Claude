@@ -1,8 +1,8 @@
 // Moki: einfache Live-Anwesenheit fuer das Admin-Panel (game-gate, "Wer ist da"). Meldet alle 5 Sekunden Geraetetyp,
 // Name (Konto oder Tester, falls vorhanden) und die aktuelle Seite/das aktuelle Spiel an moki_watch_push (Supabase).
-// Dazu ein kleines Bild der Moki-Oberflaeche: html2canvas kann NUR den eigenen Seiteninhalt lesen, keine Spiele im
-// Iframe (die laufen als eigenes Dokument, oft als Unity-Canvas ohne preserveDrawingBuffer) - dort bleibt das Bild
-// leer. Deshalb steht dauerhaft ein Hinweis auf der Seite: "Anton schaut zu". Es wird nichts heimlich aufgenommen.
+// Dazu ein Bild vom laufenden Spiel: app.js traegt dafuer einen Patch (mokiCanvasPatch) in jede Spiel-Ebene, der
+// die Zeichenflaeche liest oder, bei nicht-Canvas-Spielen, html2canvas direkt in der Spiel-Ebene laedt.
+// Dauerhaft sichtbarer Hinweis auf der Seite: "Anton schaut zu". Es wird nichts heimlich aufgenommen.
 (function () {
   "use strict";
   const CFG = window.MOKI_CFG || {};
@@ -67,26 +67,27 @@
     });
     return h2cP;
   }
-  // Laeuft gerade ein Spiel: direkt dessen <canvas> lesen (app.js traegt dafuer einen kleinen Patch in jede
-  // verschachtelte Spiel-Ebene, siehe mokiCanvasPatch dort). Klappt bei den meisten Spielen; manche WebGL-Spiele
-  // zeigen trotzdem nichts, wenn der Patch zu spaet greift oder das Spiel den Zugriff selbst blockiert.
-  function findSnap(win, depth) {
+  // Laeuft gerade ein Spiel: direkt dessen Zeichenflaeche lesen, oder - wenn es keine gibt (z.B. Flappy Bird
+  // laeuft nur mit HTML/CSS) - html2canvas IN der Spiel-Ebene selbst (app.js traegt mokiCanvasPatch dafuer in
+  // jede verschachtelte Ebene). Mit Zeitlimit, falls ein Versuch haengen bleibt.
+  const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
+  async function findSnap(win, depth) {
     if (!win || depth > 4) return null;
     try {
       const frames = win.document.querySelectorAll("iframe");
       for (let i = frames.length - 1; i >= 0; i--) {
         let cw; try { cw = frames[i].contentWindow; } catch (e) { continue; }
-        const deeper = findSnap(cw, depth + 1);
+        const deeper = await findSnap(cw, depth + 1);
         if (deeper) return deeper;
       }
     } catch (e) {}
-    try { if (win.__mokiSnap) { const r = win.__mokiSnap(); if (r) return r; } } catch (e) {}
+    try { if (win.__mokiSnap) { const r = await withTimeout(Promise.resolve(win.__mokiSnap()), 3500); if (r) return r; } } catch (e) {}
     return null;
   }
-  function snapshot() {
+  async function snapshot() {
     try {
       const fr = document.querySelector("#player iframe");
-      if (fr && fr.contentWindow) { const s = findSnap(fr.contentWindow, 0); if (s) return Promise.resolve(s); }
+      if (fr && fr.contentWindow) { const s = await findSnap(fr.contentWindow, 0); if (s) return s; }
     } catch (e) {}
     return loadH2C().then(h2c => {
       if (!h2c || document.hidden) return null;

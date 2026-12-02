@@ -389,13 +389,48 @@ function mokiCanvasPatch(w) {
     var proto = w.HTMLCanvasElement.prototype, orig = proto.getContext;
     proto.getContext = function (type, attrs) { if (/webgl/i.test(type)) attrs = Object.assign({}, attrs, { preserveDrawingBuffer: true }); return orig.call(this, type, attrs); };
   } catch (e) {}
+  function mokiFromCanvas() {
+    try {
+      var all = [].slice.call(w.document.querySelectorAll("canvas")).filter(function (c) { return c.width > 2 && c.height > 2; });
+      if (!all.length) return null;
+      all.sort(function (a, b) { return b.width * b.height - a.width * a.height; });   // die groesste Leinwand ist meist das eigentliche Spiel
+      var cv = all[0];
+      var out = w.document.createElement("canvas"); out.width = cv.width; out.height = cv.height;
+      out.getContext("2d").drawImage(cv, 0, 0);
+      var url = out.toDataURL("image/jpeg", .5);
+      if (blank(url, out)) return null;   // leere/einfarbige Leinwand (z.B. noch nicht gezeichnet) - lieber nochmal spaeter versuchen
+      return url;
+    } catch (e) { return null; }
+  }
+  function blank(url, cv) {   // grob pruefen, ob die Leinwand faktisch leer ist (nur eine Farbe)
+    try {
+      var ctx = cv.getContext("2d"), d = ctx.getImageData(0, 0, cv.width, cv.height).data, first = d[0] + "," + d[1] + "," + d[2];
+      for (var i = 4; i < d.length; i += 40) { if ((d[i] + "," + d[i + 1] + "," + d[i + 2]) !== first) return false; }
+      return true;
+    } catch (e) { return false; }
+  }
+  function mokiLoadH2C() {   // manche Spiele sind nicht Canvas, sondern normales HTML/CSS (z.B. Flappy Bird) -
+    if (w.__mokiH2C) return w.__mokiH2C;                                // dafuer html2canvas direkt in dieser Ebene laden
+    return w.__mokiH2C = new Promise(function (res) {
+      try {
+        if (w.html2canvas) return res(w.html2canvas);
+        var s = w.document.createElement("script");
+        s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+        s.onload = function () { res(w.html2canvas); }; s.onerror = function () { res(null); };
+        w.document.head.appendChild(s);
+      } catch (e) { res(null); }
+    });
+  }
   try {
     w.__mokiSnap = function () {
-      try {
-        var cv = w.document.querySelector("canvas"); if (!cv || !cv.width) return null;
-        var out = w.document.createElement("canvas"); out.width = cv.width; out.height = cv.height;
-        out.getContext("2d").drawImage(cv, 0, 0); return out.toDataURL("image/jpeg", .5);
-      } catch (e) { return null; }
+      var byCanvas = mokiFromCanvas(); if (byCanvas) return Promise.resolve(byCanvas);
+      return mokiLoadH2C().then(function (h2c) {
+        if (!h2c) return null;
+        try {
+          return h2c(w.document.body, { logging: false, backgroundColor: "#111", scale: Math.max(.08, 220 / w.innerWidth), windowWidth: w.innerWidth, windowHeight: w.innerHeight, useCORS: true, ignoreElements: function (el) { return el.tagName === "IFRAME"; } })
+            .then(function (cv) { try { return cv.toDataURL("image/jpeg", .5); } catch (e) { return null; } });
+        } catch (e) { return null; }
+      }).catch(function () { return null; });
     };
   } catch (e) {}
   try {
