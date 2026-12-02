@@ -100,7 +100,7 @@
     return loadH2C().then(h2c => {
       if (!h2c || document.hidden) return null;
       // nur der sichtbare Ausschnitt (sonst nimmt html2canvas die ganze, oft sehr lange Seite)
-      return h2c(document.body, { logging: false, backgroundColor: "#15121f", scale: Math.max(.08, 220 / innerWidth), x: scrollX, y: scrollY, width: innerWidth, height: innerHeight, windowWidth: innerWidth, windowHeight: innerHeight, useCORS: false, allowTaint: false, imageTimeout: 2500, ignoreElements: el => el.tagName === "IFRAME" || el.id === "watch-banner" })
+      return h2c(document.body, { logging: false, backgroundColor: "#15121f", scale: Math.max(.08, 420 / innerWidth), x: scrollX, y: scrollY, width: innerWidth, height: innerHeight, windowWidth: innerWidth, windowHeight: innerHeight, useCORS: false, allowTaint: false, imageTimeout: 2500, ignoreElements: el => el.tagName === "IFRAME" || el.id === "watch-banner" })
         .then(cv => { try { return cv.toDataURL("image/jpeg", .45); } catch (e) { return null; } })
         .catch(() => null);
     }).catch(() => null);

@@ -429,7 +429,7 @@ function mokiCanvasPatch(w) {
       return mokiLoadH2C().then(function (h2c) {
         if (!h2c) return null;
         try {
-          return h2c(w.document.body, { logging: false, backgroundColor: "#111", scale: Math.max(.08, 220 / w.innerWidth), windowWidth: w.innerWidth, windowHeight: w.innerHeight, useCORS: true, ignoreElements: function (el) { return el.tagName === "IFRAME"; } })
+          return h2c(w.document.body, { logging: false, backgroundColor: "#111", scale: Math.max(.08, 420 / w.innerWidth), x: w.scrollX, y: w.scrollY, width: w.innerWidth, height: w.innerHeight, windowWidth: w.innerWidth, windowHeight: w.innerHeight, useCORS: true, ignoreElements: function (el) { return el.tagName === "IFRAME"; } })
             .then(function (cv) { try { return cv.toDataURL("image/jpeg", .5); } catch (e) { return null; } });
         } catch (e) { return null; }
       }).catch(function () { return null; });
