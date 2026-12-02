@@ -131,7 +131,8 @@
   // die Bilder nur kurz im Arbeitsspeicher. Fragt jede Sekunde-ish /moki/ctl ab und liest x-mw aus jeder Antwort.
   const RELAY = "https://game-gate-mjng.onrender.com";
   let reloadBase = null, reloadPend = null;
-  let rate = 0, wid = 320, ctlAt = 0, relayFails = 0, snapP = null, inflight = 0;
+  let rate = 0, wid = 320, ctlAt = 0, relayFails = 0, snapP = null, snapMode = null, inflight = 0;
+  const isGame = () => !!document.querySelector("#player iframe");
   const relayAlive = () => Date.now() - ctlAt < 6000 && relayFails < 3;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   function toBlob(url) { const b = atob(url.split(",")[1]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: "image/jpeg" }); }
@@ -162,14 +163,22 @@
       const t0 = Date.now();
       // Im Spiel: Leinwand lesen (schnell). Auf Startseite/Kategorie/Kalender: die Moki-Oberflaeche selbst abbilden
       // (html2canvas, schwerer): deshalb hoechstens alle 2 s und nie mehr als ca. 25 % der Zeit.
-      const inGame = !!document.querySelector("#player iframe");
+      const inGame = isGame();
       try {
-        if (!snapP) snapP = snapshot(inGame, wid).finally(() => { snapP = null; });   // nie mehrere Aufnahmen gleichzeitig
+        // Eine haengende Aufnahme darf nie alles blockieren: jede Aufnahme hat ein hartes Zeitlimit, und beim Wechsel
+        // zwischen Oberflaeche und Spiel wird nicht auf die alte gewartet.
+        if (!snapP || snapMode !== inGame) {
+          snapMode = inGame;
+          const mine = withTimeout(snapshot(inGame, wid), inGame ? 3500 : 8000);
+          snapP = mine; mine.then(() => { if (snapP === mine) snapP = null; }, () => { if (snapP === mine) snapP = null; });
+        }
         const img = await withTimeout(snapP, inGame ? 1500 : 4000);
         if (img && inflight < 3) sendFrame(img);
       } catch (e) {}
       const took = Date.now() - t0;
-      await sleep(Math.max(5, inGame ? 1000 / Math.max(1, rate) - took : Math.max(2000, took * 4) - took));
+      // Pause in kleinen Schritten, damit ein Wechsel (z.B. Spiel gestartet) sofort beachtet wird
+      const wait = Math.max(5, inGame ? 1000 / Math.max(1, rate) - took : Math.max(2000, took * 4) - took), tEnd = Date.now() + wait;
+      while (Date.now() < tEnd && isGame() === inGame && active) await sleep(Math.min(150, Math.max(5, tEnd - Date.now())));
     }
   }
   frameLoop();
