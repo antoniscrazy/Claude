@@ -313,11 +313,11 @@ function watchPage() {
     </div>
     <div id="wbar">
       <div class="grp"><span id="wmode" class="pill">Alle normal</span><button type="button" id="wreset" class="sec" style="display:none">Zurück auf Normal</button></div>
-      <div class="grp"><button type="button" id="wq" class="sw sec" title="Bis zu 4 Bildschirme gleichzeitig, ohne Scrollen">▦ Quad-Ansicht</button><button type="button" id="woff" class="sw sec">Offline-Geräte anzeigen</button><button type="button" id="wlx" class="sw sec">Linux-Geräte einblenden</button></div>
+      <div class="grp"><button type="button" id="wq" class="sw sec" title="Mehrere Bildschirme gleichzeitig wie im Video-Call, du wählst welche">▦ Multi-Ansicht</button><button type="button" id="woff" class="sw sec">Offline-Geräte anzeigen</button><button type="button" id="wlx" class="sw sec">Linux-Geräte einblenden</button></div>
       <div class="grp"><span class="glabel">Neu laden</span><button type="button" id="wrl" class="sec" title="Lädt die Moki-Seite bei allen Geräten neu, die schon die neue Version haben">↻ Alle</button><button type="button" id="wrli" class="sec" title="Nur bei Geräten, die gerade kein Spiel spielen; die anderen laden neu, sobald sie das Spiel verlassen">↻ Nur wer nicht spielt</button></div>
     </div>
     <p class="note">Live-Bilder direkt über Render. Auf Moki steht dazu immer sichtbar: „Anton schaut zu“. <span id="wstat"></span></p>
-    <div id="wquad"><button type="button" id="qx" title="Schließen (Esc)">✕</button><div class="qc"><img alt=""><span class="qn"></span><select class="qs" title="Gerät wählen"></select></div><div class="qc"><img alt=""><span class="qn"></span><select class="qs" title="Gerät wählen"></select></div><div class="qc"><img alt=""><span class="qn"></span><select class="qs" title="Gerät wählen"></select></div><div class="qc"><img alt=""><span class="qn"></span><select class="qs" title="Gerät wählen"></select></div></div>
+    <div id="wquad"><div class="qbar"><button type="button" id="qpick" class="qb">Geräte wählen <i id="qcnt"></i></button><span id="qinfo"></span><button type="button" id="qx" class="qb" title="Schließen (Esc)">✕ Schließen</button><div id="qlist"></div></div><div id="qgrid"></div></div>
     <div id="wbig"><div class="bh"><b id="bname"></b><span id="bfps" class="pill">–</span><label class="mut">Bilder/s <select id="bsel"><option>5</option><option>10</option><option selected>15</option><option>20</option><option>30</option></select></label><button type="button" id="brb" class="sec" style="margin-left:auto">↻ Bild neu</button><button type="button" id="brp" class="sec" style="margin-left:0">⟳ Seite neu</button><button type="button" id="bclose" class="sec" style="margin-left:0">Schließen ✕</button></div><div class="bi"><img id="bimg" alt=""><div class="spin"></div><div class="perr"></div><div class="bn"></div></div></div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mgb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00e5a8"/><stop offset="1" stop-color="#ffd23f"/></linearGradient><linearGradient id="mgr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#ffb35c"/></linearGradient></defs></svg>
     <div id="wcards" class="watchgrid"><p class="mut">Lade…</p></div>
@@ -397,15 +397,31 @@ function watchPage() {
       #wbig .bn .ic{width:84px;height:84px}#wbig .bn .bt{font-size:2.2rem}#wbig .bn .bs{font-size:1rem}
       @keyframes wfl{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
       @keyframes wdt{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-      #wquad{position:fixed;inset:0;z-index:60;background:#000;display:none;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px}
-      #wquad .qc{position:relative;min-width:0;min-height:0;background:#05070c;overflow:hidden}
-      #wquad .qc img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none}
-      #wquad .qn{position:absolute;left:8px;bottom:8px;z-index:2;padding:4px 11px;border-radius:999px;background:#000b;color:#fff;font:700 clamp(.75rem,1.6vw,1.05rem) system-ui,sans-serif;max-width:calc(100% - 60px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-      #wquad .qs{position:absolute;right:6px;top:6px;z-index:2;max-width:42%;font:600 .72rem system-ui,sans-serif;background:#000a;color:#fff;border:1px solid #ffffff30;border-radius:8px;padding:3px 6px;opacity:.55;color-scheme:dark}
-      #wquad .qs:hover,#wquad .qs:focus{opacity:1}
-      #wquad #qx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:auto;padding:4px 12px;border-radius:999px;border:1px solid #ffffff30;background:#000a;color:#fff;font:700 .85rem system-ui,sans-serif;opacity:.55;cursor:pointer}
-      #wquad #qx:hover{opacity:1}
-      #wbig{position:fixed;inset:0;background:#05070c;display:none;flex-direction:column;z-index:50}
+      #wquad{position:fixed;inset:0;z-index:60;background:radial-gradient(1200px 700px at 50% 0,#10183a,#05070c 70%);display:none;flex-direction:column}
+      #wquad .qbar{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 12px;z-index:3}
+      #wquad .qbar #qinfo{flex:1;color:#8e9bc4;font:600 .78rem system-ui,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #wquad .qb{width:auto;font:700 .85rem system-ui,sans-serif;color:#fff;padding:7px 14px;border-radius:999px;border:1px solid #ffffff26;background:#ffffff12;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+      #wquad .qb:hover{background:#ffffff22}
+      #wquad .qb i{font-style:normal;font-size:.72rem;padding:1px 7px;border-radius:999px;background:linear-gradient(90deg,#00e5a8,#ffd23f);color:#04201a}
+      #wquad #qlist{position:absolute;left:12px;top:100%;margin-top:4px;min-width:250px;max-width:min(340px,92vw);max-height:62vh;overflow:auto;padding:8px;border-radius:16px;background:#0d1230f2;border:1px solid #ffffff22;box-shadow:0 18px 50px #000b;display:none}
+      #wquad #qlist.on{display:block}
+      #wquad .qa{display:flex;gap:8px;margin:0 0 6px}#wquad .qa button{flex:1;font:700 .74rem system-ui,sans-serif;color:#cfe;padding:6px;border-radius:9px;border:1px solid #ffffff22;background:#ffffff0d;cursor:pointer}
+      #wquad .qi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;color:#e8ecff;font:600 .88rem system-ui,sans-serif;user-select:none}
+      #wquad .qi:hover{background:#ffffff12}
+      #wquad .qi .bx{flex:none;width:18px;height:18px;border-radius:6px;border:2px solid #ffffff55;display:grid;place-items:center;font-size:.7rem;color:#04201a}
+      #wquad .qi.on .bx{background:linear-gradient(135deg,#00e5a8,#ffd23f);border-color:transparent}
+      #wquad .qi .nm2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      #wquad .qi small{color:#8e9bc4;font-weight:600}
+      #wquad .qe{padding:16px;color:#8e9bc4;font:600 .85rem system-ui,sans-serif;text-align:center}
+      #qgrid{flex:1;min-height:0;display:grid;gap:8px;padding:0 10px 10px;justify-content:center;align-content:center}
+      #qgrid .qt{position:relative;min-width:0;min-height:0;border-radius:14px;overflow:hidden;background:#06080e;border:1px solid #ffffff1a;box-shadow:0 8px 24px #0008;cursor:zoom-in;transition:border-color .2s}
+      #qgrid .qt:hover{border-color:#00e5a8aa}
+      #qgrid .qt img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none}
+      #qgrid .qt .qw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8e9bc4;font:600 .8rem system-ui,sans-serif}
+      #qgrid .qt .qn{position:absolute;left:8px;bottom:8px;z-index:2;max-width:calc(100% - 16px);padding:3px 10px;border-radius:999px;background:#000c;color:#fff;font:700 clamp(.66rem,1.1vw,.9rem) system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      #qgrid .qt .qn b{font-weight:800;margin-left:6px;color:#00e5a8}
+      #qgrid .qt.off{opacity:.45;filter:grayscale(.8)}
+      #wbig{position:fixed;inset:0;background:#05070c;display:none;flex-direction:column;z-index:70}
       #wbig .bh{display:flex;gap:12px;align-items:center;padding:12px 16px;flex-wrap:wrap;background:linear-gradient(#000c,#0000);position:relative;z-index:6}
       #wbig .bh b{font-size:1rem}#wbig .bh button{width:auto;margin-left:auto;padding:8px 14px}
       #wbig .bi{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
@@ -495,43 +511,69 @@ function watchPage() {
         if (age > (g ? 6000 : 12000) && (g || age < 1e9 || (d.online !== false))) return 'Seit ' + (age > 1e8 ? 'dem Start' : Math.round(age / 1000) + ' s') + ' kommt kein Bild an.';
         return '';
       }
-      // ---------- Quad-Ansicht: bis zu 4 Geraete gleichzeitig, nur Name und Bilder/s ----------
-      var quad = document.getElementById('wquad'), qopen = false, qsel = [null, null, null, null], qcells = [].slice.call(quad.querySelectorAll('.qc')), qkey = '';
-      function qOnline(){
-        var ids = Object.keys(cards).filter(function(id){ return cards[id]._d.online !== false; });
-        ids.sort(function(a, b){ var ga = (cards[a]._d.page || '').indexOf('Spielt') === 0 ? 0 : 1, gb = (cards[b]._d.page || '').indexOf('Spielt') === 0 ? 0 : 1; return ga - gb; });
+      // ---------- Multi-Ansicht (wie ein Video-Call): beliebig viele Geraete, je mehr, desto kleiner; Auswahl frei, nur Name und Bilder/s ----------
+      var quad = document.getElementById('wquad'), qgrid = document.getElementById('qgrid'), qlist = document.getElementById('qlist'), qopen = false, qsel = {}, qt = {}, qkey = '', qls = 'moki-quad-sel';
+      try { var sv = JSON.parse(localStorage.getItem(qls) || 'null'); if (sv && typeof sv === 'object') qsel = sv; } catch (e) {}
+      function qSave(){ try { localStorage.setItem(qls, JSON.stringify(qsel)); } catch (e) {} }
+      function qDevs(){
+        var ids = Object.keys(cards);
+        ids.sort(function(a, b){ var da = cards[a]._d, db = cards[b]._d, oa = da.online === false ? 1 : 0, ob = db.online === false ? 1 : 0; if (oa !== ob) return oa - ob; var ga = (da.page || '').indexOf('Spielt') === 0 ? 0 : 1, gb = (db.page || '').indexOf('Spielt') === 0 ? 0 : 1; if (ga !== gb) return ga - gb; return nameOf(da).localeCompare(nameOf(db)); });
         return ids;
       }
-      function qUpdate(){
-        var ds = qOnline(), key = ds.join(',');
-        qsel = qsel.map(function(id){ return id && ds.indexOf(id) >= 0 ? id : null; });
-        for (var i = 0; i < 4; i++) if (!qsel[i]) { var f = ds.filter(function(d){ return qsel.indexOf(d) < 0; })[0]; if (f) qsel[i] = f; }
-        qcells.forEach(function(c, i){
-          var id = qsel[i], sel = c.querySelector('.qs'), im = c.querySelector('img'), nm = c.querySelector('.qn');
-          if (key !== qkey || sel._v !== key) {
-            sel.innerHTML = '<option value="">–</option>' + ds.map(function(d){ return '<option value="' + d + '">' + nameOf(cards[d]._d).replace(/[<>&"]/g, '') + '</option>'; }).join('');
-            sel._v = key;
-          }
-          sel.value = id || '';
-          if (c._id !== id) {
-            c._id = id; im.style.display = 'none'; im.removeAttribute('src');
-            var src = id && cards[id].querySelector('.pv img'); if (src && src.src) { setImg(im, src.src, id); im.style.display = 'block'; }
-          }
-          nm.textContent = id ? nameOf(cards[id]._d) + ' · ' + (fpsNow[id] || 0) + ' Bilder/s' : 'Kein Gerät';
-          nm.style.opacity = id ? 1 : .5;
-        });
-        qkey = key;
+      function qChosen(ds){ return ds.filter(function(id){ return qsel[id] === 1 && cards[id]._d.online !== false; }); }
+      function qLayout(n){      // Spalten so waehlen, dass die Kacheln (16:10) moeglichst gross werden
+        var W = qgrid.clientWidth - 20, H = qgrid.clientHeight - 10, best = 1, bs = 0;
+        for (var c = 1; c <= n; c++) { var r = Math.ceil(n / c), w = (W - 8 * (c - 1)) / c, h = (H - 8 * (r - 1)) / r, sz = Math.min(w, h * 1.6); if (sz > bs) { bs = sz; best = c; } }
+        var rows = Math.ceil(n / best), tw = Math.floor(Math.min((W - 8 * (best - 1)) / best, ((H - 8 * (rows - 1)) / rows) * 1.6));
+        qgrid.style.gridTemplateColumns = 'repeat(' + best + ',' + Math.max(60, tw) + 'px)';
+        qgrid.style.gridAutoRows = Math.max(40, Math.floor(tw / 1.6)) + 'px';
       }
-      qcells.forEach(function(c, i){ c.querySelector('.qs').onchange = function(){ var v = this.value || null; if (v) for (var j = 0; j < 4; j++) if (qsel[j] === v && j !== i) qsel[j] = qsel[i]; qsel[i] = v; qUpdate(); }; });
+      function qUpdate(){
+        var ds = qDevs(), key = ds.map(function(id){ return id + (qsel[id] ? '+' : '-') + (cards[id]._d.online === false ? 'o' : '') + nameOf(cards[id]._d); }).join('|');
+        var on = qChosen(ds);
+        if (key !== qkey) {
+          qkey = key;
+          qlist.innerHTML = '<div class="qa"><button type="button" data-a="all">Alle</button><button type="button" data-a="none">Keine</button></div>' + (ds.length ? ds.map(function(id){ var d = cards[id]._d, off = d.online === false;
+            return '<div class="qi' + (qsel[id] ? ' on' : '') + '" data-id="' + id + '"><span class="bx">' + (qsel[id] ? '✓' : '') + '</span><span class="nm2">' + nameOf(d).replace(/[<>&"]/g, '') + '</span><small>' + (off ? 'offline' : (d.game ? d.game.replace(/[<>&"]/g, '') : '')) + '</small></div>'; }).join('') : '<div class="qe">Keine Geräte</div>');
+          document.getElementById('qcnt').textContent = on.length;
+        }
+        // Kacheln anlegen/entfernen
+        Object.keys(qt).forEach(function(id){ if (on.indexOf(id) < 0) { qt[id].remove(); delete qt[id]; } });
+        on.forEach(function(id){
+          if (!qt[id]) {
+            var t = document.createElement('div'); t.className = 'qt'; t.innerHTML = '<div class="qw">Warte auf Bild …</div><img alt=""><span class="qn"></span>'; t.onclick = function(){ openBig(id); };
+            var src = cards[id].querySelector('.pv img'); if (src && src.src) { var im0 = t.querySelector('img'); setImg(im0, src.src, id); im0.style.display = 'block'; t.querySelector('.qw').style.display = 'none'; }
+            qt[id] = t;
+          }
+          var nm = qt[id].querySelector('.qn'), txt = nameOf(cards[id]._d), fp = fpsNow[id] || 0;
+          nm.innerHTML = ''; nm.appendChild(document.createTextNode(txt)); var b = document.createElement('b'); b.textContent = fp + ' B/s'; nm.appendChild(b);
+        });
+        // Reihenfolge wie in der Liste
+        on.forEach(function(id, i){ if (qgrid.children[i] !== qt[id]) qgrid.insertBefore(qt[id], qgrid.children[i] || null); });
+        qLayout(Math.max(1, on.length));
+        document.getElementById('qinfo').textContent = on.length ? '' : 'Wähle oben Geräte aus';
+      }
+      qlist.onclick = function(e){
+        e.stopPropagation();   // sonst schliesst der Klick-Handler der Ansicht die Liste, weil der angeklickte Knopf beim Neuaufbau schon weg ist
+        var a = e.target.closest && e.target.closest('[data-a]'), it = e.target.closest && e.target.closest('.qi');
+        if (a) { qDevs().forEach(function(id){ if (a.getAttribute('data-a') === 'all') qsel[id] = 1; else delete qsel[id]; }); }
+        else if (it) { var id = it.getAttribute('data-id'); if (qsel[id]) delete qsel[id]; else qsel[id] = 1; }
+        else return;
+        qSave(); qkey = ''; qUpdate();
+      };
+      document.getElementById('qpick').onclick = function(e){ e.stopPropagation(); qlist.classList.toggle('on'); };
+      quad.addEventListener('click', function(e){ if (!qlist.contains(e.target) && e.target.id !== 'qpick' && !e.target.closest('#qpick')) qlist.classList.remove('on'); });
       function qOpen(){
-        qopen = true; quad.style.display = 'grid'; qkey = ''; qsel = [null, null, null, null]; qcells.forEach(function(c){ c._id = null; });
+        qopen = true; quad.style.display = 'flex'; qkey = '';
+        if (!Object.keys(qsel).length) qDevs().forEach(function(id){ if (cards[id]._d.online !== false) qsel[id] = 1; });   // erster Start: alle, die online sind
         if (st.focus) ctl('', 10);       // Fokus aus: sonst pausieren alle anderen Geraete
         qUpdate();
       }
-      function qClose(){ qopen = false; quad.style.display = 'none'; }
+      function qClose(){ qopen = false; quad.style.display = 'none'; qlist.classList.remove('on'); Object.keys(qt).forEach(function(id){ qt[id].remove(); delete qt[id]; }); }
       document.getElementById('wq').onclick = qOpen;
       document.getElementById('qx').onclick = qClose;
-      addEventListener('keydown', function(e){ if (e.key === 'Escape' && qopen) qClose(); });
+      addEventListener('resize', function(){ if (qopen) qUpdate(); });
+      addEventListener('keydown', function(e){ if (e.key === 'Escape' && qopen && !bigId) { if (qlist.classList.contains('on')) qlist.classList.remove('on'); else qClose(); } });
       function openBig(id){
         var c = cards[id]; if (!c) return;
         prev = { focus: st.focus, fps: st.fps };
@@ -719,7 +761,7 @@ function watchPage() {
           var f; try { f = JSON.parse(m.data); } catch (e) { return; }
           last[f.id] = Date.now(); cnt[f.id] = (cnt[f.id] || 0) + 1;
           if (f.id === bigId) { setImg(bimg, f.img, f.id); bigLast = Date.now(); bigCnt++; }
-          if (qopen) for (var qi = 0; qi < 4; qi++) if (qsel[qi] === f.id) { var qim = qcells[qi].querySelector('img'); setImg(qim, f.img, f.id); qim.style.display = 'block'; }
+          if (qopen && qt[f.id]) { var qim = qt[f.id].querySelector('img'); setImg(qim, f.img, f.id); qim.style.display = 'block'; var qw = qt[f.id].querySelector('.qw'); if (qw) qw.style.display = 'none'; }
           var c = cards[f.id]; if (!c) return;
           var pv = c.querySelector('.pv'), im = pv.querySelector('img');
           if (!im) { im = document.createElement('img'); im.alt = ''; pv.replaceChild(im, pv.querySelector('.ph')); }
