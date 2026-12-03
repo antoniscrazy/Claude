@@ -6389,10 +6389,10 @@ svg[data-scene=offline] .mg-rn{display:none}
   // ---------- Veraltete Version: Popup, das nicht weggeht ----------
   // BUILD wird beim Bauen eingesetzt. Jedes Geraet meldet seine Version beim Relay; der Dienst merkt sich die hoechste und
   // sagt sie allen weiter. Ist die eigene aelter, kommt ein Vollbild-Hinweis ohne Schliessen-Knopf.
-  const BUILD = +"1796306614" || 0;
+  const BUILD = +"1796328103" || 0;
   let outdated = false;
   function onVer(lv) {
-    if (outdated || !BUILD || !(lv > BUILD) || !document.body) return;
+    if (outdated || !BUILD || !(lv > BUILD + 900) || !document.body) return;
     outdated = true;
     const o = document.createElement("div"); o.id = "moki-outdated";
     o.style.cssText = "position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(6,8,22,.94);font-family:system-ui,sans-serif;color:#f3f5ff";
