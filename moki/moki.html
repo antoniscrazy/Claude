@@ -4558,6 +4558,14 @@ svg[data-scene=offline] .mg-rn{display:none}
     return { page: "Startseite", game: "" };
   }
 
+  // "Tab im Hintergrund" nur melden, wenn die Seite wirklich nicht mehr gezeichnet wird. document.hidden ist auf manchen Geraeten
+  // (iPad/Safari, Split View, Uebergaenge) kurzzeitig faelschlich true, obwohl die Seite sichtbar ist. In einem echten
+  // Hintergrund-Tab laeuft requestAnimationFrame nicht: dort bleibt der Herzschlag aus.
+  let lastRaf = Date.now();
+  const beat = () => { try { requestAnimationFrame(() => { lastRaf = Date.now(); }); } catch (e) {} };
+  setInterval(beat, 1000); beat();
+  const isBg = () => document.hidden && Date.now() - lastRaf > 2500;
+
   // ---------- Bild der Moki-Oberflaeche (ohne Spiel-Iframes) ----------
   let h2cP = null;
   function loadH2C() {
@@ -4596,7 +4604,7 @@ svg[data-scene=offline] .mg-rn{display:none}
     } catch (e) {}
     if (gameOnly) return null;
     return loadH2C().then(h2c => {
-      if (!h2c || document.hidden) return null;
+      if (!h2c || isBg()) return null;
       // nur der sichtbare Ausschnitt (sonst nimmt html2canvas die ganze, oft sehr lange Seite)
       return h2c(document.body, { logging: false, backgroundColor: "#15121f", scale: Math.max(.08, (maxW > 420 ? Math.min(maxW, 1280) : 420) / innerWidth), x: scrollX, y: scrollY, width: innerWidth, height: innerHeight, windowWidth: innerWidth, windowHeight: innerHeight, useCORS: false, allowTaint: false, imageTimeout: 2500, ignoreElements: el => el.tagName === "IFRAME" || el.id === "watch-banner" })
         .then(cv => { try { return cv.toDataURL("image/jpeg", .45); } catch (e) { return null; } })
@@ -4630,7 +4638,7 @@ svg[data-scene=offline] .mg-rn{display:none}
   // ---------- Veraltete Version: Popup, das nicht weggeht ----------
   // BUILD wird beim Bauen eingesetzt. Jedes Geraet meldet seine Version beim Relay; der Dienst merkt sich die hoechste und
   // sagt sie allen weiter. Ist die eigene aelter, kommt ein Vollbild-Hinweis ohne Schliessen-Knopf.
-  const BUILD = +"1796287534" || 0;
+  const BUILD = +"1796294315" || 0;
   let outdated = false;
   function onVer(lv) {
     if (outdated || !BUILD || !(lv > BUILD) || !document.body) return;
@@ -4694,7 +4702,7 @@ svg[data-scene=offline] .mg-rn{display:none}
       if (Date.now() - ctlAt > 1500 || (rate <= 0 && Date.now() - ctlAt > 700)) await pollCtl();
       if (relayFails >= 3) capErr = "relay"; else if (capErr === "relay") capErr = "";
       if (relayFails >= 5) { await sleep(6000); relayFails = 3; await pollCtl(); continue; }   // Relay weg: Rueckfall auf Datenbank
-      if (document.hidden || rate <= 0) { await sleep(rate <= 0 ? 400 : 500); continue; }      // pausiert: nichts aufnehmen, nichts senden
+      if (isBg() || rate <= 0) { await sleep(rate <= 0 ? 400 : 500); continue; }      // pausiert: nichts aufnehmen, nichts senden
       const t0 = Date.now();
       // Im Spiel: Leinwand lesen (schnell). Auf Startseite/Kategorie/Kalender: die Moki-Oberflaeche selbst abbilden
       // (html2canvas, schwerer): deshalb hoechstens alle 2 s und nie mehr als ca. 25 % der Zeit.
@@ -4733,7 +4741,7 @@ svg[data-scene=offline] .mg-rn{display:none}
   function report() {
     if (!active) return;
     // Tab im Hintergrund: weiter melden (sonst wirkt der Spieler "weg"), nur ohne Bild.
-    if (document.hidden) { const c = current(); push({ page: c.page + " (Tab im Hintergrund)", game: c.game }, null); return; }
+    if (isBg()) { const c = current(); push({ page: c.page + " (Tab im Hintergrund)", game: c.game }, null); return; }
     const c = current();
     // Text-Meldung geht immer sofort raus, unabhaengig vom Bild (haengt ein Bild, bleibt die Anzeige trotzdem aktuell).
     if (busy && Date.now() - busy < 12000) { push(c, null); return; }
