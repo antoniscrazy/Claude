@@ -429,6 +429,8 @@ function watchPage() {
       @media (max-width:640px){#wbar .grp+.grp{padding-left:0;border-left:0}.kp .back{margin-left:0}.watchgrid{grid-template-columns:1fr}}
     </style>
     <script>(function(){
+      // Die Seite animiert <main> (transform bleibt danach stehen): dann waere "fixed" relativ zu <main> und das Vollbild sitzt zu tief. Darum direkt an <body> haengen.
+      ['wbig', 'wchat', 'wtoast'].forEach(function(i){ var e = document.getElementById(i); if (e && e.parentNode !== document.body) document.body.appendChild(e); });
       var big = document.getElementById('wbig'), bimg = document.getElementById('bimg'), bspin = big.querySelector('.spin'), bname = document.getElementById('bname'), bfps = document.getElementById('bfps'), bsel = document.getElementById('bsel');
       var box = document.getElementById('wcards'), stat = document.getElementById('wstat'), wmode = document.getElementById('wmode'), wload = document.getElementById('wload'), wreset = document.getElementById('wreset');
       var showLx = false, showOff = false, adminDown = false, sseDown = false, lastList = [], fails = 0, cards = {}, last = {}, cnt = {}, fpsNow = {}, st = { focus: '', fps: 10, level: 0 }, bigId = '', prev = null, bigLast = 0, bigCnt = 0;
