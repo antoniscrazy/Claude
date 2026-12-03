@@ -40,7 +40,7 @@ const CATLABEL = { Alle: "Alle", __fav: "Favoriten", __cre: "Kreationen" };
 // ---- Kreationen (Spiele aus dem Studio). Wird von creations.js befüllt. ----
 const CRE = window.MOKI_CRE = { list: [], loaded: false, error: false };
 const studioUrl = () => (window.MOKI_CFG && window.MOKI_CFG.studioUrl) || "studio.html";
-const creTile = c => `<a class="tile cre" href="#/spiel/${esc(c.slug)}" data-cre="${esc(c.slug)}" aria-label="${esc(c.title)} von ${esc(c.creator)}" title="${esc(c.title)} von ${esc(c.creator)}">${c.icon ? `<img src="${esc(c.icon)}" alt="" loading="lazy">` : ""}<span class="name">${esc(c.title)}<small class="by">von ${esc(c.creator)}</small></span></a>`;
+const creTile = c => `<a class="tile cre" href="#/spiel/${esc(c.slug)}" data-cre="${esc(c.slug)}" aria-label="${esc(c.title)} von ${esc(c.creator)}" title="${esc(c.title)} von ${esc(c.creator)}">${c.icon ? `<img src="${esc(c.icon)}" alt="" loading="lazy" decoding="async">` : ""}<span class="name">${esc(c.title)}<small class="by">von ${esc(c.creator)}</small></span></a>`;
 const studioTile = () => `<a class="tile studio" href="${esc(studioUrl())}" aria-label="Im Studio ein eigenes Spiel bauen"><span class="stin">${icon("plus")}<b>Dein Spiel</b><small>Im Studio bauen</small></span></a>`;
 
 // ---- Favoriten und "Zuletzt gespielt" (nur in diesem Browser gespeichert) ----
@@ -65,7 +65,7 @@ const shareBtn = g => `<span class="shr" role="button" tabindex="0" data-share="
 let category = "Alle";
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const tile = g => `<a class="tile${g.wide ? " wide" : ""}" href="${g.url}" data-id="${g.id}" aria-label="${esc(g.title)}" title="${esc(g.title)}" style="background:linear-gradient(135deg,${g.colors[0]},${g.colors[1]})">${g.image ? `<img src="${g.image}" alt="" loading="lazy">` : `<span class="em">${g.emoji}</span>`}<span class="name">${esc(g.title)}</span>${isNew(g) ? `<span class="new">NEU</span>` : ""}${g.admin ? `<span class="xbadge adm" title="Nur für Admins sichtbar">🔒 Admin</span>` : g.xmas ? `<span class="xbadge" title="Aus dem Adventskalender">🎄 Advent</span>` : ""}${g.category ? favBtn(g) + shareBtn(g) : ""}</a>`;
+const tile = g => `<a class="tile${g.wide ? " wide" : ""}" href="${g.url}" data-id="${g.id}" aria-label="${esc(g.title)}" title="${esc(g.title)}" style="background:linear-gradient(135deg,${g.colors[0]},${g.colors[1]})">${g.image ? `<img src="${g.image}" alt="" loading="lazy" decoding="async">` : `<span class="em">${g.emoji}</span>`}<span class="name">${esc(g.title)}</span>${isNew(g) ? `<span class="new">NEU</span>` : ""}${g.admin ? `<span class="xbadge adm" title="Nur für Admins sichtbar">🔒 Admin</span>` : g.xmas ? `<span class="xbadge" title="Aus dem Adventskalender">🎄 Advent</span>` : ""}${g.category ? favBtn(g) + shareBtn(g) : ""}</a>`;
 
 // ---- Spiel des Tages: wechselt jeden Tag um Mitternacht (deutsche Zeit), für alle gleich ----
 function berlinDay() {
@@ -167,7 +167,8 @@ document.addEventListener("click", e => {
   if (b) { category = b.dataset.cat; home(); window.scrollTo(0, 0); }
 });
 
-search.addEventListener("input", home);
+let qT = 0; search.addEventListener("input", () => { clearTimeout(qT); qT = setTimeout(home, 140); });   // nicht bei jedem Tastendruck alles neu bauen
+{ const mq = matchMedia("(max-width:900px)"), ph = () => { search.placeholder = mq.matches ? "Suchen…" : "Spiele suchen…"; }; ph(); (mq.addEventListener ? mq.addEventListener("change", ph) : mq.addListener(ph)); }
 document.title = "Moki – Spiele";
 
 // Popup-Warnung vor Spielen mit "warning" in games.js

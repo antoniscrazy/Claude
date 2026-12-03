@@ -341,10 +341,11 @@
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const cv = document.createElement("canvas"); cv.id = "xm-snow"; cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv);
     const x = cv.getContext("2d"); let W = 0, H = 0, flakes = [];
-    const resize = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; const n = Math.round(Math.min(150, W / 9)); flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.6, v: 20 + Math.random() * 50, p: Math.random() * 6.28, a: .35 + Math.random() * .55 })); };
+    const resize = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; const n = Math.round(Math.min(W < 700 ? 60 : 130, W / 9)); flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.6, v: 20 + Math.random() * 50, p: Math.random() * 6.28, a: .35 + Math.random() * .55 })); };
     resize(); addEventListener("resize", resize);
     let last = performance.now();
     (function frame(now) {
+      if (document.getElementById("player") || document.hidden) { last = now; setTimeout(() => requestAnimationFrame(frame), 300); return; }   // Spiel laeuft: Schnee ruht
       const dt = Math.min((now - last) / 1000, .1); last = now; x.clearRect(0, 0, W, H);
       for (const f of flakes) { f.y += f.v * dt * (.6 + f.r / 3); f.x += Math.sin(now / 1500 + f.p) * 18 * dt; if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; } if (f.x > W + 6) f.x = -6; if (f.x < -6) f.x = W + 6; x.globalAlpha = f.a; x.fillStyle = "#fff"; x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7); x.fill(); }
       requestAnimationFrame(frame);

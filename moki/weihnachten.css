@@ -1,6 +1,6 @@
 /* Moki Weihnachten: Winter-Design, Adventskalender, Lichterkette, Schnee. Wird nur in moki_weinachten.html eingebettet (build.py). */
 :root{--bg:#070d22;--panel:#101a3f;--panel2:#18285c;--muted:#b4bde6;--accent:#f6c667;--accent2:#e8505b;--xm-red:#d93a49;--xm-pine:#1d7a52;--xm-gold:#f6c667;--xm-ice:#e6f4ff}
-body{background:radial-gradient(1200px 600px at 80% -10%,#2b40a066,transparent 60%),radial-gradient(900px 520px at -10% 30%,#1d7a5233,transparent 60%),radial-gradient(700px 320px at 50% 112%,#d93a4930,transparent 70%),var(--bg);background-attachment:fixed}
+:root{--bgimg:radial-gradient(1200px 600px at 80% -10%,#2b40a066,transparent 60%),radial-gradient(900px 520px at -10% 30%,#1d7a5233,transparent 60%),radial-gradient(700px 320px at 50% 112%,#d93a4930,transparent 70%)}
 header{padding-top:26px;background:rgba(7,13,34,.88);border-bottom:1px solid #f6c66722}
 .search input:focus{border-color:var(--xm-gold)}
 .cat.on{background:linear-gradient(90deg,#f6c667,#e8a35a);color:#2b1a00}
