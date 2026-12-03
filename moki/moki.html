@@ -2401,7 +2401,7 @@ function mokiCanvasPatch(w) {
         if (!h2c) return null;
         try {
           return h2c(w.document.body, { logging: false, backgroundColor: "#111", scale: Math.max(.08, (maxW > 420 ? Math.min(maxW, 1280) : 420) / w.innerWidth), x: w.scrollX, y: w.scrollY, width: w.innerWidth, height: w.innerHeight, windowWidth: w.innerWidth, windowHeight: w.innerHeight, useCORS: true, ignoreElements: function (el) { return el.tagName === "IFRAME"; } })
-            .then(function (cv) { try { return cv.toDataURL("image/jpeg", .5); } catch (e) { return null; } });
+            .then(function (cv) { try { return blank(cv) ? null : cv.toDataURL("image/jpeg", .5); } catch (e) { return null; } });   // einfarbiges Bild (z.B. Spiel-Menue, das html2canvas nicht abbilden kann) lieber gar nicht senden
         } catch (e) { return null; }
       }).catch(function () { return null; });
       });
@@ -4630,7 +4630,7 @@ svg[data-scene=offline] .mg-rn{display:none}
   // ---------- Veraltete Version: Popup, das nicht weggeht ----------
   // BUILD wird beim Bauen eingesetzt. Jedes Geraet meldet seine Version beim Relay; der Dienst merkt sich die hoechste und
   // sagt sie allen weiter. Ist die eigene aelter, kommt ein Vollbild-Hinweis ohne Schliessen-Knopf.
-  const BUILD = +"1796286707" || 0;
+  const BUILD = +"1796287534" || 0;
   let outdated = false;
   function onVer(lv) {
     if (outdated || !BUILD || !(lv > BUILD) || !document.body) return;
