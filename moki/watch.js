@@ -145,7 +145,7 @@
   const BUILD = +"__BUILD__" || 0;
   let outdated = false;
   function onVer(lv) {
-    if (outdated || !BUILD || !(lv > BUILD + 900) || !document.body) return;
+    if (outdated || !BUILD || !(lv > BUILD) || !document.body) return;
     outdated = true;
     const o = document.createElement("div"); o.id = "moki-outdated";
     o.style.cssText = "position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(6,8,22,.94);font-family:system-ui,sans-serif;color:#f3f5ff";
