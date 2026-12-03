@@ -2564,7 +2564,14 @@ function mokiCanvasPatch(w) {
   // dazu gefuehrt, dass Spiele ihren WebGL-Kontext nicht bekamen: "GLctx undefined"). Stattdessen wird die Leinwand
   // direkt nach dem Zeichnen eines Bildes gelesen (innerhalb von requestAnimationFrame ist der Inhalt noch da).
   var want = 0, wantW = 0, waiters = [];
-  function grab() { var out = mokiFromCanvas(wantW), ws = waiters; waiters = []; ws.forEach(function (r) { r(out); }); }
+  // Nur lesen, wenn die Leinwand wirklich gezeichnet ist. Ein Spiel hat oft mehrere rAF-Funktionen pro Bild; liegt die Lesung
+  // vor der Zeichen-Funktion, ist der WebGL-Inhalt noch leer (schwarz). Dann beim naechsten Aufruf nochmal versuchen.
+  var tries = 0;
+  function grab() {
+    var out = mokiFromCanvas(wantW);
+    if (!out && waiters.length && ++tries < 40) { want = 1; return; }
+    tries = 0; var ws = waiters; waiters = []; ws.forEach(function (r) { r(out); });
+  }
   try {
     var raf0 = w.requestAnimationFrame;
     if (raf0 && !raf0.__moki) {
@@ -2605,7 +2612,8 @@ function mokiCanvasPatch(w) {
   function blank(cv) {   // grob pruefen, ob die Leinwand faktisch leer ist (nur eine Farbe)
     try {
       var d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data, first = d[0] + "," + d[1] + "," + d[2];
-      for (var i = 4; i < d.length; i += 24) { if ((d[i] + "," + d[i + 1] + "," + d[i + 2]) !== first) return false; }
+      var mx = 0;
+      for (var i = 0; i < d.length; i += 24) { if ((d[i] + "," + d[i + 1] + "," + d[i + 2]) !== first) return false; if (d[i] + d[i + 1] + d[i + 2] > mx) mx = d[i] + d[i + 1] + d[i + 2]; }
       return true;
     } catch (e) { return false; }
   }
@@ -2627,9 +2635,11 @@ function mokiCanvasPatch(w) {
       return new Promise(function (res) {
         if (!allCanvases().length) return res(null);          // kein Canvas-Spiel: gleich die andere Methode
         wantW = maxW; want = 1; waiters.push(res);
-        setTimeout(function () { var i = waiters.indexOf(res); if (i >= 0) { waiters.splice(i, 1); if (!waiters.length) want = 0; res(null); } }, 400);
+        setTimeout(function () { var i = waiters.indexOf(res); if (i >= 0) { waiters.splice(i, 1); if (!waiters.length) { want = 0; tries = 0; } res(null); } }, 900);
       }).then(function (byCanvas) {
       if (byCanvas) return byCanvas;
+      // Es gibt eine echte Spiel-Leinwand, sie liess sich nur gerade nicht lesen: nichts senden (html2canvas bildet WebGL nur als Schwarzbild ab)
+      try { if (allCanvases().some(function (c) { return c.width >= 200 && c.height >= 150; })) return null; } catch (e) {}
       return mokiLoadH2C().then(function (h2c) {
         if (!h2c) return null;
         try {
@@ -6171,7 +6181,7 @@ svg[data-scene=offline] .mg-rn{display:none}
   // ---------- Veraltete Version: Popup, das nicht weggeht ----------
   // BUILD wird beim Bauen eingesetzt. Jedes Geraet meldet seine Version beim Relay; der Dienst merkt sich die hoechste und
   // sagt sie allen weiter. Ist die eigene aelter, kommt ein Vollbild-Hinweis ohne Schliessen-Knopf.
-  const BUILD = +"1796285210" || 0;
+  const BUILD = +"1796285748" || 0;
   let outdated = false;
   function onVer(lv) {
     if (outdated || !BUILD || !(lv > BUILD) || !document.body) return;
