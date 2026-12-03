@@ -16,30 +16,38 @@
   // ---------- Inhalt: pro Tuerchen ein Spiel, ein Gruss, ein Schmuckstueck ----------
   const DAYS = [
     { g: "blumgi-ball", o: "⭐", t: "Los geht's!", s: "Heute startet dein Moki-Advent: jeden Tag ein Türchen, ein Spiel und ein Schmuckstück für deinen Baum." },
-    { g: "blumgi-merge", o: "🍪", t: "Plätzchen-Zeit", s: "Passend zur Backzeit: Heute wird gemischt und verschmolzen. Plätzchen gibt es bestimmt auch noch." },
+    { g: "blumgi-merge", o: "🍪", t: "Plätzchen-Zeit", s: "Passend zur Backzeit: Heute gibt es ein neues Spiel. Plätzchen gibt es bestimmt auch noch." },
     { g: "blumgi-paintball", o: "☕", t: "Heißer Kakao", s: "Tipp für heute: Kakao kochen, Marshmallows rein und dann in Ruhe zocken. Mit Sahne ist es noch besser." },
     { g: "blumgi-soccer", o: "🌸", t: "Barbaratag", s: "Heute ist Barbaratag. Der Brauch: Kirschzweige schneiden, die bis Weihnachten blühen sollen." },
-    { g: "dino-bros", o: "🦌", t: "Rentier-Fakt", s: "Rentiere sind die einzigen Hirsche, bei denen auch die Weibchen ein Geweih tragen. Dein heutiges Spiel ist urzeitlicher." },
-    { g: "gobble", o: "🎅", t: "Nikolaustag", s: "Stiefel raus! Heute ist Nikolaustag, und dein Türchen hat einen Happen für dich." },
-    { g: "hexellent", o: "☃️", t: "Schnee-Witz", s: "Was sagt ein Schneemann zum anderen? „Riechst du auch Karotten?“ Heute knobelst du mit Sechsecken." },
-    { g: "idle-cowshed", o: "💡", t: "Lichterglanz", s: "Hast du heute schon Lichterketten gesehen? Moki hat dir eine übers Fenster gehängt. Und im Stall wird gearbeitet." },
-    { g: "free-rider-jumps", o: "🎪", t: "Weihnachtsmarkt-Gefühl", s: "Gebrannte Mandeln, Gedränge, volle Straßen. Heute geht es dagegen auf zwei Rädern durch die Lüfte." },
-    { g: "dune", o: "🧩", t: "Zehn Türchen offen", s: "Zehn Türchen sind auf. Heute geht es in die Wüste. Zum Aufwärmen passend zum Winter." },
-    { g: "drift-boss", o: "🔔", t: "Zahlenzauber", s: "Elf Türchen sind offen und heute wird gedriftet. Ein Fehler in der Kurve, und du fliegst raus." },
-    { g: "monster-match", o: "🎁", t: "Halbzeit!", s: "Halbzeit im Advent! Heute darfst du Monster suchen und Paare finden. Ruhig kombinieren." },
-    { g: "moto-trap", o: "❄️", t: "Schwung holen", s: "Draußen ist es glatt, drinnen darfst du Gas geben. Heute zählt jede Kurve." },
-    { g: "slime-dunk", o: "🍔", t: "Schleim-Treffer", s: "Auch Weihnachtsmänner brauchen Bewegung. Heute geht es mit Schleim auf den Korb." },
-    { g: "stack", o: "🧶", t: "Stapelzeit", s: "Geschenke stapelt man am besten in der richtigen Reihenfolge. Heute übst du das mit Blöcken." },
-    { g: "stick-fighter", o: "🔷", t: "Winterkampf", s: "Schneeflocken haben sechs Ecken, Strichmännchen haben null. Heute wird trotzdem gekämpft." },
-    { g: "stickman-merge", o: "🌱", t: "Truppenverstärkung", s: "Zusammen ist man stärker. Heute verschmilzt du Strichmännchen zu einer ganzen Armee." },
-    { g: "going-balls", o: "🔴", t: "Kugeln!", s: "Weihnachtskugeln rollen eigentlich nur vom Baum. Heute rollst du selbst eine, und zwar über gefährliche Bahnen." },
-    { g: "crazycars", o: "🛷", t: "Winterfahrt", s: "Draußen ist es glatt. Drinnen darfst du Gas geben, so wild du willst." },
-    { g: "breakout-game", o: "🐦", t: "Stress abbauen", s: "Noch vier Tage. Gegen Vorfreude-Stress hilft: Bälle prellen lassen und Steine zerlegen." },
-    { g: "rooftop-snipers", o: "🕯️", t: "Längste Nacht", s: "Um den 21. Dezember ist die längste Nacht des Jahres. Perfekt für eine ruhige Hand und die Dächer im Mondlicht." },
-    { g: "supercold", o: "🧣", t: "Vorfreude", s: "Nur noch zwei Nächte. Heute heißt es: ruhig bleiben, denn die Zeit läuft nur, wenn du dich bewegst." },
-    { g: "blastar", o: "🍬", t: "Letzte Besorgungen", s: "Alles eingepackt? Dann ab ins All: Heute gibt es einen Retro-Klassiker zum Abschalten." },
+    { g: "dino-bros", o: "🦌", t: "Rentier-Fakt", s: "Rentiere sind die einzigen Hirsche, bei denen auch die Weibchen ein Geweih tragen. Dein heutiges Spiel wartet schon." },
+    { g: "gobble", o: "🎅", t: "Nikolaustag", s: "Stiefel raus! Heute ist Nikolaustag, und dein Türchen hat ein Spiel für dich." },
+    { g: "hexellent", o: "☃️", t: "Schnee-Witz", s: "Was sagt ein Schneemann zum anderen? „Riechst du auch Karotten?“ Heute wartet ein neues Spiel auf dich." },
+    { g: "idle-cowshed", o: "💡", t: "Lichterglanz", s: "Hast du heute schon Lichterketten gesehen? Moki hat dir eine übers Fenster gehängt." },
+    { g: "free-rider-jumps", o: "🎪", t: "Weihnachtsmarkt-Gefühl", s: "Gebrannte Mandeln, Gedränge, volle Straßen. Heute gibt es dagegen ein Spiel zum Abschalten." },
+    { g: "dune", o: "🧩", t: "Zehn Türchen offen", s: "Zehn Türchen sind auf. Zum Aufwärmen passend zum Winter wartet heute ein neues Spiel." },
+    { g: "drift-boss", o: "🔔", t: "Zahlenzauber", s: "Elf Türchen sind offen und heute wartet wieder ein Spiel auf dich. Viel Glück dabei!" },
+    { g: "monster-match", o: "🎁", t: "Halbzeit!", s: "Halbzeit im Advent! Heute wartet ein neues Spiel auf dich, ruhig kombinieren." },
+    { g: "moto-trap", o: "❄️", t: "Schwung holen", s: "Draußen ist es glatt, drinnen darfst du dein Spiel des Tages genießen." },
+    { g: "slime-dunk", o: "🍔", t: "Schleim-Treffer", s: "Auch Weihnachtsmänner brauchen Bewegung. Heute wartet dein Spiel des Tages auf dich." },
+    { g: "stack", o: "🧶", t: "Stapelzeit", s: "Geschenke stapelt man am besten in der richtigen Reihenfolge. Und heute hast du ein neues Spiel." },
+    { g: "stick-fighter", o: "🔷", t: "Winterkampf", s: "Schneeflocken haben sechs Ecken, Strichmännchen haben null. Heute wartet ein Spiel auf dich." },
+    { g: "stickman-merge", o: "🌱", t: "Truppenverstärkung", s: "Zusammen ist man stärker. Heute wartet ein neues Spiel auf dich." },
+    { g: "going-balls", o: "🔴", t: "Kugeln!", s: "Weihnachtskugeln rollen eigentlich nur vom Baum. Heute wartet ein Spiel auf dich." },
+    { g: "crazycars", o: "🛷", t: "Winterfahrt", s: "Draußen ist es glatt. Drinnen wartet heute ein neues Spiel auf dich." },
+    { g: "breakout-game", o: "🐦", t: "Stress abbauen", s: "Noch vier Tage. Gegen Vorfreude-Stress hilft: ein Spiel und tief durchatmen." },
+    { g: "rooftop-snipers", o: "🕯️", t: "Längste Nacht", s: "Um den 21. Dezember ist die längste Nacht des Jahres. Perfekt für ein Spiel im Mondlicht." },
+    { g: "supercold", o: "🧣", t: "Vorfreude", s: "Nur noch zwei Nächte. Heute heißt es: ruhig bleiben und spielen." },
+    { g: "blastar", o: "🍬", t: "Letzte Besorgungen", s: "Alles eingepackt? Dann gibt es heute ein Spiel zum Abschalten." },
     { g: "flucht", o: "🎄", t: "Bescherung!", s: "Frohe Weihnachten! Dein Geschenk: Flucht!, ein Moki Original von Tim. Viel Spaß beim Auspacken." }
   ];
+  // Jede Person bekommt ihre eigene, feste Reihenfolge der Spiele (Tag 24 bleibt Flucht!). Der Startwert wird einmal pro Geraet gespeichert.
+  (function () {
+    let sd = 0; try { sd = parseInt(localStorage.getItem("moki-advent-seed"), 10) || 0; if (!sd) { sd = 1 + Math.floor(Math.random() * 2147483000); localStorage.setItem("moki-advent-seed", String(sd)); } } catch (e) {}
+    if (!sd) sd = 1 + Math.floor(Math.random() * 2147483000);
+    const gs = DAYS.slice(0, 23).map(x => x.g); let s = sd;
+    for (let i = gs.length - 1; i > 0; i--) { s = (s * 16807) % 2147483647; const j = s % (i + 1); [gs[i], gs[j]] = [gs[j], gs[i]]; }
+    gs.forEach((g, i) => { DAYS[i].g = g; });
+  })();
   // Spiele, die nur ueber den Kalender kommen, erscheinen in Liste und Kategorien, sobald das Tuerchen offen ist
   function unlockGames() {
     (window.MOKI_XMAS_GAMES || []).forEach(g => {
