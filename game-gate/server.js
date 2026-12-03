@@ -991,20 +991,26 @@ function takeFrame(req, res, url) {
     if (buf.length < 200 || buf[0] !== 0xff || buf[1] !== 0xd8 || buf[2] !== 0xff || buf[buf.length - 2] !== 0xff || buf[buf.length - 1] !== 0xd9) return bad(400);
     INBYTES += buf.length;
     FR.set(dev, { buf, seq: ++FRSEQ, at: Date.now() });
+    for (const v of LIVE) { try { pushFrames(v); } catch (e) {} }
     res.writeHead(204, hdr); res.end();
   });
 }
+const LIVE = new Set();   // offene Dashboard-Verbindungen; Bilder gehen sofort raus, nicht erst im 100-ms-Takt
+function pushFrames(v) {
+  if (v.res.writableNeedDrain) return;
+  for (const [k, f] of FR) if (v.sent.get(k) !== f.seq) { v.sent.set(k, f.seq); v.res.write("data: " + JSON.stringify({ id: k, at: f.at, img: "data:image/jpeg;base64," + f.buf.toString("base64") }) + "\n\n"); }
+}
 function liveStream(req, res) {
   res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store", connection: "keep-alive", "x-accel-buffering": "no", "x-content-type-options": "nosniff" });
-  VIEWERS++; const sent = new Map(); let n = 0, lastG = MSGG;
+  VIEWERS++; const sent = new Map(); let n = 0, lastG = MSGG; const me = { res, sent }; LIVE.add(me);
   const iv = setInterval(() => {
     if (res.writableNeedDrain) return;
     for (const m of MSGLOG) if (m.g > lastG) { lastG = m.g; res.write("event: msg\ndata: " + JSON.stringify(m) + "\n\n"); }
-    for (const [k, v] of FR) if (sent.get(k) !== v.seq) { sent.set(k, v.seq); res.write("data: " + JSON.stringify({ id: k, at: v.at, img: "data:image/jpeg;base64," + v.buf.toString("base64") }) + "\n\n"); }
+    pushFrames(me);
     if (++n % 10 === 0) res.write("event: st\ndata: " + JSON.stringify(ctlState()) + "\n\n");
   }, 100);
   const ka = setInterval(() => { if (!res.writableNeedDrain) res.write(": ka\n\n"); }, 15000);
-  req.on("close", () => { clearInterval(iv); clearInterval(ka); VIEWERS = Math.max(0, VIEWERS - 1); });
+  req.on("close", () => { LIVE.delete(me); clearInterval(iv); clearInterval(ka); VIEWERS = Math.max(0, VIEWERS - 1); });
 }
 
 // ---------- Chat: Admin <-> Geraet. Nur im Arbeitsspeicher (max. 60 Nachrichten je Geraet, nach 12 h Ruhe weg) ----------
