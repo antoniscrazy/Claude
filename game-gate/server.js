@@ -354,7 +354,7 @@ function watchPage() {
       .wcard.fo{border-color:#7c9cff;box-shadow:0 0 0 1px #7c9cff,0 0 28px #7c9cff40}
       .wcard.pz{opacity:.6}
       .pv{position:relative;border-radius:12px;overflow:hidden;background:#06080e;aspect-ratio:16/10;cursor:zoom-in}
-      .pv img{width:100%;height:100%;object-fit:contain;display:block;animation:wfi .25s ease}
+      .pv img{width:100%;height:100%;object-fit:contain;display:block}
       @keyframes wfi{from{opacity:.4}to{opacity:1}}
       .pz .pv img{filter:grayscale(1) brightness(.6)}
       .pv .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:.8rem;text-align:center;padding:6px}
@@ -598,7 +598,7 @@ function watchPage() {
           var pv = c.querySelector('.pv'), im = pv.querySelector('img');
           if (d.img && !(last[id] && Date.now() - last[id] < 3000)) {
             if (!im) { im = document.createElement('img'); im.alt = ''; pv.replaceChild(im, pv.querySelector('.ph')); }
-            if (im.getAttribute('data-at') !== d.img_at) { im.src = d.img; im.setAttribute('data-at', d.img_at); }
+            if (im.getAttribute('data-at') !== d.img_at) { setImg(im, d.img); im.setAttribute('data-at', d.img_at); }
           }
           var nmEl = c.querySelector('.nm'), nm = d.alias || d.who;
           nmEl.textContent = nm ? nm + (d.alias && d.who && d.alias !== d.who ? ' (' + d.who + ')' : '') : 'Unbekannt – benennen ✎';
@@ -620,21 +620,39 @@ function watchPage() {
         }).then(function(l){ fails = 0; if (!/✔/.test(stat.textContent)) stat.textContent = ''; var t = Date.now(); l.forEach(function(d){ d._f = t; }); render(l); })
         .catch(function(e){ if (e === 0) return; if (e && e.message === 'x') { stat.textContent = '⚠ Moki-Datenbank antwortet gerade nicht, zeige letzten Stand …'; return; } fails++; stat.textContent = '⚠ Verbindung gestört (' + fails + '), zeige letzten Stand …'; });
       }
+      // Bild erst laden, dann tauschen (kein Flackern/Leerbild); waehrend eines Ladens zaehlt nur das neueste Bild
+      function setImg(el, src){
+        if (el._pend) { el._next = src; return; }
+        el._pend = 1; var t = new Image();
+        t.onload = t.onerror = function(ev){ if (ev && ev.type === 'load') el.src = src; el._pend = 0; if (el._next) { var n = el._next; el._next = null; setImg(el, n); } };
+        t.src = src;
+      }
+      var es = null, lastEv = Date.now();
+      function startES(){
       try {
-        var es = new EventSource('/moki/watch/live');
+        if (es) { try { es.close(); } catch (e) {} }
+        lastEv = Date.now();
+        es = new EventSource('/moki/watch/live');
         es.onmessage = function(m){
+          lastEv = Date.now();
           var f; try { f = JSON.parse(m.data); } catch (e) { return; }
           last[f.id] = Date.now(); cnt[f.id] = (cnt[f.id] || 0) + 1;
-          if (f.id === bigId) { bimg.src = f.img; bigLast = Date.now(); bigCnt++; }
+          if (f.id === bigId) { setImg(bimg, f.img); bigLast = Date.now(); bigCnt++; }
           var c = cards[f.id]; if (!c) return;
           var pv = c.querySelector('.pv'), im = pv.querySelector('img');
           if (!im) { im = document.createElement('img'); im.alt = ''; pv.replaceChild(im, pv.querySelector('.ph')); }
-          im.src = f.img; im.setAttribute('data-at', 'live');
+          setImg(im, f.img); im.setAttribute('data-at', 'live');
         };
         es.onopen = function(){ sseDown = false; }; es.onerror = function(){ sseDown = true; };
-        es.addEventListener('st', function(m){ try { applyState(JSON.parse(m.data)); } catch (e) {} });
+        es.addEventListener('st', function(m){ lastEv = Date.now(); try { applyState(JSON.parse(m.data)); } catch (e) {} });
         es.addEventListener('msg', function(m){ try { var j = JSON.parse(m.data); chatAdd(j.d, { n: j.n, f: j.f, t: j.t, x: j.x }); } catch (e) {} });
       } catch (e) {}
+      }
+      startES();
+      // Verbindung ohne Lebenszeichen (haengende/halb tote Leitung) oder Tab wieder sichtbar: neu verbinden
+      setInterval(function(){ if (Date.now() - lastEv > 8000) { sseDown = true; startES(); } }, 3000);
+      document.addEventListener('visibilitychange', function(){ if (!document.hidden && Date.now() - lastEv > 3000) startES(); });
+      addEventListener('online', function(){ startES(); });
       // Banner (offline / Verbindung unterbrochen / Tab im Hintergrund / eigene Verbindung weg), Ladesymbol, "pausiert"-Hinweis
       function refreshState(){
         adminDown = navigator.onLine === false || sseDown || fails >= 2;
@@ -961,7 +979,7 @@ function takeFrame(req, res, url) {
   if (old && now - old.at < 1000 / (rate * 1.7)) return bad(429);   // nicht schneller als erlaubt
   if (!old && FR.size >= 200) return bad(503);
   const len = Number(req.headers["content-length"] || 0);
-  const MAXB = CTL.focus === dev ? 130000 : 60000;
+  const MAXB = CTL.focus === dev ? 260000 : 90000;
   if (len > MAXB) return bad(413);
   const chunks = []; let got = 0, dead = false;
   const t = setTimeout(() => { dead = true; req.destroy(); }, 3000);
