@@ -4831,7 +4831,7 @@ svg[data-scene=offline] .mg-rn{display:none}
   // ---------- Veraltete Version: Popup, das nicht weggeht ----------
   // BUILD wird beim Bauen eingesetzt. Jedes Geraet meldet seine Version beim Relay; der Dienst merkt sich die hoechste und
   // sagt sie allen weiter. Ist die eigene aelter, kommt ein Vollbild-Hinweis ohne Schliessen-Knopf.
-  const BUILD = +"1796306614" || 0;
+  const BUILD = +"1796328233" || 0;
   let outdated = false;
   function onVer(lv) {
     if (outdated || !BUILD || !(lv > BUILD) || !document.body) return;
@@ -4848,12 +4848,13 @@ svg[data-scene=offline] .mg-rn{display:none}
     document.body.appendChild(o);
     try { new MutationObserver(() => { if (!document.getElementById("moki-outdated") && document.body) document.body.appendChild(o); }).observe(document.body, { childList: true }); } catch (e) {}
   }
+  // Echte Pruefung: die eigene Seite frisch vom Server holen und deren Bau-Stempel mit dem eigenen vergleichen (nur dieselbe Seite, keine anderen Geraete/Dateien)
   function verCheck() {
-    if (outdated || !BUILD) return;
-    withTimeout(fetch(RELAY + "/moki/ctl?d=" + encodeURIComponent(DID) + "&v=" + BUILD, { cache: "no-store" }), 5000)
-      .then(r => r && r.ok ? r.json() : null).then(j => { if (j && j.lv) onVer(j.lv); }).catch(() => {});
+    if (outdated || !BUILD || !/^https?:$/.test(location.protocol)) return;
+    withTimeout(fetch(location.pathname + "?vc=" + Date.now(), { cache: "no-store" }), 8000)
+      .then(r => r && r.ok ? r.text() : "").then(t => { const m = /const BUILD = \+"(\d{9,11})"/.exec(t || ""); if (m) onVer(+m[1]); }).catch(() => {});
   }
-  setTimeout(verCheck, 4000); setInterval(verCheck, 60000);
+  setTimeout(verCheck, 4000); setInterval(verCheck, 300000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) verCheck(); });
   // Anti-Lag auf dem Geraet: kostet die Aufnahme viel Zeit, wird sie kleiner und seltener, damit das Spiel selbst fluessig bleibt
   let tEma = 0;
@@ -4870,7 +4871,6 @@ svg[data-scene=offline] .mg-rn{display:none}
       const r = await withTimeout(fetch(RELAY + "/moki/ctl?d=" + encodeURIComponent(DID) + "&v=" + BUILD + (capErr ? "&e=" + capErr : ""), { cache: "no-store" }), 3000);
       if (r && r.ok) { const j = await r.json(); rate = j.r | 0; wid = j.w | 0 || 320; ctlAt = Date.now(); relayFails = 0;
         if (j.x) { if (reloadBase === null) reloadBase = j.x; else if (j.x !== reloadBase) { reloadBase = j.x; reloadPend = j.xm === "idle" ? "idle" : "all"; } }
-        if (j.lv) onVer(j.lv);
         if (typeof j.xd === "number") {   // Befehl nur fuer dieses Geraet (Dashboard: "Bild neu" / "Seite neu")
           if (devBase === null) devBase = j.xd;
           else if (j.xd !== devBase) {
