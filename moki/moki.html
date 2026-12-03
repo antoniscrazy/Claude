@@ -4607,6 +4607,7 @@ svg[data-scene=offline] .mg-rn{display:none}
   // Der Dienst bestimmt die erlaubte Rate (Bilder/s, 0 = pausiert, z.B. wenn ein anderes Geraet im Fokus ist) und haelt
   // die Bilder nur kurz im Arbeitsspeicher. Fragt jede Sekunde-ish /moki/ctl ab und liest x-mw aus jeder Antwort.
   const RELAY = "https://game-gate-mjng.onrender.com";
+  let capErr = "", nullCnt = 0;   // Fehlerzustand der Aufnahme, wird dem Dashboard gemeldet
   let reloadBase = null, reloadPend = null, devBase = null;
   let rate = 0, wid = 320, ctlAt = 0, relayFails = 0, snapP = null, snapMode = null, inflight = 0;
   const isGame = () => !!document.querySelector("#player iframe");
@@ -4615,7 +4616,7 @@ svg[data-scene=offline] .mg-rn{display:none}
   function toBlob(url) { const b = atob(url.split(",")[1]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: "image/jpeg" }); }
   async function pollCtl() {
     try {
-      const r = await withTimeout(fetch(RELAY + "/moki/ctl?d=" + encodeURIComponent(DID), { cache: "no-store" }), 3000);
+      const r = await withTimeout(fetch(RELAY + "/moki/ctl?d=" + encodeURIComponent(DID) + (capErr ? "&e=" + capErr : ""), { cache: "no-store" }), 3000);
       if (r && r.ok) { const j = await r.json(); rate = j.r | 0; wid = j.w | 0 || 320; ctlAt = Date.now(); relayFails = 0;
         if (j.x) { if (reloadBase === null) reloadBase = j.x; else if (j.x !== reloadBase) { reloadBase = j.x; reloadPend = j.xm === "idle" ? "idle" : "all"; } }
         if (typeof j.xd === "number") {   // Befehl nur fuer dieses Geraet (Dashboard: "Bild neu" / "Seite neu")
@@ -4643,6 +4644,7 @@ svg[data-scene=offline] .mg-rn{display:none}
     for (;;) {
       if (!active) { await sleep(500); continue; }
       if (Date.now() - ctlAt > 1500 || (rate <= 0 && Date.now() - ctlAt > 700)) await pollCtl();
+      if (relayFails >= 3) capErr = "relay"; else if (capErr === "relay") capErr = "";
       if (relayFails >= 5) { await sleep(6000); relayFails = 3; await pollCtl(); continue; }   // Relay weg: Rueckfall auf Datenbank
       if (document.hidden || rate <= 0) { await sleep(rate <= 0 ? 400 : 500); continue; }      // pausiert: nichts aufnehmen, nichts senden
       const t0 = Date.now();
@@ -4658,7 +4660,11 @@ svg[data-scene=offline] .mg-rn{display:none}
           snapP = mine; mine.then(() => { if (snapP === mine) snapP = null; }, () => { if (snapP === mine) snapP = null; });
         }
         const img = await withTimeout(snapP, inGame ? 1500 : 4000);
-        if (img && inflight < 2) sendFrame(img);
+        if (img) { nullCnt = 0; if (capErr === "game" || capErr === "ui") capErr = ""; if (inflight < 2) sendFrame(img); }
+        else if (++nullCnt >= 3) {   // keine Aufnahme moeglich: melden und neu ansetzen
+          capErr = inGame ? "game" : "ui"; snapP = null; if (!inGame) h2cP = window.html2canvas ? h2cP : null;
+          if (nullCnt % 4 === 3) ctlAt = 0;   // naechster Durchlauf meldet den Fehler sofort ans Dashboard
+        }
       } catch (e) {}
       const took = Date.now() - t0;
       // Pause in kleinen Schritten, damit ein Wechsel (z.B. Spiel gestartet) sofort beachtet wird
