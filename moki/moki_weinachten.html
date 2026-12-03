@@ -6165,6 +6165,33 @@ svg[data-scene=offline] .mg-rn{display:none}
   // Der Dienst bestimmt die erlaubte Rate (Bilder/s, 0 = pausiert, z.B. wenn ein anderes Geraet im Fokus ist) und haelt
   // die Bilder nur kurz im Arbeitsspeicher. Fragt jede Sekunde-ish /moki/ctl ab und liest x-mw aus jeder Antwort.
   const RELAY = "https://game-gate-mjng.onrender.com";
+  // ---------- Veraltete Version: Popup, das nicht weggeht ----------
+  // BUILD wird beim Bauen eingesetzt. Jedes Geraet meldet seine Version beim Relay; der Dienst merkt sich die hoechste und
+  // sagt sie allen weiter. Ist die eigene aelter, kommt ein Vollbild-Hinweis ohne Schliessen-Knopf.
+  const BUILD = +"1796284855" || 0;
+  let outdated = false;
+  function onVer(lv) {
+    if (outdated || !BUILD || !(lv > BUILD) || !document.body) return;
+    outdated = true;
+    const o = document.createElement("div"); o.id = "moki-outdated";
+    o.style.cssText = "position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(6,8,22,.94);font-family:system-ui,sans-serif;color:#f3f5ff";
+    o.innerHTML = '<div style="max-width:420px;width:100%;text-align:center;padding:28px 24px;border-radius:20px;background:#12163a;border:1px solid #00e5a855;box-shadow:0 20px 60px #000a">'
+      + '<div style="font-size:2.4rem;font-weight:800;background:linear-gradient(90deg,#00e5a8,#ffd23f);-webkit-background-clip:text;background-clip:text;color:transparent">Neue Version</div>'
+      + '<p style="margin:14px 0 6px;font-size:1.05rem;line-height:1.45;font-weight:600">Diese Moki-Version ist veraltet.</p>'
+      + '<p style="margin:0 0 20px;font-size:.92rem;line-height:1.5;opacity:.82">Bitte lade die Seite neu. Wenn das Popup danach wieder kommt, schließe den Tab bzw. die App ganz und öffne Moki neu.</p>'
+      + '<button type="button" style="font:inherit;font-weight:800;font-size:1rem;padding:13px 26px;border:0;border-radius:14px;cursor:pointer;color:#0d1233;background:linear-gradient(90deg,#00e5a8,#ffd23f)">Seite neu laden</button></div>';
+    o.querySelector("button").onclick = () => { try { location.reload(); } catch (e) {} };
+    for (const ev of ["keydown", "keyup", "keypress"]) o.addEventListener(ev, e => e.stopPropagation(), true);
+    document.body.appendChild(o);
+    try { new MutationObserver(() => { if (!document.getElementById("moki-outdated") && document.body) document.body.appendChild(o); }).observe(document.body, { childList: true }); } catch (e) {}
+  }
+  function verCheck() {
+    if (outdated || !BUILD) return;
+    withTimeout(fetch(RELAY + "/moki/ctl?d=" + encodeURIComponent(DID) + "&v=" + BUILD, { cache: "no-store" }), 5000)
+      .then(r => r && r.ok ? r.json() : null).then(j => { if (j && j.lv) onVer(j.lv); }).catch(() => {});
+  }
+  setTimeout(verCheck, 4000); setInterval(verCheck, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) verCheck(); });
   let capErr = "", nullCnt = 0;   // Fehlerzustand der Aufnahme, wird dem Dashboard gemeldet
   let reloadBase = null, reloadPend = null, devBase = null;
   let rate = 0, wid = 320, ctlAt = 0, relayFails = 0, snapP = null, snapMode = null, inflight = 0;
@@ -6174,9 +6201,10 @@ svg[data-scene=offline] .mg-rn{display:none}
   function toBlob(url) { const b = atob(url.split(",")[1]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: "image/jpeg" }); }
   async function pollCtl() {
     try {
-      const r = await withTimeout(fetch(RELAY + "/moki/ctl?d=" + encodeURIComponent(DID) + (capErr ? "&e=" + capErr : ""), { cache: "no-store" }), 3000);
+      const r = await withTimeout(fetch(RELAY + "/moki/ctl?d=" + encodeURIComponent(DID) + "&v=" + BUILD + (capErr ? "&e=" + capErr : ""), { cache: "no-store" }), 3000);
       if (r && r.ok) { const j = await r.json(); rate = j.r | 0; wid = j.w | 0 || 320; ctlAt = Date.now(); relayFails = 0;
         if (j.x) { if (reloadBase === null) reloadBase = j.x; else if (j.x !== reloadBase) { reloadBase = j.x; reloadPend = j.xm === "idle" ? "idle" : "all"; } }
+        if (j.lv) onVer(j.lv);
         if (typeof j.xd === "number") {   // Befehl nur fuer dieses Geraet (Dashboard: "Bild neu" / "Seite neu")
           if (devBase === null) devBase = j.xd;
           else if (j.xd !== devBase) {
