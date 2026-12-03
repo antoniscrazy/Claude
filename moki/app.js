@@ -393,16 +393,23 @@ function mokiCanvasPatch(w) {
   // Nur lesen, wenn die Leinwand wirklich gezeichnet ist. Ein Spiel hat oft mehrere rAF-Funktionen pro Bild; liegt die Lesung
   // vor der Zeichen-Funktion, ist der WebGL-Inhalt noch leer (schwarz). Dann beim naechsten Aufruf nochmal versuchen.
   var tries = 0;
+  // Spiele, die ihr Bild nicht ueber requestAnimationFrame zeichnen (oder nur bei Bedarf), loesen den Wrapper nie aus:
+  // dann liest ein eigener rAF-Aufruf die Leinwand (im rAF-Moment ist der WebGL-Inhalt des letzten Bildes noch da).
+  function kick() {
+    if (!want) return;
+    var rf = (raf0 && raf0.__moki && raf0.__orig) || raf0 || w.requestAnimationFrame;
+    try { rf.call(w, function () { if (want) { want = 0; try { grab(); } catch (e) {} } if (want) kick(); }); } catch (e) {}
+  }
   function grab() {
     var out = mokiFromCanvas(wantW);
     if (!out && waiters.length && ++tries < 40) { want = 1; return; }
     tries = 0; var ws = waiters; waiters = []; ws.forEach(function (r) { r(out); });
   }
+  var raf0 = w.requestAnimationFrame;
   try {
-    var raf0 = w.requestAnimationFrame;
     if (raf0 && !raf0.__moki) {
       var rafW = function (cb) { return raf0.call(w, function (t) { try { return cb(t); } finally { if (want) { want = 0; try { grab(); } catch (e) {} } } }); };
-      rafW.__moki = true; w.requestAnimationFrame = rafW;
+      rafW.__moki = true; rafW.__orig = raf0; w.requestAnimationFrame = rafW;
     }
   } catch (e) {}
   // Manche Spiele (z.B. Flash ueber Ruffle) zeichnen in einer Leinwand IM Shadow-DOM - die findet querySelector nicht.
@@ -460,7 +467,7 @@ function mokiCanvasPatch(w) {
     w.__mokiSnap = function (maxW) {
       return new Promise(function (res) {
         if (!allCanvases().length) return res(null);          // kein Canvas-Spiel: gleich die andere Methode
-        wantW = maxW; want = 1; waiters.push(res);
+        wantW = maxW; want = 1; waiters.push(res); kick();
         setTimeout(function () { var i = waiters.indexOf(res); if (i >= 0) { waiters.splice(i, 1); if (!waiters.length) { want = 0; tries = 0; } res(null); } }, 900);
       }).then(function (byCanvas) {
       if (byCanvas) return byCanvas;
