@@ -977,6 +977,7 @@ let FRSEQ = 0, VIEWERS = 0, FRTOTAL = { n: 0, t: Date.now() };
 const FR_CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type", "access-control-expose-headers": "x-mw, x-mw-w", "access-control-max-age": "600" };
 const FPS_OK = [1, 2, 5, 10, 15, 20, 30];
 const CTL = { focus: "", fps: 10 };
+let LATESTV = 0;             // hoechste Moki-Version (Bau-Zeitstempel), die ein Geraet gemeldet hat; aeltere zeigen das Popup "veraltet"
 const DIAG = new Map();     // geraet -> { e: "game"|"ui"|"relay", at }  Fehler, die das Geraet beim Aufnehmen/Senden meldet
 const DEVCMD = new Map();   // geraet -> { id, mode: "img"|"page" }  Befehl nur fuer ein Geraet
 const RELOAD = { id: Date.now(), mode: "all" };   // Befehl "Seite neu laden": Geraete merken sich die ID beim ersten Abruf und laden bei Aenderung neu
@@ -1009,8 +1010,10 @@ function ctlGet(req, res, url) {
   if (!DEV_RE.test(dev)) { res.writeHead(400, FR_CORS); return res.end(); }
   res.writeHead(200, { ...FR_CORS, "content-type": "application/json", "cache-control": "no-store" });
   const dc = DEVCMD.get(dev), ee = url.searchParams.get("e") || "";
+  const vv = Math.floor(Number(url.searchParams.get("v")) || 0);
+  if (vv > LATESTV && vv < Date.now() / 1000 + 600) LATESTV = vv;
   if (ee === "game" || ee === "ui" || ee === "relay") DIAG.set(dev, { e: ee, at: Date.now() }); else if (DIAG.has(dev)) DIAG.delete(dev);
-  res.end(JSON.stringify({ r: rateFor(dev), w: widFor(dev), x: RELOAD.id, xm: RELOAD.mode, xd: dc ? dc.id : 0, xdm: dc ? dc.mode : "" }));
+  res.end(JSON.stringify({ r: rateFor(dev), w: widFor(dev), x: RELOAD.id, xm: RELOAD.mode, xd: dc ? dc.id : 0, xdm: dc ? dc.mode : "", lv: LATESTV }));
 }
 function takeFrame(req, res, url) {
   const dev = url.searchParams.get("d") || "";
