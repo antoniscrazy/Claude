@@ -767,15 +767,26 @@ function watchPage() {
         var iv = Math.max(25, Math.min(350, el._iv || 100)); if (q.length > 3) iv *= 0.6; else if (q.length === 0) iv *= 1.1;
         el._pt = setTimeout(function(){ pump(el, id); }, iv);
       }
+      // Empfangsbestaetigung fuer die Fluss-Steuerung des Servers (siehe winOf)
+      var vid = '', lastN = 0, ackN = 0, ackBusy = false, ackT = 0;
+      function sendAck(){
+        if (!vid || ackBusy || lastN === ackN) return;
+        ackBusy = true; var n = lastN;
+        fetch('/moki/watch/ack?v=' + vid + '&n=' + n, { method: 'POST', headers: { 'x-mw-admin': '1' }, cache: 'no-store' })
+          .then(function(){ ackN = n; }).catch(function(){}).then(function(){ ackBusy = false; if (lastN !== ackN) sendAck(); });
+      }
+      setInterval(sendAck, 120);
       var es = null, lastEv = Date.now();
       function startES(){
       try {
         if (es) { try { es.close(); } catch (e) {} }
         lastEv = Date.now();
-        es = new EventSource('/moki/watch/live');
+        es = new EventSource('/moki/watch/live'); vid = ''; lastN = 0; ackN = 0;
+        es.addEventListener('hello', function(m){ try { vid = JSON.parse(m.data).v; } catch (e) {} });
         es.onmessage = function(m){
           lastEv = Date.now();
           var f; try { f = JSON.parse(m.data); } catch (e) { return; }
+          if (f.n) { lastN = f.n; if (lastN - ackN >= 2) sendAck(); }
           last[f.id] = Date.now(); cnt[f.id] = (cnt[f.id] || 0) + 1;
           if (f.id === bigId) { playImg(bimg, f.img, f.id); bigLast = Date.now(); bigCnt++; }
           if (qopen && qt[f.id]) { var qim = qt[f.id].querySelector('img'); playImg(qim, f.img, f.id); qim.style.display = 'block'; var qw = qt[f.id].querySelector('.qw'); if (qw) qw.style.display = 'none'; }
@@ -1155,13 +1166,25 @@ function takeFrame(req, res, url) {
   });
 }
 const LIVE = new Set();   // offene Dashboard-Verbindungen; Bilder gehen sofort raus, nicht erst im 100-ms-Takt
+// Fluss-Steuerung je Zuschauer: Das Dashboard bestaetigt empfangene Bilder (ack). Es sind nie mehr Bytes unterwegs, als die Leitung
+// in ca. 0,4 s schafft (aus den Bestaetigungen geschaetzt). So staut sich bei schlechtem Internet nichts auf (kein Hinterherhinken,
+// keine Schuebe); es kommen dann weniger, aber gleichmaessig aktuelle Bilder. Die Bildqualitaet bleibt gleich.
+function winOf(v) { return Math.max(70000, Math.min(450000, (v.rate || 600000) * 0.4)); }
 function pushFrames(v) {
   if (v.res.writableNeedDrain) return;
-  for (const [k, f] of FR) if (v.sent.get(k) !== f.seq) { v.sent.set(k, f.seq); v.res.write("data: " + JSON.stringify({ id: k, at: f.at, img: "data:image/jpeg;base64," + f.buf.toString("base64") }) + "\n\n"); }
+  const now = Date.now();
+  if (v.acking && v.pend.length && now - v.ackAt > 4000) { v.pend.length = 0; }       // keine Bestaetigung mehr: nicht festhaengen
+  for (const [k, f] of FR) if (v.sent.get(k) !== f.seq) {
+    if (v.acking) { let inflight = 0; for (const p of v.pend) inflight += p.b; if (v.pend.length && inflight + f.buf.length > winOf(v)) return; }   // Fenster voll: das neueste Bild kommt spaeter
+    v.sent.set(k, f.seq); const nn = ++v.wr;
+    if (v.acking) { v.pend.push({ n: nn, b: f.buf.length, t: now }); if (v.pend.length > 60) v.pend.shift(); }
+    v.res.write("data: " + JSON.stringify({ id: k, at: f.at, n: nn, img: "data:image/jpeg;base64," + f.buf.toString("base64") }) + "\n\n");
+  }
 }
 function liveStream(req, res) {
   res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store", connection: "keep-alive", "x-accel-buffering": "no", "x-content-type-options": "nosniff" });
-  VIEWERS++; const sent = new Map(); let n = 0, lastG = MSGG; const me = { res, sent }; LIVE.add(me);
+  VIEWERS++; const sent = new Map(); let n = 0, lastG = MSGG; const me = { res, sent, vid: crypto.randomBytes(8).toString("hex"), wr: 0, pend: [], acking: false, ackAt: 0, rate: 0 }; LIVE.add(me);
+  res.write("event: hello\ndata: " + JSON.stringify({ v: me.vid }) + "\n\n");
   const iv = setInterval(() => {
     if (res.writableNeedDrain) return;
     for (const m of MSGLOG) if (m.g > lastG) { lastG = m.g; res.write("event: msg\ndata: " + JSON.stringify(m) + "\n\n"); }
@@ -1246,6 +1269,20 @@ const server = http.createServer(async (req, res) => {
       if (!m) { res.writeHead(503); return res.end(); }
       res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
       return res.end(JSON.stringify(m));
+    }
+    if (p === "/moki/watch/ack" && req.method === "POST") {
+      if (!admin || req.headers["x-mw-admin"] !== "1") { res.writeHead(401); return res.end(); }
+      const vid = url.searchParams.get("v") || "", nn = Number(url.searchParams.get("n")) || 0;
+      let hit = null; for (const v of LIVE) if (v.vid === vid) { hit = v; break; }
+      if (hit) {
+        const now = Date.now(); hit.acking = true; hit.ackAt = now;
+        let bytes = 0, t0 = now; const rest = [];
+        for (const q of hit.pend) { if (q.n <= nn) { bytes += q.b; if (q.t < t0) t0 = q.t; } else rest.push(q); }
+        hit.pend = rest;
+        if (bytes > 0) { const r = bytes / Math.max(0.06, (now - t0) / 1000); hit.rate = hit.rate ? hit.rate * 0.7 + r * 0.3 : r; }
+        pushFrames(hit);       // Fenster wieder frei: gleich das neueste Bild nachschicken
+      }
+      res.writeHead(204, { "cache-control": "no-store" }); return res.end();
     }
     if (p === "/moki/watch/msgs" && req.method === "GET") {
       if (!admin) { res.writeHead(401); return res.end(); }
