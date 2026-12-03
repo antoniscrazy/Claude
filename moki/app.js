@@ -442,11 +442,13 @@ function mokiCanvasPatch(w) {
       return url.length < lim * 1.3 ? url : null;
     } catch (e) { return null; }
   }
-  function blank(cv) {   // grob pruefen, ob die Leinwand faktisch leer ist (nur eine Farbe)
+  var bcv = null;
+  function blank(cv) {   // grob pruefen, ob die Leinwand faktisch leer ist (nur eine Farbe). Nur ein winziges Abbild lesen (billig), nicht die ganze Flaeche.
     try {
-      var d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data, first = d[0] + "," + d[1] + "," + d[2];
-      var mx = 0;
-      for (var i = 0; i < d.length; i += 24) { if ((d[i] + "," + d[i + 1] + "," + d[i + 2]) !== first) return false; if (d[i] + d[i + 1] + d[i + 2] > mx) mx = d[i] + d[i + 1] + d[i + 2]; }
+      if (!bcv) { bcv = w.document.createElement("canvas"); bcv.width = 16; bcv.height = 10; }
+      var x = bcv.getContext("2d", { willReadFrequently: true }); x.clearRect(0, 0, 16, 10); x.drawImage(cv, 0, 0, 16, 10);
+      var d = x.getImageData(0, 0, 16, 10).data, f0 = d[0], f1 = d[1], f2 = d[2], mx = 0;
+      for (var i = 0; i < d.length; i += 4) { if (Math.abs(d[i] - f0) > 3 || Math.abs(d[i + 1] - f1) > 3 || Math.abs(d[i + 2] - f2) > 3) return false; }
       return true;
     } catch (e) { return false; }
   }

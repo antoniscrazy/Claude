@@ -166,6 +166,9 @@
   }
   setTimeout(verCheck, 4000); setInterval(verCheck, 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) verCheck(); });
+  // Anti-Lag auf dem Geraet: kostet die Aufnahme viel Zeit, wird sie kleiner und seltener, damit das Spiel selbst fluessig bleibt
+  let tEma = 0;
+  const effW = () => (tEma > 120 ? Math.min(wid, 320) : tEma > 70 ? Math.min(wid, 480) : wid);
   let capErr = "", nullCnt = 0;   // Fehlerzustand der Aufnahme, wird dem Dashboard gemeldet
   let reloadBase = null, reloadPend = null, devBase = null;
   let rate = 0, wid = 320, ctlAt = 0, relayFails = 0, snapP = null, snapMode = null, inflight = 0;
@@ -216,7 +219,7 @@
         // zwischen Oberflaeche und Spiel wird nicht auf die alte gewartet.
         if (!snapP || snapMode !== inGame) {
           snapMode = inGame;
-          const mine = withTimeout(snapshot(inGame, wid), inGame ? 3500 : 8000);
+          const mine = withTimeout(snapshot(inGame, effW()), inGame ? 3500 : 8000);
           snapP = mine; mine.then(() => { if (snapP === mine) snapP = null; }, () => { if (snapP === mine) snapP = null; });
         }
         const img = await withTimeout(snapP, inGame ? 1500 : 4000);
@@ -226,9 +229,9 @@
           if (nullCnt % 4 === 3) ctlAt = 0;   // naechster Durchlauf meldet den Fehler sofort ans Dashboard
         }
       } catch (e) {}
-      const took = Date.now() - t0;
+      const took = Date.now() - t0; tEma = tEma * .7 + took * .3;
       // Pause in kleinen Schritten, damit ein Wechsel (z.B. Spiel gestartet) sofort beachtet wird
-      const wait = Math.max(5, inGame ? 1000 / Math.max(1, rate) - took : Math.max(2000, took * 4) - took), tEnd = Date.now() + wait;
+      const wait = Math.max(5, inGame ? Math.max(1000 / Math.max(1, rate) - took, took * 1.5) : Math.max(2000, took * 4) - took), tEnd = Date.now() + wait;
       while (Date.now() < tEnd && isGame() === inGame && active) await sleep(Math.min(150, Math.max(5, tEnd - Date.now())));
     }
   }
