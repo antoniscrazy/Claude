@@ -313,10 +313,11 @@ function watchPage() {
     </div>
     <div id="wbar">
       <div class="grp"><span id="wmode" class="pill">Alle normal</span><button type="button" id="wreset" class="sec" style="display:none">Zurück auf Normal</button></div>
-      <div class="grp"><button type="button" id="woff" class="sw sec">Offline-Geräte anzeigen</button><button type="button" id="wlx" class="sw sec">Linux-Geräte einblenden</button></div>
+      <div class="grp"><button type="button" id="wq" class="sw sec" title="Bis zu 4 Bildschirme gleichzeitig, ohne Scrollen">▦ Quad-Ansicht</button><button type="button" id="woff" class="sw sec">Offline-Geräte anzeigen</button><button type="button" id="wlx" class="sw sec">Linux-Geräte einblenden</button></div>
       <div class="grp"><span class="glabel">Neu laden</span><button type="button" id="wrl" class="sec" title="Lädt die Moki-Seite bei allen Geräten neu, die schon die neue Version haben">↻ Alle</button><button type="button" id="wrli" class="sec" title="Nur bei Geräten, die gerade kein Spiel spielen; die anderen laden neu, sobald sie das Spiel verlassen">↻ Nur wer nicht spielt</button></div>
     </div>
     <p class="note">Live-Bilder direkt über Render. Auf Moki steht dazu immer sichtbar: „Anton schaut zu“. <span id="wstat"></span></p>
+    <div id="wquad"><button type="button" id="qx" title="Schließen (Esc)">✕</button><div class="qc"><img alt=""><span class="qn"></span><select class="qs" title="Gerät wählen"></select></div><div class="qc"><img alt=""><span class="qn"></span><select class="qs" title="Gerät wählen"></select></div><div class="qc"><img alt=""><span class="qn"></span><select class="qs" title="Gerät wählen"></select></div><div class="qc"><img alt=""><span class="qn"></span><select class="qs" title="Gerät wählen"></select></div></div>
     <div id="wbig"><div class="bh"><b id="bname"></b><span id="bfps" class="pill">–</span><label class="mut">Bilder/s <select id="bsel"><option>5</option><option>10</option><option selected>15</option><option>20</option><option>30</option></select></label><button type="button" id="brb" class="sec" style="margin-left:auto">↻ Bild neu</button><button type="button" id="brp" class="sec" style="margin-left:0">⟳ Seite neu</button><button type="button" id="bclose" class="sec" style="margin-left:0">Schließen ✕</button></div><div class="bi"><img id="bimg" alt=""><div class="spin"></div><div class="perr"></div><div class="bn"></div></div></div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mgb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00e5a8"/><stop offset="1" stop-color="#ffd23f"/></linearGradient><linearGradient id="mgr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#ffb35c"/></linearGradient></defs></svg>
     <div id="wcards" class="watchgrid"><p class="mut">Lade…</p></div>
@@ -396,6 +397,14 @@ function watchPage() {
       #wbig .bn .ic{width:84px;height:84px}#wbig .bn .bt{font-size:2.2rem}#wbig .bn .bs{font-size:1rem}
       @keyframes wfl{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
       @keyframes wdt{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+      #wquad{position:fixed;inset:0;z-index:60;background:#000;display:none;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px}
+      #wquad .qc{position:relative;min-width:0;min-height:0;background:#05070c;overflow:hidden}
+      #wquad .qc img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none}
+      #wquad .qn{position:absolute;left:8px;bottom:8px;z-index:2;padding:4px 11px;border-radius:999px;background:#000b;color:#fff;font:700 clamp(.75rem,1.6vw,1.05rem) system-ui,sans-serif;max-width:calc(100% - 60px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      #wquad .qs{position:absolute;right:6px;top:6px;z-index:2;max-width:42%;font:600 .72rem system-ui,sans-serif;background:#000a;color:#fff;border:1px solid #ffffff30;border-radius:8px;padding:3px 6px;opacity:.55;color-scheme:dark}
+      #wquad .qs:hover,#wquad .qs:focus{opacity:1}
+      #wquad #qx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:auto;padding:4px 12px;border-radius:999px;border:1px solid #ffffff30;background:#000a;color:#fff;font:700 .85rem system-ui,sans-serif;opacity:.55;cursor:pointer}
+      #wquad #qx:hover{opacity:1}
       #wbig{position:fixed;inset:0;background:#05070c;display:none;flex-direction:column;z-index:50}
       #wbig .bh{display:flex;gap:12px;align-items:center;padding:12px 16px;flex-wrap:wrap;background:linear-gradient(#000c,#0000);position:relative;z-index:6}
       #wbig .bh b{font-size:1rem}#wbig .bh button{width:auto;margin-left:auto;padding:8px 14px}
@@ -430,7 +439,7 @@ function watchPage() {
     </style>
     <script>(function(){
       // Die Seite animiert <main> (transform bleibt danach stehen): dann waere "fixed" relativ zu <main> und das Vollbild sitzt zu tief. Darum direkt an <body> haengen.
-      ['wbig', 'wchat', 'wtoast'].forEach(function(i){ var e = document.getElementById(i); if (e && e.parentNode !== document.body) document.body.appendChild(e); });
+      ['wquad', 'wbig', 'wchat', 'wtoast'].forEach(function(i){ var e = document.getElementById(i); if (e && e.parentNode !== document.body) document.body.appendChild(e); });
       var big = document.getElementById('wbig'), bimg = document.getElementById('bimg'), bspin = big.querySelector('.spin'), bname = document.getElementById('bname'), bfps = document.getElementById('bfps'), bsel = document.getElementById('bsel');
       var box = document.getElementById('wcards'), stat = document.getElementById('wstat'), wmode = document.getElementById('wmode'), wload = document.getElementById('wload'), wreset = document.getElementById('wreset');
       var showLx = false, showOff = false, adminDown = false, sseDown = false, lastList = [], fails = 0, cards = {}, last = {}, cnt = {}, fpsNow = {}, st = { focus: '', fps: 10, level: 0 }, bigId = '', prev = null, bigLast = 0, bigCnt = 0;
@@ -486,6 +495,43 @@ function watchPage() {
         if (age > (g ? 6000 : 12000) && (g || age < 1e9 || (d.online !== false))) return 'Seit ' + (age > 1e8 ? 'dem Start' : Math.round(age / 1000) + ' s') + ' kommt kein Bild an.';
         return '';
       }
+      // ---------- Quad-Ansicht: bis zu 4 Geraete gleichzeitig, nur Name und Bilder/s ----------
+      var quad = document.getElementById('wquad'), qopen = false, qsel = [null, null, null, null], qcells = [].slice.call(quad.querySelectorAll('.qc')), qkey = '';
+      function qOnline(){
+        var ids = Object.keys(cards).filter(function(id){ return cards[id]._d.online !== false; });
+        ids.sort(function(a, b){ var ga = (cards[a]._d.page || '').indexOf('Spielt') === 0 ? 0 : 1, gb = (cards[b]._d.page || '').indexOf('Spielt') === 0 ? 0 : 1; return ga - gb; });
+        return ids;
+      }
+      function qUpdate(){
+        var ds = qOnline(), key = ds.join(',');
+        qsel = qsel.map(function(id){ return id && ds.indexOf(id) >= 0 ? id : null; });
+        for (var i = 0; i < 4; i++) if (!qsel[i]) { var f = ds.filter(function(d){ return qsel.indexOf(d) < 0; })[0]; if (f) qsel[i] = f; }
+        qcells.forEach(function(c, i){
+          var id = qsel[i], sel = c.querySelector('.qs'), im = c.querySelector('img'), nm = c.querySelector('.qn');
+          if (key !== qkey || sel._v !== key) {
+            sel.innerHTML = '<option value="">–</option>' + ds.map(function(d){ return '<option value="' + d + '">' + nameOf(cards[d]._d).replace(/[<>&"]/g, '') + '</option>'; }).join('');
+            sel._v = key;
+          }
+          sel.value = id || '';
+          if (c._id !== id) {
+            c._id = id; im.style.display = 'none'; im.removeAttribute('src');
+            var src = id && cards[id].querySelector('.pv img'); if (src && src.src) { setImg(im, src.src, id); im.style.display = 'block'; }
+          }
+          nm.textContent = id ? nameOf(cards[id]._d) + ' · ' + (fpsNow[id] || 0) + ' Bilder/s' : 'Kein Gerät';
+          nm.style.opacity = id ? 1 : .5;
+        });
+        qkey = key;
+      }
+      qcells.forEach(function(c, i){ c.querySelector('.qs').onchange = function(){ var v = this.value || null; if (v) for (var j = 0; j < 4; j++) if (qsel[j] === v && j !== i) qsel[j] = qsel[i]; qsel[i] = v; qUpdate(); }; });
+      function qOpen(){
+        qopen = true; quad.style.display = 'grid'; qkey = ''; qsel = [null, null, null, null]; qcells.forEach(function(c){ c._id = null; });
+        if (st.focus) ctl('', 10);       // Fokus aus: sonst pausieren alle anderen Geraete
+        qUpdate();
+      }
+      function qClose(){ qopen = false; quad.style.display = 'none'; }
+      document.getElementById('wq').onclick = qOpen;
+      document.getElementById('qx').onclick = qClose;
+      addEventListener('keydown', function(e){ if (e.key === 'Escape' && qopen) qClose(); });
       function openBig(id){
         var c = cards[id]; if (!c) return;
         prev = { focus: st.focus, fps: st.fps };
@@ -673,6 +719,7 @@ function watchPage() {
           var f; try { f = JSON.parse(m.data); } catch (e) { return; }
           last[f.id] = Date.now(); cnt[f.id] = (cnt[f.id] || 0) + 1;
           if (f.id === bigId) { setImg(bimg, f.img, f.id); bigLast = Date.now(); bigCnt++; }
+          if (qopen) for (var qi = 0; qi < 4; qi++) if (qsel[qi] === f.id) { var qim = qcells[qi].querySelector('img'); setImg(qim, f.img, f.id); qim.style.display = 'block'; }
           var c = cards[f.id]; if (!c) return;
           var pv = c.querySelector('.pv'), im = pv.querySelector('img');
           if (!im) { im = document.createElement('img'); im.alt = ''; pv.replaceChild(im, pv.querySelector('.ph')); }
@@ -718,7 +765,7 @@ function watchPage() {
         if (adminDown) stat.textContent = '⚠ Deine Verbindung zu Render ist weg – die Bilder pausieren, bis sie wieder da ist.';
         else if (/Deine Verbindung/.test(stat.textContent)) stat.textContent = '';
       }
-      setInterval(refreshState, 500);
+      setInterval(function(){ refreshState(); if (qopen) qUpdate(); }, 500);
       addEventListener('online', refreshState); addEventListener('offline', refreshState);
       document.getElementById('woff').onclick = function(){ showOff = !showOff; render(lastList); };
       document.getElementById('wlx').onclick = function(){ showLx = !showLx; render(lastList); };
