@@ -4610,7 +4610,7 @@ svg[data-scene=offline] .mg-rn{display:none}
   let reloadBase = null, reloadPend = null;
   let rate = 0, wid = 320, ctlAt = 0, relayFails = 0, snapP = null, snapMode = null, inflight = 0;
   const isGame = () => !!document.querySelector("#player iframe");
-  const relayAlive = () => Date.now() - ctlAt < 6000 && relayFails < 3;
+  const relayAlive = () => Date.now() - ctlAt < 6000 && relayFails < 5;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   function toBlob(url) { const b = atob(url.split(",")[1]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: "image/jpeg" }); }
   async function pollCtl() {
@@ -4623,9 +4623,9 @@ svg[data-scene=offline] .mg-rn{display:none}
   }
   function sendFrame(img) {
     inflight++;
-    withTimeout(fetch(RELAY + "/moki/frame?d=" + encodeURIComponent(DID), { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: toBlob(img) }), 4000)
+    withTimeout(fetch(RELAY + "/moki/frame?d=" + encodeURIComponent(DID), { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: toBlob(img) }), 7000)
       .then(r => {
-        if (!r) { relayFails++; return; }
+        if (!r) { relayFails += .5; return; }
         const h = r.headers.get("x-mw"); const hw = r.headers.get("x-mw-w"); if (hw) wid = +hw || 320;
         if (h !== null) { rate = +h || 0; ctlAt = Date.now(); relayFails = 0; }
         else if (r.status >= 500) relayFails++;
@@ -4635,7 +4635,7 @@ svg[data-scene=offline] .mg-rn{display:none}
     for (;;) {
       if (!active) { await sleep(500); continue; }
       if (Date.now() - ctlAt > 1500 || (rate <= 0 && Date.now() - ctlAt > 700)) await pollCtl();
-      if (relayFails >= 3) { await sleep(10000); relayFails = 2; await pollCtl(); continue; }   // Relay weg: Rueckfall auf Datenbank
+      if (relayFails >= 5) { await sleep(6000); relayFails = 3; await pollCtl(); continue; }   // Relay weg: Rueckfall auf Datenbank
       if (document.hidden || rate <= 0) { await sleep(rate <= 0 ? 400 : 500); continue; }      // pausiert: nichts aufnehmen, nichts senden
       const t0 = Date.now();
       // Im Spiel: Leinwand lesen (schnell). Auf Startseite/Kategorie/Kalender: die Moki-Oberflaeche selbst abbilden
@@ -4650,7 +4650,7 @@ svg[data-scene=offline] .mg-rn{display:none}
           snapP = mine; mine.then(() => { if (snapP === mine) snapP = null; }, () => { if (snapP === mine) snapP = null; });
         }
         const img = await withTimeout(snapP, inGame ? 1500 : 4000);
-        if (img && inflight < 3) sendFrame(img);
+        if (img && inflight < 2) sendFrame(img);
       } catch (e) {}
       const took = Date.now() - t0;
       // Pause in kleinen Schritten, damit ein Wechsel (z.B. Spiel gestartet) sofort beachtet wird
@@ -4659,6 +4659,9 @@ svg[data-scene=offline] .mg-rn{display:none}
     }
   }
   frameLoop();
+  // Format-Wechsel (Drehen, Fenstergroesse, Vollbild): laufende Aufnahme im alten Format verwerfen, neue gleich im neuen
+  let rzT = 0; const onFmt = () => { clearTimeout(rzT); rzT = setTimeout(() => { snapP = null; }, 250); };
+  addEventListener("resize", onFmt); addEventListener("orientationchange", onFmt);
 
   // ---------- Meldeschleife ----------
   let busy = 0;
