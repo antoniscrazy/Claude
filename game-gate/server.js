@@ -655,7 +655,7 @@ function watchPage() {
         if (adminDown) return 'admin';
         if (d.online === false) return 'off';
         if (ageOf(d) > 10 && !(last[id] && Date.now() - last[id] < 4000)) return 'lost';
-        if (/Hintergrund/.test(d.page || '')) return 'bg';
+        if (/Hintergrund/.test(d.page || '') && !(last[id] && Date.now() - last[id] < 4000)) return 'bg';   // kommen noch Live-Bilder, ist der Tab sichtbar (Text kann veraltet sein)
         return '';
       }
       function setBanner(el, kind, d, big){
