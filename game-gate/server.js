@@ -317,7 +317,7 @@ function watchPage() {
       <div class="grp"><span class="glabel">Neu laden</span><button type="button" id="wrl" class="sec" title="Lädt die Moki-Seite bei allen Geräten neu, die schon die neue Version haben">↻ Alle</button><button type="button" id="wrli" class="sec" title="Nur bei Geräten, die gerade kein Spiel spielen; die anderen laden neu, sobald sie das Spiel verlassen">↻ Nur wer nicht spielt</button></div>
     </div>
     <p class="note">Live-Bilder direkt über Render. Auf Moki steht dazu immer sichtbar: „Anton schaut zu“. <span id="wstat"></span></p>
-    <div id="wbig"><div class="bh"><b id="bname"></b><span id="bfps" class="pill">–</span><label class="mut">Bilder/s <select id="bsel"><option>5</option><option>10</option><option selected>15</option><option>20</option><option>30</option></select></label><button type="button" id="bclose" class="sec">Schließen ✕</button></div><div class="bi"><img id="bimg" alt=""><div class="spin"></div><div class="bn"></div></div></div>
+    <div id="wbig"><div class="bh"><b id="bname"></b><span id="bfps" class="pill">–</span><label class="mut">Bilder/s <select id="bsel"><option>5</option><option>10</option><option selected>15</option><option>20</option><option>30</option></select></label><button type="button" id="brb" class="sec" style="margin-left:auto">↻ Bild neu</button><button type="button" id="brp" class="sec" style="margin-left:0">⟳ Seite neu</button><button type="button" id="bclose" class="sec" style="margin-left:0">Schließen ✕</button></div><div class="bi"><img id="bimg" alt=""><div class="spin"></div><div class="perr"></div><div class="bn"></div></div></div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mgb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00e5a8"/><stop offset="1" stop-color="#ffd23f"/></linearGradient><linearGradient id="mgr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#ffb35c"/></linearGradient></defs></svg>
     <div id="wcards" class="watchgrid"><p class="mut">Lade…</p></div>
     <div id="wchat" role="dialog" aria-label="Nachricht schreiben"><div class="ch"><span class="chi"><svg class="ci" viewBox="0 0 24 24"><path d="M5 3h14a3 3 0 0 1 3 3v8.5a3 3 0 0 1-3 3h-6.2L8 21.6v-4.1H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="url(#mgb)"/><circle cx="8" cy="10.2" r="1.5" fill="#0d1233"/><circle cx="12" cy="10.2" r="1.5" fill="#0d1233"/><circle cx="16" cy="10.2" r="1.5" fill="#0d1233"/></svg></span><span class="ct"></span><button type="button" class="cx" title="Schließen">✕</button></div><div class="cl"></div><div class="cn">Gerät gerade nicht online. Die Nachricht wird zugestellt, sobald es wieder da ist.</div><form class="cf" autocomplete="off"><input type="text" maxlength="300" placeholder="Nachricht an dieses Gerät …" aria-label="Nachricht"><button type="submit" class="cs">Senden</button></form></div>
@@ -361,6 +361,8 @@ function watchPage() {
       .pv::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(transparent,#000a);pointer-events:none;z-index:1}
       .pgt{position:absolute;left:10px;right:10px;bottom:8px;z-index:2;font-weight:700;font-size:.9rem;text-shadow:0 1px 6px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
       .bdg{position:absolute;left:8px;top:8px;z-index:4;padding:3px 9px;border-radius:999px;background:#000b;color:#fff;font-size:.72rem;display:none;backdrop-filter:blur(4px)}
+      .perr{position:absolute;left:8px;right:8px;top:8px;z-index:5;padding:6px 10px;border-radius:10px;background:#7a1020e6;color:#fff;font-size:.78rem;font-weight:600;display:none;pointer-events:none;line-height:1.3}
+      #wbig .perr{top:64px;font-size:1rem;left:16px;right:16px}
       .spin{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0009;z-index:2}
       .spin::before{content:"";width:34px;height:34px;border-radius:50%;border:4px solid #fff3;border-top-color:var(--mint);animation:wsp .8s linear infinite}
       .spin.on{display:flex}
@@ -374,7 +376,7 @@ function watchPage() {
       .wcard .ag{color:var(--mut);font-size:.74rem;white-space:nowrap}
       .cb .dt{color:var(--mut);font-size:.8rem;margin-top:3px}
       .cb .pg{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;background:#ffffff0d;border:1px solid var(--edge);font-size:.78rem;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      .ctl{display:flex;gap:6px;align-items:center;margin-top:10px}
+      .ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
       .ctl select,.ctl button{font:inherit;font-size:.78rem;font-weight:600;padding:6px 9px;border-radius:10px;border:1px solid var(--edge);background:#ffffff0a;color:var(--text);cursor:pointer;width:auto;transition:background .15s}
       .ctl select{color-scheme:dark}.ctl button:hover,.ctl select:hover{background:#ffffff1a}
       .ctl button.on{border-color:#7c9cff;color:#9db4ff;background:#7c9cff1c}.ctl .vb{margin-left:auto}
@@ -463,6 +465,25 @@ function watchPage() {
       }
       document.getElementById('wrl').onclick = function(){ reloadAll('all'); };
       document.getElementById('wrli').onclick = function(){ reloadAll('idle'); };
+      function devReload(id, mode, silent){
+        if (mode === 'page' && !silent && !confirm('Seite bei diesem Gerät neu laden? Ein laufendes Spiel startet dann neu.')) return;
+        fetch('/moki/watch/devreload', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', 'x-mw-admin': '1' }, body: 'd=' + encodeURIComponent(id) + '&mode=' + mode })
+          .then(function(r){ if (!r.ok) throw 0; if (silent) return; stat.textContent = mode === 'page' ? '✔ Seite wird bei dem Gerät neu geladen …' : '✔ Bild wird neu gestartet …'; setTimeout(function(){ if (/✔/.test(stat.textContent)) stat.textContent = ''; }, 5000); })
+          .catch(function(){ if (!silent) stat.textContent = '⚠ Konnte nicht gesendet werden'; });
+        try { startES(); } catch (e) {}      // eigene Live-Verbindung gleich mit frisch aufbauen
+        if (!silent) bspin.classList.add('on');
+      }
+      var heal = {};   // je Geraet: wie oft automatisch neu gestartet, wann zuletzt
+      function problemOf(id, d, kind, paused){
+        if (kind || paused) return '';
+        var g = (d.page || '').indexOf('Spielt') === 0, dg = (st.dg || {})[id], age = last[id] ? Date.now() - last[id] : 1e9;
+        if (dg === 'game') return 'Das Gerät kann das Spiel nicht abbilden (Spiel lädt nicht, ist noch nicht gestartet oder blockiert die Aufnahme).';
+        if (dg === 'ui') return 'Das Gerät kann die Oberfläche nicht abbilden (Bild-Bibliothek lädt nicht – Internet oder Blocker?).';
+        if (dg === 'relay') return 'Das Gerät erreicht Render nicht (Internet schwach oder Dienst startet gerade).';
+        if ((BLK[id] || 0) >= 6) return 'Das Bild bleibt schwarz – Spiel lädt noch oder ist hängen geblieben. Probiere „Seite neu“.';
+        if (age > (g ? 6000 : 12000) && (g || age < 1e9 || (d.online !== false))) return 'Seit ' + (age > 1e8 ? 'dem Start' : Math.round(age / 1000) + ' s') + ' kommt kein Bild an.';
+        return '';
+      }
       function openBig(id){
         var c = cards[id]; if (!c) return;
         prev = { focus: st.focus, fps: st.fps };
@@ -478,6 +499,8 @@ function watchPage() {
         ctl(p.focus, p.fps);      // vorheriger Zustand zurueck: alle anderen senden wieder
       }
       document.getElementById('bclose').onclick = closeBig;
+      document.getElementById('brb').onclick = function(){ if (bigId) devReload(bigId, 'img'); };
+      document.getElementById('brp').onclick = function(){ if (bigId) devReload(bigId, 'page'); };
       document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeBig(); });
       bsel.onchange = function(){ if (bigId) ctl(bigId, +bsel.value); };
       // ---- Chat mit einem Geraet ----
@@ -578,8 +601,8 @@ function watchPage() {
           var c = cards[d.device_id], id = d.device_id;
           if (!c) {
             c = cards[id] = document.createElement('div'); c.className = 'wcard';
-            c.innerHTML = '<div class="pv"><div class="ph">Warte auf Bild …</div><span class="bdg"></span><div class="spin"></div><div class="bn"></div><div class="pgt"></div></div><div class="cb"><div class="r1"><i class="dot"></i><button type="button" class="nm"></button><span class="ag"></span></div><div class="dt"></div><div class="pg"></div></div>'
-              + '<div class="ctl"><select title="Bilder pro Sekunde: stellt dieses Gerät in den Fokus, alle anderen pausieren"><option value="auto">Auto</option><option>1</option><option>2</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option></select><button type="button" class="fb">🎯 Fokus</button><button type="button" class="vb">⛶ Vollbild</button></div><div class="ctl2"><button type="button" class="chb"><svg class="ci" viewBox="0 0 24 24"><path d="M5 3h14a3 3 0 0 1 3 3v8.5a3 3 0 0 1-3 3h-6.2L8 21.6v-4.1H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="url(#mgb)"/><circle cx="8" cy="10.2" r="1.5" fill="#0d1233"/><circle cx="12" cy="10.2" r="1.5" fill="#0d1233"/><circle cx="16" cy="10.2" r="1.5" fill="#0d1233"/></svg>Nachricht schreiben<i class="cbd"></i></button></div>';
+            c.innerHTML = '<div class="pv"><div class="ph">Warte auf Bild …</div><span class="bdg"></span><div class="perr"></div><div class="spin"></div><div class="bn"></div><div class="pgt"></div></div><div class="cb"><div class="r1"><i class="dot"></i><button type="button" class="nm"></button><span class="ag"></span></div><div class="dt"></div><div class="pg"></div></div>'
+              + '<div class="ctl"><select title="Bilder pro Sekunde: stellt dieses Gerät in den Fokus, alle anderen pausieren"><option value="auto">Auto</option><option>1</option><option>2</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option></select><button type="button" class="fb">🎯 Fokus</button><button type="button" class="vb">⛶ Vollbild</button><button type="button" class="rb" title="Bild bei diesem Gerät neu starten, falls es hängt oder nichts lädt">↻ Bild neu</button></div><div class="ctl2"><button type="button" class="chb"><svg class="ci" viewBox="0 0 24 24"><path d="M5 3h14a3 3 0 0 1 3 3v8.5a3 3 0 0 1-3 3h-6.2L8 21.6v-4.1H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="url(#mgb)"/><circle cx="8" cy="10.2" r="1.5" fill="#0d1233"/><circle cx="12" cy="10.2" r="1.5" fill="#0d1233"/><circle cx="16" cy="10.2" r="1.5" fill="#0d1233"/></svg>Nachricht schreiben<i class="cbd"></i></button></div>';
             box.appendChild(c);
             c.querySelector('.nm').onclick = function(){
               var d0 = c._d, cur = d0.alias || d0.who || '';
@@ -589,6 +612,7 @@ function watchPage() {
             };
             c.querySelector('.pv').onclick = function(){ openBig(id); };
             c.querySelector('.vb').onclick = function(){ openBig(id); };
+            c.querySelector('.rb').onclick = function(){ devReload(id, 'img'); };
             c.querySelector('.chb').onclick = function(){ openChat(id); };
             c.querySelector('.fb').onclick = function(){ if (st.focus === id) ctl('', 10); else ctl(id, 10); };
             c.querySelector('select').onchange = function(){ var v = this.value; if (v === 'auto') { if (st.focus === id) ctl('', 10); } else ctl(id, +v); };
@@ -598,7 +622,7 @@ function watchPage() {
           var pv = c.querySelector('.pv'), im = pv.querySelector('img');
           if (d.img && !(last[id] && Date.now() - last[id] < 3000)) {
             if (!im) { im = document.createElement('img'); im.alt = ''; pv.replaceChild(im, pv.querySelector('.ph')); }
-            if (im.getAttribute('data-at') !== d.img_at) { setImg(im, d.img); im.setAttribute('data-at', d.img_at); }
+            if (im.getAttribute('data-at') !== d.img_at) { setImg(im, d.img, id); im.setAttribute('data-at', d.img_at); }
           }
           var nmEl = c.querySelector('.nm'), nm = d.alias || d.who;
           nmEl.textContent = nm ? nm + (d.alias && d.who && d.alias !== d.who ? ' (' + d.who + ')' : '') : 'Unbekannt – benennen ✎';
@@ -621,10 +645,19 @@ function watchPage() {
         .catch(function(e){ if (e === 0) return; if (e && e.message === 'x') { stat.textContent = '⚠ Moki-Datenbank antwortet gerade nicht, zeige letzten Stand …'; return; } fails++; stat.textContent = '⚠ Verbindung gestört (' + fails + '), zeige letzten Stand …'; });
       }
       // Bild erst laden, dann tauschen (kein Flackern/Leerbild); waehrend eines Ladens zaehlt nur das neueste Bild
-      function setImg(el, src){
-        if (el._pend) { el._next = src; return; }
+      var BLK = {}, bcv = document.createElement('canvas'); bcv.width = 24; bcv.height = 15;
+      function darkCheck(t, id){      // Bild fast komplett schwarz? Mehrere in Folge = Meldung
+        if (!id) return;
+        try {
+          var x = bcv.getContext('2d', { willReadFrequently: true }); x.drawImage(t, 0, 0, 24, 15);
+          var d = x.getImageData(0, 0, 24, 15).data, mx = 0; for (var i = 0; i < d.length; i += 4) { var v = d[i] + d[i + 1] + d[i + 2]; if (v > mx) mx = v; }
+          BLK[id] = mx < 36 ? (BLK[id] || 0) + 1 : 0;
+        } catch (e) {}
+      }
+      function setImg(el, src, id){
+        if (el._pend) { el._next = src; el._nid = id; return; }
         el._pend = 1; var t = new Image();
-        t.onload = t.onerror = function(ev){ if (ev && ev.type === 'load') el.src = src; el._pend = 0; if (el._next) { var n = el._next; el._next = null; setImg(el, n); } };
+        t.onload = t.onerror = function(ev){ if (ev && ev.type === 'load') { el.src = src; darkCheck(t, id); } el._pend = 0; if (el._next) { var n = el._next; el._next = null; setImg(el, n, el._nid); } };
         t.src = src;
       }
       var es = null, lastEv = Date.now();
@@ -637,11 +670,11 @@ function watchPage() {
           lastEv = Date.now();
           var f; try { f = JSON.parse(m.data); } catch (e) { return; }
           last[f.id] = Date.now(); cnt[f.id] = (cnt[f.id] || 0) + 1;
-          if (f.id === bigId) { setImg(bimg, f.img); bigLast = Date.now(); bigCnt++; }
+          if (f.id === bigId) { setImg(bimg, f.img, f.id); bigLast = Date.now(); bigCnt++; }
           var c = cards[f.id]; if (!c) return;
           var pv = c.querySelector('.pv'), im = pv.querySelector('img');
           if (!im) { im = document.createElement('img'); im.alt = ''; pv.replaceChild(im, pv.querySelector('.ph')); }
-          setImg(im, f.img); im.setAttribute('data-at', 'live');
+          setImg(im, f.img, f.id); im.setAttribute('data-at', 'live');
         };
         es.onopen = function(){ sseDown = false; }; es.onerror = function(){ sseDown = true; };
         es.addEventListener('st', function(m){ lastEv = Date.now(); try { applyState(JSON.parse(m.data)); } catch (e) {} });
@@ -667,6 +700,16 @@ function watchPage() {
           else if (paused) { bd.style.display = 'block'; bd.textContent = '⏸ pausiert'; }
           else if (st.focus === id) { bd.style.display = 'block'; bd.textContent = '🎯 ' + (fpsNow[id] || 0) + ' / ' + st.fps + ' Bilder/s'; }
           else bd.style.display = 'none';
+        });
+        Object.keys(cards).forEach(function(id){
+          var c = cards[id], d = c._d, kind = kindOf(id, d), paused = !!st.focus && st.focus !== id;
+          var msg = d.online === false ? '' : problemOf(id, d, kind, paused), pe = c.querySelector('.perr');
+          pe.textContent = msg; pe.style.display = msg ? 'block' : 'none';
+          // automatisch helfen: Bild beim Geraet neu starten (hoechstens alle 20 s, 3 Versuche), danach nur noch die Meldung
+          var h = heal[id] || (heal[id] = { n: 0, at: 0 });
+          if (!msg) { if (last[id] && Date.now() - last[id] < 3000) h.n = 0; }
+          else if (h.n < 3 && Date.now() - h.at > 20000 && !adminDown) { h.n++; h.at = Date.now(); devReload(id, 'img', true); }
+          if (id === bigId) { var bp = big.querySelector('.perr'); bp.textContent = msg ? msg + (h.n >= 3 ? ' Automatische Versuche erschöpft – „Seite neu“ probieren.' : ' Starte automatisch neu …') : ''; bp.style.display = msg ? 'block' : 'none'; }
         });
         if (bigId && cards[bigId]) { var bd2 = cards[bigId]._d, bk = kindOf(bigId, bd2); setBanner(big.querySelector('.bn'), bk, bd2, true); bspin.classList.toggle('on', !bk && (!bigLast || now - bigLast > 2500)); }
         else bspin.classList.toggle('on', false);
@@ -934,6 +977,8 @@ let FRSEQ = 0, VIEWERS = 0, FRTOTAL = { n: 0, t: Date.now() };
 const FR_CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type", "access-control-expose-headers": "x-mw, x-mw-w", "access-control-max-age": "600" };
 const FPS_OK = [1, 2, 5, 10, 15, 20, 30];
 const CTL = { focus: "", fps: 10 };
+const DIAG = new Map();     // geraet -> { e: "game"|"ui"|"relay", at }  Fehler, die das Geraet beim Aufnehmen/Senden meldet
+const DEVCMD = new Map();   // geraet -> { id, mode: "img"|"page" }  Befehl nur fuer ein Geraet
 const RELOAD = { id: Date.now(), mode: "all" };   // Befehl "Seite neu laden": Geraete merken sich die ID beim ersten Abruf und laden bei Aenderung neu
 const DEV_RE = /^[a-f0-9]{6,40}$|^mem-[a-z0-9]{6,40}$/;
 const LEVEL_F = [1, 0.5, 0.25, 0.1];
@@ -956,13 +1001,16 @@ function rateFor(dev) {
   if (!b) return 0;
   return Math.max(1, Math.floor(b * LEVEL_F[LEVEL]));
 }
-const ctlState = () => ({ focus: CTL.focus, fps: CTL.fps, level: LEVEL, lag: Math.round(LAG), rss: Math.round(RSS), kbps: Math.round(INBR / 1024), n: FR.size });
+const diagNow = () => { const o = {}, now = Date.now(); for (const [k, v] of DIAG) { if (now - v.at < 8000) o[k] = v.e; else DIAG.delete(k); } return o; };
+const ctlState = () => ({ dg: diagNow(), focus: CTL.focus, fps: CTL.fps, level: LEVEL, lag: Math.round(LAG), rss: Math.round(RSS), kbps: Math.round(INBR / 1024), n: FR.size });
 const widFor = (dev) => (CTL.focus === dev ? (LEVEL >= 3 ? 320 : LEVEL === 2 ? 480 : LEVEL === 1 ? 720 : 960) : 320);
 function ctlGet(req, res, url) {
   const dev = url.searchParams.get("d") || "";
   if (!DEV_RE.test(dev)) { res.writeHead(400, FR_CORS); return res.end(); }
   res.writeHead(200, { ...FR_CORS, "content-type": "application/json", "cache-control": "no-store" });
-  res.end(JSON.stringify({ r: rateFor(dev), w: widFor(dev), x: RELOAD.id, xm: RELOAD.mode }));
+  const dc = DEVCMD.get(dev), ee = url.searchParams.get("e") || "";
+  if (ee === "game" || ee === "ui" || ee === "relay") DIAG.set(dev, { e: ee, at: Date.now() }); else if (DIAG.has(dev)) DIAG.delete(dev);
+  res.end(JSON.stringify({ r: rateFor(dev), w: widFor(dev), x: RELOAD.id, xm: RELOAD.mode, xd: dc ? dc.id : 0, xdm: dc ? dc.mode : "" }));
 }
 function takeFrame(req, res, url) {
   const dev = url.searchParams.get("d") || "";
@@ -1095,6 +1143,16 @@ const server = http.createServer(async (req, res) => {
       return res.end(JSON.stringify(e ? e.list : []));
     }
     if (p === "/moki/ctl" && req.method === "GET") return ctlGet(req, res, url);
+    if (p === "/moki/watch/devreload" && req.method === "POST") {
+      if (!admin || req.headers["x-mw-admin"] !== "1") { res.writeHead(401); return res.end(); }
+      const f = await readForm(req), dev = String(f.d || "");
+      if (!DEV_RE.test(dev)) { res.writeHead(400); return res.end(); }
+      if (!DEVCMD.has(dev) && DEVCMD.size >= 500) { res.writeHead(503); return res.end(); }
+      DEVCMD.set(dev, { id: Date.now(), mode: f.mode === "page" ? "page" : "img" });
+      FR.delete(dev);
+      res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+      return res.end(JSON.stringify({ ok: true }));
+    }
     if (p === "/moki/watch/reload" && req.method === "POST") {
       if (!admin || req.headers["x-mw-admin"] !== "1") { res.writeHead(401); return res.end(); }
       const f = await readForm(req);
