@@ -750,6 +750,23 @@ function watchPage() {
         t.onload = t.onerror = function(ev){ if (ev && ev.type === 'load') { el.src = src; darkCheck(t, id); } el._pend = 0; if (el._next) { var n = el._next; el._next = null; setImg(el, n, el._nid); } };
         t.src = src;
       }
+      // Anti-Lag beim Zuschauen: Bilder kommen im Netz ungleichmaessig (Schuebe/Pausen). Statt sie sofort zu zeigen, werden sie kurz
+      // gepuffert und im gleichmaessigen Takt abgespielt: etwas mehr Verzoegerung, dafuer ruckelfrei. Staut sich der Puffer, holt er auf.
+      function playImg(el, src, id){
+        var now = Date.now(), q = el._q || (el._q = []);
+        if (now - (el._la || 0) > 1500) { el._primed = 0; q.length = 0; }
+        if (el._la) { var d = Math.min(500, now - el._la); el._iv = el._iv ? el._iv * 0.85 + d * 0.15 : d; }
+        el._la = now; q.push(src); if (q.length > 8) q.splice(0, q.length - 3);
+        if (!el._pt) pump(el, id);
+      }
+      function pump(el, id){
+        el._pt = 0; var q = el._q; if (!q || !q.length) return;
+        if (!el._primed && q.length < 2) { el._primed = 1; el._pt = setTimeout(function(){ pump(el, id); }, 140); return; }
+        el._primed = 1;
+        var src = q.shift(); setImg(el, src, id);
+        var iv = Math.max(25, Math.min(350, el._iv || 100)); if (q.length > 3) iv *= 0.6; else if (q.length === 0) iv *= 1.1;
+        el._pt = setTimeout(function(){ pump(el, id); }, iv);
+      }
       var es = null, lastEv = Date.now();
       function startES(){
       try {
@@ -760,12 +777,12 @@ function watchPage() {
           lastEv = Date.now();
           var f; try { f = JSON.parse(m.data); } catch (e) { return; }
           last[f.id] = Date.now(); cnt[f.id] = (cnt[f.id] || 0) + 1;
-          if (f.id === bigId) { setImg(bimg, f.img, f.id); bigLast = Date.now(); bigCnt++; }
-          if (qopen && qt[f.id]) { var qim = qt[f.id].querySelector('img'); setImg(qim, f.img, f.id); qim.style.display = 'block'; var qw = qt[f.id].querySelector('.qw'); if (qw) qw.style.display = 'none'; }
+          if (f.id === bigId) { playImg(bimg, f.img, f.id); bigLast = Date.now(); bigCnt++; }
+          if (qopen && qt[f.id]) { var qim = qt[f.id].querySelector('img'); playImg(qim, f.img, f.id); qim.style.display = 'block'; var qw = qt[f.id].querySelector('.qw'); if (qw) qw.style.display = 'none'; }
           var c = cards[f.id]; if (!c) return;
           var pv = c.querySelector('.pv'), im = pv.querySelector('img');
           if (!im) { im = document.createElement('img'); im.alt = ''; pv.replaceChild(im, pv.querySelector('.ph')); }
-          setImg(im, f.img, f.id); im.setAttribute('data-at', 'live');
+          playImg(im, f.img, f.id); im.setAttribute('data-at', 'live');
         };
         es.onopen = function(){ sseDown = false; }; es.onerror = function(){ sseDown = true; };
         es.addEventListener('st', function(m){ lastEv = Date.now(); try { applyState(JSON.parse(m.data)); } catch (e) {} });
