@@ -6213,6 +6213,9 @@ window.MOKI_LAUNCH=Object.assign(window.MOKI_LAUNCH||{},{"blastar": "\u003c!DOCT
 .pbn{position:relative;height:110px;background:linear-gradient(120deg,var(--b1,#2a3a8a),var(--b2,#0f8f78));background-size:200% 200%;animation:pv-bn 8s ease-in-out infinite}
 @keyframes pv-bn{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
 .pbn::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 120%,#ffffff30,#fff0 50%),radial-gradient(circle at 90% -20%,#ffffff22,#fff0 45%)}
+.pbn.dv{background:radial-gradient(circle at 18% 130%,#00ff9d55,#0000 55%),radial-gradient(circle at 92% -30%,#00b8ff44,#0000 50%),linear-gradient(135deg,#031512,#06222b);animation:none;overflow:hidden}
+.pbn.dv::before{content:"</>  { }  const dev = true;  =>  [ ]  </>  { }  git push  //  </>  { }  =>  [ ]  const dev = true;";position:absolute;left:-10px;right:-10px;top:8px;font:700 13px/22px ui-monospace,Menlo,Consolas,monospace;color:#00ff9d33;letter-spacing:3px;word-spacing:6px;white-space:normal;overflow:hidden;height:100px;text-shadow:0 0 8px #00ff9d55}
+.pbn.dv::after{background:repeating-linear-gradient(0deg,#00ff9d12 0 2px,#0000 2px 4px),linear-gradient(0deg,#0b1b4a00 40%,#00ff9d12);animation:pv-scan 3s linear infinite}
 .pbd{padding:0 22px 22px;margin-top:-46px;position:relative}
 .pbd .pav{box-shadow:0 8px 24px #0009;border-radius:50%;background:var(--panel)}
 .pbd h3{font-size:24px;margin:10px 0 2px;color:var(--text)}
@@ -6289,7 +6292,7 @@ window.MOKI_LAUNCH=Object.assign(window.MOKI_LAUNCH||{},{"blastar": "\u003c!DOCT
     if (!r || !r.ok) { o.querySelector(".pbd").innerHTML = `<p class="psub" style="padding-top:60px">${r && r.err === "none" ? "Dieses Konto gibt es nicht mehr." : "Das Profil konnte nicht geladen werden."}</p><div class="acts"><button class="btn" data-a="close">Schließen</button></div>`; return; }
     const bn = BANNER[r.frame] || BANNER.mint, since = new Date(r.since).toLocaleDateString("de-DE", { month: "long", year: "numeric" });
     const xm = XMAS();
-    o.querySelector(".box").innerHTML = `<button class="pclose" data-a="close" aria-label="Schließen">✕</button><div class="pbn" style="--b1:${bn[0]};--b2:${bn[1]}"></div>
+    o.querySelector(".box").innerHTML = `<button class="pclose" data-a="close" aria-label="Schließen">✕</button><div class="pbn${r.dev ? " dv" : ""}" style="--b1:${bn[0]};--b2:${bn[1]}"></div>
       <div class="pbd">${avatar(r, 96)}<h3>${nameHtml({ name: r.name, ncol: r.ncol, prem: r.prem, dev: r.dev })}${titleHtml(r.title)}</h3>
       <div class="psub">Dabei seit ${esc(since)}${r.dev ? " · Moki Entwickler" : r.prem ? " · Moki Premium" : ""}</div>
       <div class="pbio${r.bio ? "" : " none"}">${r.bio ? esc(r.bio) : "Noch keine Beschreibung."}</div>
@@ -7398,7 +7401,7 @@ svg[data-scene=offline] .mg-rn{display:none}
   // ---------- Veraltete Version: Popup, das nicht weggeht ----------
   // BUILD wird beim Bauen eingesetzt. Jedes Geraet meldet seine Version beim Relay; der Dienst merkt sich die hoechste und
   // sagt sie allen weiter. Ist die eigene aelter, kommt ein Vollbild-Hinweis ohne Schliessen-Knopf.
-  const BUILD = +"1796405993" || 0;
+  const BUILD = +"1796406200" || 0;
   let outdated = false;
   function onVer(lv) {
     if (outdated || !BUILD || !(lv > BUILD) || !document.body) return;
