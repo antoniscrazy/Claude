@@ -6495,7 +6495,7 @@ html.player-open #pbg{display:none}
 .pm-prod b{display:block}.pm-prod small{color:var(--muted)}
 .pm-box{padding:15px 16px;border-radius:18px;background:#ffffff0a;border:1px solid #ffffff14}
 .pm-box p{font-size:14px;line-height:1.5;color:#dfe5ff;margin:0}
-.pm-chk{display:flex;gap:11px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:#dfe5ff;cursor:pointer}.pm-buy{margin-top:auto;display:grid;gap:12px;padding-top:6px}.pm-tl{color:#ffe9a0;text-decoration:underline;text-underline-offset:3px;font-weight:700}.pm-tl:hover{color:#fff}.pm-chk input{width:20px;height:20px;margin-top:1px;accent-color:#ffd23f;flex:none}
+.pm-chk{display:flex;gap:11px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:#dfe5ff;cursor:pointer}.pm-sheet.co{min-height:min(580px,88vh)}.pm-buy{margin-top:auto;display:grid;gap:10px;padding-top:6px}.pm-buy .tf-err:empty{display:none}.pm-tl{color:#ffe9a0;text-decoration:underline;text-underline-offset:3px;font-weight:700}.pm-tl:hover{color:#fff}.pm-chk input{width:20px;height:20px;margin-top:1px;accent-color:#ffd23f;flex:none}
 .pm-ok{text-align:center;padding:38px 30px 28px}
 .pm-ring{width:92px;height:92px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;color:#ffe9a0;background:radial-gradient(circle at 30% 25%,#ffd23f33,#ffffff0a);border:1px solid #ffd23f55;box-shadow:0 0 0 8px #ffd23f10;animation:pm-fl 3s ease-in-out infinite}
 .pm-ok h3{font-size:26px;margin:0 0 8px}.pm-ok p{line-height:1.55;color:#cdd4f7;margin:0 0 18px;font-size:15px}
@@ -6606,7 +6606,7 @@ html.player-open.mk-prem #watch-banner{display:none!important}`;
   }
   function checkout() {
     const s = st(); if (!s.logged) return needAccount();
-    const o = modal(`${xBtn}<div class="pm-sheet"><div class="pm-side">${sparks(10)}<div class="pm-steps"><i class="on"></i><i class="on"></i><i></i></div><h3 style="font-size:30px">Kasse</h3><p>Bestellung prüfen und abschicken.</p>
+    const o = modal(`${xBtn}<div class="pm-sheet co"><div class="pm-side">${sparks(10)}<div class="pm-steps"><i class="on"></i><i class="on"></i><i></i></div><h3 style="font-size:30px">Kasse</h3><p>Bestellung prüfen und abschicken.</p>
       <div class="pm-prod"><span class="ic">${S.ico("crown", 26)}</span><div><b>Moki Premium</b><small>Einmalkauf · gilt für immer</small></div><b style="margin-left:auto">${PRICE}</b></div>
       <div class="pm-bot" style="padding-top:8px"><div class="pm-line"><span>Zwischensumme</span><span>${PRICE}</span></div><div class="pm-line"><span>Lieferung</span><span>sofort nach Freigabe</span></div><div class="pm-line t"><span>Gesamt</span><b>${PRICE}</b></div></div></div>
       <div class="pm-main"><h4>Konto</h4><div class="pm-box"><div class="pm-line" style="padding:0"><span>Premium geht an</span><b>${esc(A.name)}</b></div></div>
@@ -7375,7 +7375,7 @@ svg[data-scene=offline] .mg-rn{display:none}
   // ---------- Veraltete Version: Popup, das nicht weggeht ----------
   // BUILD wird beim Bauen eingesetzt. Jedes Geraet meldet seine Version beim Relay; der Dienst merkt sich die hoechste und
   // sagt sie allen weiter. Ist die eigene aelter, kommt ein Vollbild-Hinweis ohne Schliessen-Knopf.
-  const BUILD = +"1796404623" || 0;
+  const BUILD = +"1796404701" || 0;
   let outdated = false;
   function onVer(lv) {
     if (outdated || !BUILD || !(lv > BUILD) || !document.body) return;
