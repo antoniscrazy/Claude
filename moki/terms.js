@@ -10,7 +10,7 @@
     try { if (document.cookie.indexOf("moki_terms=" + TERMS_V) >= 0) return true; } catch (e) {}
     return false;
   }
-  if (ok() || document.getElementById(ID)) return;
+  var needGate = !(ok() || document.getElementById(ID));
 
   var S = [
     ["Das Wichtigste in Kürze", [
@@ -80,8 +80,10 @@
       "Verstößt du gegen diese Bedingungen, kann der Betreiber dir den Zugang ohne Vorwarnung sperren, Konten, Spiele und Inhalte löschen und bei schweren Verstößen, etwa bei Angriffen oder dem Veröffentlichen verbotener Inhalte, die Schule oder die Eltern informieren."
     ]],
     ["13. Moki Premium", [
-      "Moki Premium ist ein einmaliger Kauf für dein Moki-Konto (Preis zum Zeitpunkt der Anfrage: 0,50 €). Es gibt keine Zahlung im Spiel. Mit „Jetzt kaufen“ sendest du eine Anfrage an den Betreiber, der sie prüft und genehmigt oder ablehnt. Ein Anspruch auf Genehmigung besteht nicht. Nach einer Ablehnung kannst du erst nach 24 Stunden eine neue Anfrage senden.",
-      "Premium gilt für das Konto, nicht für ein Gerät, und kann nicht übertragen werden. Der Betreiber kann Premium entziehen, zum Beispiel bei Verstößen gegen diese Bedingungen. Premium-Funktionen (Designs, Rahmen, exklusive Spiele, Frühzugriff, mehr Speicher) können sich ändern. Wer unter 18 ist, braucht für einen Kauf die Erlaubnis der Eltern."
+      "Moki Premium ist ein einmaliger Kauf für dein Moki-Konto. Der Preis zum Zeitpunkt der Anfrage ist 0,50 €. Es gibt kein Abo und keine automatische Verlängerung.",
+      "In Moki gibt es keine Zahlungsart: kein PayPal, keine Karte, keine Eingabe von Zahlungsdaten. Mit „Jetzt kaufen“ sendest du nur eine Anfrage an den Betreiber. Der Betreiber prüft sie und genehmigt oder lehnt sie ab. Ein Anspruch auf Genehmigung besteht nicht. Wird deine Anfrage genehmigt, bekommt dein Konto sofort Premium. Wird sie abgelehnt, kannst du nach 24 Stunden eine neue Anfrage senden.",
+      "Premium gilt für das Konto, nicht für ein Gerät, und kann nicht übertragen werden. Zu Premium gehören zum Beispiel zusätzliche Designs und Hintergründe, animierte Profilrahmen, Statistik, exklusive Spiele, Frühzugriff, mehr Cloud-Speicher und Spiele-Wünsche. Welche Funktionen genau dabei sind, kann sich ändern. Der Betreiber kann Funktionen verbessern, austauschen oder ergänzen.",
+      "Der Betreiber kann Premium entziehen, zum Beispiel bei Verstößen gegen diese Bedingungen. In diesem Fall besteht kein Anspruch auf Rückerstattung. Wird Moki eingestellt, endet auch Premium."
     ]],
     ["14. Profile und Bestenlisten", [
       "Mit einem Moki-Konto bekommst du ein Profil mit Name, Avatar, Beschreibung, Rahmen und Titel. Dein Name, deine Spielzeit und, in der Weihnachts-Ausgabe, deine Glücksflocken und Quiz-Sterne erscheinen in den Bestenlisten. Andere angemeldete Nutzer können dein Profil über die Bestenliste ansehen. Es gibt keine privaten Nachrichten zwischen Nutzern. Nicht angemeldete Besucher stehen nicht in den Listen.",
@@ -89,7 +91,7 @@
     ]],
     ["15. Änderungen und Zustimmung", [
       "Der Betreiber kann diese Bedingungen ändern, zum Beispiel wenn neue Funktionen dazukommen. Bei wesentlichen Änderungen musst du erneut zustimmen, bevor du Moki weiter nutzen kannst.",
-      "Deine Zustimmung wird in deinem Browser gespeichert (mit Version dieser Bedingungen). Löschst du die Browser-Daten oder nutzt ein anderes Gerät oder einen anderen Browser, wirst du erneut gefragt. Stand dieser Bedingungen: 3. Dezember 2026."
+      "Deine Zustimmung wird in deinem Browser gespeichert (mit Version dieser Bedingungen). Löschst du die Browser-Daten oder nutzt ein anderes Gerät oder einen anderen Browser, wirst du erneut gefragt. Stand dieser Bedingungen: 4. Dezember 2026."
     ]]
   ];
 
@@ -97,7 +99,7 @@
   function body() {
     var h = "";
     S.forEach(function (sec) {
-      h += "<h3>" + sec[0] + "</h3>";
+      h += "<h3" + (/Moki Premium/.test(sec[0]) ? ' data-sec="prem"' : "") + ">" + sec[0] + "</h3>";
       sec[1].forEach(function (p) {
         if (Array.isArray(p)) h += "<ul>" + p.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
         else h += "<p>" + esc(p) + "</p>";
@@ -131,6 +133,24 @@
     "#" + ID + " .dn b{display:block;font-size:1.4rem;margin-bottom:10px}#" + ID + " .dn p{color:#c4cdee;line-height:1.55;margin:0 0 18px}" +
     "#" + ID + ".declined .th,#" + ID + ".declined .tb,#" + ID + ".declined .tf{display:none}#" + ID + ".declined .dn{display:block}" +
     "@media(max-width:520px){#" + ID + "{padding:0}#" + ID + " .tc{border-radius:0;height:100%}#" + ID + " .th,#" + ID + " .tb,#" + ID + " .tf{padding-left:16px;padding-right:16px}}";
+
+
+  // Nur lesen: Bedingungen oeffnen (zum Beispiel aus der Kasse) und direkt zu einem Abschnitt springen
+  var VID = ID + "-view";
+  window.MOKI_TERMS_VIEW = function (sec) {
+    if (document.getElementById(VID)) return;
+    if (!document.getElementById(VID + "-css")) { var vs = document.createElement("style"); vs.id = VID + "-css"; vs.textContent = css.split("#" + ID).join("#" + VID) + "#" + VID + " .th{display:flex;align-items:center;justify-content:space-between;gap:12px}#" + VID + " .th b{margin:0}#" + VID + " .th button{padding:9px 16px;font-size:.9rem}#" + VID + " .tb h3.fl{animation:" + VID + "-fl 1.8s ease}@keyframes " + VID + "-fl{0%,60%{background:#ffd23f33;box-shadow:0 0 0 8px #ffd23f33}100%{background:transparent;box-shadow:0 0 0 8px transparent}}"; document.head.appendChild(vs); }
+    var o = document.createElement("div"); o.id = VID; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Nutzungsbedingungen");
+    o.innerHTML = '<div class="tc"><div class="th"><b>Nutzungsbedingungen</b><button type="button" class="no" data-x>Schließen</button></div><div class="tb" tabindex="0">' + body() + '</div></div>';
+    function close() { o.remove(); var s = document.getElementById(VID + "-css"); if (s) s.remove(); removeEventListener("keydown", key, true); }
+    function key(e) { if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); close(); } }
+    o.addEventListener("click", function (e) { if (e.target === o || (e.target.closest && e.target.closest("[data-x]"))) close(); });
+    addEventListener("keydown", key, true);
+    document.body.appendChild(o);
+    var tb = o.querySelector(".tb"), h = sec ? tb.querySelector('h3[data-sec="' + sec + '"]') : null;
+    if (h) { requestAnimationFrame(function () { tb.scrollTo({ top: Math.max(0, h.offsetTop - tb.offsetTop - 8), behavior: "smooth" }); h.classList.add("fl"); }); }
+    try { tb.focus({ preventScroll: true }); } catch (e) {}
+  };
 
   var gate = null, others = [], reached = false;
   function build() {
@@ -191,6 +211,6 @@
     try { dispatchEvent(new Event("moki-terms-accepted")); } catch (e) {}
   }
 
-  function start() { if (document.body) build(); else document.addEventListener("DOMContentLoaded", build); }
+  function start() { if (!needGate) return; if (document.body) build(); else document.addEventListener("DOMContentLoaded", build); }
   start();
 })();

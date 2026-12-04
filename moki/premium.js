@@ -102,7 +102,7 @@ html.player-open #pbg{display:none}
 .pm-prod b{display:block}.pm-prod small{color:var(--muted)}
 .pm-box{padding:15px 16px;border-radius:18px;background:#ffffff0a;border:1px solid #ffffff14}
 .pm-box p{font-size:14px;line-height:1.5;color:#dfe5ff;margin:0}
-.pm-chk{display:flex;gap:11px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:#dfe5ff;cursor:pointer}.pm-chk input{width:20px;height:20px;margin-top:1px;accent-color:#ffd23f;flex:none}
+.pm-chk{display:flex;gap:11px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:#dfe5ff;cursor:pointer}.pm-tl{color:#ffe9a0;text-decoration:underline;text-underline-offset:3px;font-weight:700}.pm-tl:hover{color:#fff}.pm-chk input{width:20px;height:20px;margin-top:1px;accent-color:#ffd23f;flex:none}
 .pm-ok{text-align:center;padding:38px 30px 28px}
 .pm-ring{width:92px;height:92px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;color:#ffe9a0;background:radial-gradient(circle at 30% 25%,#ffd23f33,#ffffff0a);border:1px solid #ffd23f55;box-shadow:0 0 0 8px #ffd23f10;animation:pm-fl 3s ease-in-out infinite}
 .pm-ok h3{font-size:26px;margin:0 0 8px}.pm-ok p{line-height:1.55;color:#cdd4f7;margin:0 0 18px;font-size:15px}
@@ -218,8 +218,9 @@ html.player-open.mk-prem #watch-banner{display:none!important}`;
       <div class="pm-bot" style="padding-top:8px"><div class="pm-line"><span>Zwischensumme</span><span>${PRICE}</span></div><div class="pm-line"><span>Lieferung</span><span>sofort nach Freigabe</span></div><div class="pm-line t"><span>Gesamt</span><b>${PRICE}</b></div></div></div>
       <div class="pm-main"><h4>Konto</h4><div class="pm-box"><div class="pm-line" style="padding:0"><span>Premium geht an</span><b>${esc(A.name)}</b></div></div>
         <h4>Bezahlung</h4><div class="pm-box"><p>Es gibt keine Online-Zahlung. Deine Bestellung geht an das Moki-Team, das sie prüft und genehmigt oder ablehnt. Bei Genehmigung bekommt dein Konto sofort Premium.</p></div>
-        <label class="pm-chk"><input type="checkbox" id="pm-agree"><span>Ich habe die Nutzungsbedingungen gelesen. Wenn ich unter 18 bin, habe ich die Erlaubnis meiner Eltern.</span></label>
+        <label class="pm-chk"><input type="checkbox" id="pm-agree"><span>Ich habe die <a href="#" class="pm-tl" data-a="terms">Nutzungsbedingungen</a> gelesen und bestätige das.</span></label>
         <div class="tf-err" id="pm-e" role="alert"></div><button class="pm-cta" id="pm-go" disabled>Jetzt kaufen · ${PRICE}</button><p class="pm-sub" style="margin-top:0">Einmaliger Kauf, kein Abo. Du kannst die Kasse jederzeit schließen.</p></div></div>`);
+    const tl = o.querySelector(".pm-tl"); if (tl) tl.onclick = e => { e.preventDefault(); e.stopPropagation(); if (window.MOKI_TERMS_VIEW) MOKI_TERMS_VIEW("prem"); };
     const chk = o.querySelector("#pm-agree"), go = o.querySelector("#pm-go");
     chk.onchange = () => { go.disabled = !chk.checked; };
     go.onclick = async () => {
@@ -357,8 +358,8 @@ html.player-open.mk-prem #watch-banner{display:none!important}`;
   function paneOver(s, prem) {
     const days = lastDays(7), wk = days.reduce((a, x) => a + x.v, 0);
     if (!prem) return `<div class="panel"><h3>Das bekommst du</h3><p class="hint">Alles einmalig für ${PRICE}. Kein Abo, kein Ablauf.</p><div class="benc">${cards(BEN)}</div></div>
-      <div class="panel"><h3>So sieht Moki mit Premium aus</h3><p class="hint">15 Farbwelten, 10 animierte Rahmen und 10 Hintergründe.</p><div class="themes">${THEMES.slice(0, 8).map(t => `<div class="th">${thMock(t)}<span class="l">${esc(t.n)}</span></div>`).join("")}</div>
-      <div class="sub">Animierte Profilrahmen</div><div class="frames">${S.FRAMES.filter(f => !f.free).slice(0, 6).map(f => `<div class="fr">${S.avatar({ name: A.name || "Moki", frame: f.id }, 64)}<span>${esc(f.n)}</span></div>`).join("")}</div></div>`;
+      <div class="panel"><h3>So sieht Moki mit Premium aus</h3><p class="hint">15 Farbwelten, 10 animierte Rahmen und 10 Hintergründe.</p><div class="themes">${THEMES.map(t => `<div class="th">${thMock(t)}<span class="l">${esc(t.n)}</span></div>`).join("")}</div>
+      <div class="sub">Animierte Profilrahmen</div><div class="frames">${S.FRAMES.filter(f => !f.free).map(f => `<div class="fr">${S.avatar({ name: A.name || "Moki", frame: f.id }, 64)}<span>${esc(f.n)}</span></div>`).join("")}</div></div>`;
     return `<div class="stat4"><div class="sc"><b>${dur(wk)}</b><small>Spielzeit in 7 Tagen</small></div><div class="sc"><b>${dur((A.p && A.p.secs) || 0)}</b><small>Gesamte Spielzeit</small></div><div class="sc"><b>${streak()} Tage</b><small>Spiel-Serie</small></div><div class="sc"><b>${fmtMB(A.bytes || 0)}</b><small>von 50 MB Cloud</small></div></div>
       <div class="panel"><h3>Schnellzugriff</h3><p class="hint">Alles rund um dein Premium an einem Ort.</p><div class="row"><button class="btn go" data-go="look" type="button">Design wählen</button><button class="btn" data-go="prof" type="button">Profil gestalten</button><button class="btn" data-go="stat" type="button">Statistik</button><button class="btn" data-go="games" type="button">Premium-Spiele</button></div></div>`;
   }
