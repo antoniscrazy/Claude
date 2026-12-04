@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex,nofollow">
 <title>Moki – Spiele</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9Ik1va2kiPgo8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImlnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMDBlNWE4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZkMjNmIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxyZWN0IHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4IiByeD0iMzAiIGZpbGw9IiMwYTBkMmIiLz4KPGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iMzQiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNpZykiIHN0cm9rZS13aWR0aD0iMjAiLz4KPHBhdGggZD0iTTU1IDQ5TDc5IDY0TDU1IDc5WiIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+">
@@ -556,6 +556,12 @@ header.searching .search{max-width:1200px;margin-left:16px}
 header.searching>*:not(.logo):not(.search){max-width:0!important;opacity:0;padding-left:0!important;padding-right:0!important;margin:0!important;border-width:0!important;overflow:hidden;pointer-events:none;transform:scale(.8);flex-shrink:1}
 header.searching .search input{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
 @media (prefers-reduced-motion:reduce){header,.search,header>*{transition:none!important}}
+
+/* Kein Markieren, Kopieren und Zoomen (Eingabefelder bleiben normal bedienbar) */
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img,svg,canvas,a{-webkit-user-drag:none;user-drag:none}
 
 </style>
 </head>
@@ -3343,6 +3349,7 @@ try { applyPrivate(); } catch (e) {}
 
 </script>
 <script src="premiumintro.js"></script>
+<script src="nocopy.js"></script>
 <script>
 // Kreationen: Spiele aus dem Moki Studio. Liste laden und Spiele IN Moki öffnen (mit Moki-Animation und "Made by").
 (function () {
@@ -5775,6 +5782,26 @@ html.player-open.mk-prem #watch-banner{display:none!important}`;
 
 </script>
 <script>
+// Kein Kopieren, Markieren, Ziehen und Zoomen auf Moki. Eingabefelder (Suche, Konto, Chat) bleiben normal bedienbar.
+(function () {
+  "use strict";
+  const editable = t => { try { return !!(t && t.closest && t.closest("input,textarea,select,[contenteditable=true]")); } catch (e) { return false; } };
+  const stop = e => { if (!editable(e.target)) e.preventDefault(); };
+  ["copy", "cut", "selectstart", "dragstart"].forEach(n => document.addEventListener(n, stop, true));
+  document.addEventListener("contextmenu", e => { if (!editable(e.target)) e.preventDefault(); }, true);
+  // Zoomen: Pinch (iOS/Trackpad), Strg + Mausrad, Strg + Plus/Minus/0 (Doppeltipp-Zoom sperrt touch-action im CSS)
+  ["gesturestart", "gesturechange", "gestureend"].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false }));
+  addEventListener("wheel", e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+  addEventListener("keydown", e => {
+    const k = e.key, m = e.ctrlKey || e.metaKey;
+    if (m && ["+", "-", "=", "_", "0"].includes(k)) e.preventDefault();
+    if (m && /^[acxsu]$/i.test(k) && !editable(e.target)) e.preventDefault();
+  }, true);
+  document.addEventListener("touchmove", e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+})();
+
+</script>
+<script>
 // Moki-Geist: gemeinsames Maskottchen fuer den Offline-Bildschirm und die 404-Seite.
 // Stimmungen: sad (offline), happy (wieder online), confused (404), idle. Augen folgen dem Zeiger oder wandern von selbst.
 (function () {
@@ -6174,7 +6201,7 @@ svg[data-scene=offline] .mg-rn{display:none}
   // ---------- Veraltete Version: Popup, das nicht weggeht ----------
   // BUILD wird beim Bauen eingesetzt. Jedes Geraet meldet seine Version beim Relay; der Dienst merkt sich die hoechste und
   // sagt sie allen weiter. Ist die eigene aelter, kommt ein Vollbild-Hinweis ohne Schliessen-Knopf.
-  const BUILD = +"1796408892" || 0;
+  const BUILD = +"1796409140" || 0;
   let outdated = false;
   function onVer(lv) {
     if (outdated || !BUILD || !(lv > BUILD) || !document.body) return;

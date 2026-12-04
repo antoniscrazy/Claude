@@ -534,3 +534,9 @@ header.searching .search{max-width:1200px;margin-left:16px}
 header.searching>*:not(.logo):not(.search){max-width:0!important;opacity:0;padding-left:0!important;padding-right:0!important;margin:0!important;border-width:0!important;overflow:hidden;pointer-events:none;transform:scale(.8);flex-shrink:1}
 header.searching .search input{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
 @media (prefers-reduced-motion:reduce){header,.search,header>*{transition:none!important}}
+
+/* Kein Markieren, Kopieren und Zoomen (Eingabefelder bleiben normal bedienbar) */
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img,svg,canvas,a{-webkit-user-drag:none;user-drag:none}
