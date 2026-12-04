@@ -7551,6 +7551,18 @@ html.player-open.mk-prem #watch-banner{display:none!important}`;
     });
     const sz = document.getElementById("ap-sz"); if (sz && size) sz.innerHTML = I("ok", 16) + size;
   }
+  // ---------- Spass: Apple-Geraet versucht die Android-APK zu laden ----------
+  const isApple = () => /iPhone|iPad|iPod|Macintosh|Mac OS X/i.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  function iqScreen() {
+    if (document.getElementById("iqs")) return;
+    const st = document.createElement("style"); st.textContent = "#iqs{position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 35%,#2a1030,#0a0d2b 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;color:#fff;animation:iqin .35s ease}#iqs svg{width:120px;height:120px;margin-bottom:18px;animation:iqs 1.6s ease-in-out infinite}#iqs h2{margin:0 0 12px;font-size:clamp(22px,5.5vw,38px);font-weight:900;line-height:1.2;max-width:640px}#iqs p{margin:0 0 26px;color:#b4c0ea;font-size:15px;max-width:460px}#iqs button{background:#00e5a8;color:#06231b;border:0;border-radius:999px;padding:14px 30px;font-weight:800;font-size:16px;cursor:pointer}@keyframes iqin{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}@keyframes iqs{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}"; document.head.appendChild(st);
+    const d = document.createElement("div"); d.id = "iqs"; d.setAttribute("role", "dialog");
+    d.innerHTML = '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M32 6C18 6 9 16 9 28c0 8 4 13 9 16v8h28v-8c5-3 9-8 9-16C55 16 46 6 32 6z"/><circle cx="23" cy="29" r="5.5" fill="#fff"/><circle cx="41" cy="29" r="5.5" fill="#fff"/><path d="M32 36l-3 6h6z" fill="#fff"/><path d="M25 52v-6M32 52v-6M39 52v-6"/></svg><h2>Du hast wirklich versucht, eine ANDROID-App auf einem Apple-Gerät herunterzuladen?</h2><p>Du solltest vielleicht mal einen IQ-Test machen.</p><button type="button">Okay, ich schäme mich</button>';
+    d.querySelector("button").onclick = () => d.remove(); document.body.appendChild(d);
+  }
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("#ap-dl, #ap-dl2"); if (a && isApple()) { e.preventDefault(); e.stopImmediatePropagation(); iqScreen(); } }, true);
+  window.MOKI_APPLE_TEST = iqScreen;
+
   async function check() {
     try {   // Die APK steckt in der Seite selbst (base64), daraus wird beim Oeffnen ein Download gebaut
       const t = document.getElementById("moki-apk");
@@ -7990,7 +8002,7 @@ svg[data-scene=offline] .mg-rn{display:none}
   // ---------- Veraltete Version: Popup, das nicht weggeht ----------
   // BUILD wird beim Bauen eingesetzt. Jedes Geraet meldet seine Version beim Relay; der Dienst merkt sich die hoechste und
   // sagt sie allen weiter. Ist die eigene aelter, kommt ein Vollbild-Hinweis ohne Schliessen-Knopf.
-  const BUILD = +"1796413505" || 0;
+  const BUILD = +"1796413714" || 0;
   let outdated = false;
   function onVer(lv) {
     if (outdated || !BUILD || !(lv > BUILD) || !document.body) return;
