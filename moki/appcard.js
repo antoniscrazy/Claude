@@ -4,7 +4,8 @@
 (function () {
   "use strict";
   const CFG = window.MOKI_CFG || {};
-  const inApp = /MokiApp|; wv\)/i.test(navigator.userAgent || "");
+  const BR = () => window.MokiApp || null;   // Schnittstelle der Android-App (nur dort vorhanden)
+  const inApp = () => /MokiApp|; wv\)/i.test(navigator.userAgent || "") || !!BR();
   const APK = CFG.apkUrl || (location.protocol === "file:" ? "Moki.apk" : "/Moki.apk");
   const PATHS = /^\/(mokihandyapp|app)\/?$/i;
   const wants = () => PATHS.test(location.pathname) || /^#\/app\/?$/.test(location.hash);
@@ -18,6 +19,7 @@
     shield: '<path d="M12 2.500l8 3v6c0 5-3.500 8.500-8 10.500-4.500-2-8-5.500-8-10.500v-6z"/><path d="M8.500 12l2.500 2.500 4.500-5"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M18.700 5.300l-2.100 2.100M7.400 16.600l-2.100 2.100"/>',
     ok: '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
+    bell: '<path d="M6 16v-5a6 6 0 0112 0v5l1.500 2h-15z"/><path d="M10 21h4"/>',
     trophy: '<path d="M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.500A3.500 3.500 0 0 0 7.500 11M17 6h3v1.500a3.500 3.500 0 0 1-3.500 3.500M12 15v4M8.500 20h7"/>',
     gem: '<path d="M7 3.500h10l4 5L12 20.500 3 8.500z"/><path d="M3 8.500h18M9.500 8.500 12 20.500l2.500-12M7 3.500l2.500 5M17 3.500l-2.500 5"/>',
     home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
@@ -40,6 +42,12 @@
       <div class="ap-bar"><span class="on">${I("home", 14)}</span><span>${I("trophy", 14)}</span><span>${I("gem", 14)}</span><span>${I("user", 14)}</span></div></div></div>`; };
 
   const css = `
+.apn{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:-6px 0 22px;padding:14px 18px;border-radius:20px;background:linear-gradient(125deg,#0b3b34,#0e2a5c 70%);border:1px solid #3ddc8455;color:#fff}.apn>div{flex:1 1 200px;min-width:0}.apn b{display:block;font-size:16px}.apn small{color:#b9cdf0;font-size:13.5px}.apn-i{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;color:#00e5a8;background:#00e5a81c;border:1px solid #00e5a855}.apn .apb{display:inline-flex;align-items:center;gap:9px;border:0;border-radius:999px;font:inherit;font-weight:900;color:#032015;cursor:pointer;background:linear-gradient(135deg,#6af5a3,#00e5a8);padding:10px 20px;font-size:15px}
+.aps{padding:26px 24px 22px;color:#fff;max-width:480px}.aps h3{margin:0 0 4px;font-size:24px;font-weight:900;color:#fff;display:block;text-align:left}.aps-p{margin:0 0 16px;color:#9fb0d8;font-size:14px}
+.aps-w{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:14px 16px;margin-bottom:14px;border-radius:16px;background:#ffd23f14;border:1px solid #ffd23f55;color:#ffe9a3;font-size:14px}.aps-w .apb{margin-top:6px;padding:9px 16px;font-size:14px}
+.aps-l{display:flex;flex-direction:column;gap:8px}.aps-r{position:relative;display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:#ffffff0d;border:1px solid #ffffff18;cursor:pointer}.aps-r.dis{opacity:.45}.aps-r span{flex:1;min-width:0}.aps-r b{display:block;font-size:15px}.aps-r small{color:#9fb0d8;font-size:12.5px}
+.aps-r input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}.aps-r i{flex:none;position:relative;width:46px;height:26px;border-radius:14px;background:#3a4390;transition:background .2s}.aps-r i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}.aps-r input:checked+i{background:#00e5a8}.aps-r input:checked+i::after{transform:translateX(20px)}.aps-r input:focus-visible+i{outline:2px solid #fff;outline-offset:2px}
+.aps-a{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.aps .apb{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 20px;border:0;border-radius:999px;font:inherit;font-weight:900;font-size:15px;color:#032015;cursor:pointer;background:linear-gradient(135deg,#6af5a3,#00e5a8)}.aps .apb.sec{background:#ffffff1c;color:#fff}
 .apc{position:relative;display:flex;align-items:center;gap:26px;flex-wrap:wrap;margin:-6px 0 28px;padding:26px 30px;border-radius:28px;overflow:hidden;color:#fff;background:linear-gradient(125deg,#0b3b34 0%,#0e2a5c 55%,#1b1659 100%);border:1px solid #3ddc8455;box-shadow:0 18px 44px #0007}
 .apc::before{content:"";position:absolute;inset:0;background:radial-gradient(520px 200px at 12% -10%,#3ddc8433,transparent 70%),radial-gradient(420px 240px at 100% 120%,#00e5a833,transparent 70%);pointer-events:none}
 .apc>*{position:relative}.apc .apt{flex:1 1 320px;min-width:0}
@@ -103,10 +111,31 @@
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   // ---------- Karte auf der Startseite ----------
-  window.MOKI_APP_CARD = () => inApp ? "" : `<section class="apc" aria-label="Moki für Android">${phone()}<div class="apt"><span class="chip">${I("phone", 15)}Neu für Android</span>
+  window.MOKI_APP_CARD = () => inApp() ? (BR() ? appSetCard() : "") : `<section class="apc" aria-label="Moki für Android">${phone()}<div class="apt"><span class="chip">${I("phone", 15)}Neu für Android</span>
     <h2>Moki gibt es jetzt als Android-App</h2><p>Einmal installieren und immer auf dem neuesten Stand. Die App holt sich alles live von Moki, du musst nie wieder etwas aktualisieren.</p>
     <button type="button" class="apb" data-moki-app>${I("dl", 20)}Zur App-Seite</button></div></section>`;
-  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-moki-app]"); if (b) { e.preventDefault(); open(); } });
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-moki-app]"); if (b) { e.preventDefault(); open(); } const c = e.target.closest && e.target.closest("[data-moki-appset]"); if (c) { e.preventDefault(); appSettings(); } });
+
+  // ---------- Nur in der Android-App: Einstellungen fuer Benachrichtigungen und Ton ----------
+  const appSetCard = () => `<section class="apn" aria-label="App-Einstellungen"><span class="apn-i">${I("bell", 22)}</span><div><b>Benachrichtigungen und Ton</b><small>Sag der App, worüber sie dich informieren soll.</small></div><button type="button" class="apb" data-moki-appset>Einstellungen</button></section>`;
+  const SW = [["push", "Benachrichtigungen", "Alle Meldungen der App ein oder aus."], ["updates", "Neue Updates", "Wenn es ein neues Update von Moki gibt."], ["games", "Neue Spiele", "Wenn neue Spiele dazukommen."], ["announce", "Ankündigungen", "Wichtige Mitteilungen von uns."], ["sound", "Ton", "Meldungen mit Ton abspielen."], ["vibrate", "Vibration", "Beim Eintreffen kurz vibrieren."]];
+  function appSettings() {
+    const br = BR(); if (!br || !window.MOKI_SOCIAL) return;
+    const get = () => { try { return JSON.parse(br.getSettings() || "{}"); } catch (e) { return {}; } };
+    const perm = () => { try { return String(br.getPermission ? br.getPermission() : "granted"); } catch (e) { return "granted"; } };
+    const html = () => { const st = get(), pm = perm();
+      return `<button class="pm-x" data-a="close" aria-label="Schließen">✕</button><div class="aps"><h3>App-Einstellungen</h3><p class="aps-p">Diese Einstellungen gibt es nur in der Moki-App.</p>
+        ${pm !== "granted" ? `<div class="aps-w"><b>Benachrichtigungen sind noch nicht erlaubt.</b><span>Ohne Erlaubnis kann die App dir nichts schicken.</span><button type="button" class="apb" data-ap="perm">${pm === "denied" ? "In den Android-Einstellungen erlauben" : "Jetzt erlauben"}</button></div>` : ""}
+        <div class="aps-l">${SW.map(r => `<label class="aps-r${r[0] !== "push" && st.push === false ? " dis" : ""}"><span><b>${r[1]}</b><small>${r[2]}</small></span><input type="checkbox" data-k="${r[0]}"${st[r[0]] !== false ? " checked" : ""}${r[0] !== "push" && st.push === false ? " disabled" : ""}><i aria-hidden="true"></i></label>`).join("")}</div>
+        <div class="aps-a"><button type="button" class="apb sec" data-ap="test">Test-Meldung senden</button><button type="button" class="apb" data-a="close">Fertig</button></div></div>`; };
+    const o = MOKI_SOCIAL.modal(html(), "pmm"); const box = o.querySelector(".box"); box.style.position = "relative";
+    const redraw = () => { box.innerHTML = html(); };
+    o.addEventListener("change", e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; const st = get(); st[k] = e.target.checked; try { br.setSettings(JSON.stringify(st)); } catch (x) {} if (k === "push") redraw(); });
+    o.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-ap]"); if (!a) return;
+      try { if (a.dataset.ap === "perm") { if (perm() === "denied" && br.openSystemSettings) br.openSystemSettings(); else if (br.requestPermission) br.requestPermission(); setTimeout(redraw, 1500); } else if (a.dataset.ap === "test" && br.testNotification) br.testNotification(); } catch (x) {} });
+    window.addEventListener("moki-app-permission", redraw, { once: true });
+  }
+  window.MOKI_APP_SETTINGS = appSettings;
 
   // ---------- Seite zum Herunterladen ----------
   let el = null, onKey = null;

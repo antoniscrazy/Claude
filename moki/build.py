@@ -42,3 +42,18 @@ studio=studio.replace("<!--ICON-->",links).replace("<!--LOGO-->",logo).replace("
 studio=studio.replace("/*CONFIG*/",r("config.js")+"\nwindow.MOKI_ENGINE = "+eng+";")
 studio=studio.replace("/*JS*/",r("terms.js")+"\n"+r("motifs.js")+"\n"+r("studio-icons.js")+"\n"+r("studio-core.js")+"\n"+r("studio-model.js")+"\n"+r("studio-builder.js")+"\n"+r("studio-main.js")+"\n"+r("studio-extras.js")+"\nwindow.MOKI_NF_STUDIO=true;\n"+r("ghost.js")+"\n"+r("nf.js"))
 open("studio.html","w",encoding="utf-8").write(studio)
+
+# ---------- App-Feed (app-feed.json): Neuigkeiten fuer die Android-App (Benachrichtigungen) ----------
+# Die App fragt diese Datei regelmaessig ab und meldet neue Spiele und neue Updates. Aenderungen am Update-Text: app-update.json (neue "id" = neue Benachrichtigung).
+_gs=open("games.js",encoding="utf-8").read()
+_gs=_gs.split("window.MOKI_PRIVATE_GAMES")[0]   # Premium- und Fruehzugriff-Spiele gehoeren nicht in den oeffentlichen Feed
+_ent=[(m.start(),m.group(1),m.group(2)) for m in re.finditer(r'\bid:\s*"([\w-]+)",\s*title:\s*"([^"]+)"',_gs)]
+_games=[]
+for _i,(_p,_id,_t) in enumerate(_ent):
+    _end=_ent[_i+1][0] if _i+1<len(_ent) else len(_gs)
+    _a=re.search(r'added:\s*"(\d{4}-\d\d-\d\d)"',_gs[_p:_end])
+    _games.append({"id":_id,"title":_t,"added":_a.group(1) if _a else "2000-01-01"})
+_games.sort(key=lambda x:x["added"],reverse=True)
+try: _upd=json.load(open("app-update.json",encoding="utf-8"))
+except Exception: _upd=None
+json.dump({"v":1,"update":_upd,"games":_games[:12],"total":len(_games)},open("app-feed.json","w",encoding="utf-8"),ensure_ascii=False,indent=1)
