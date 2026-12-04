@@ -411,7 +411,7 @@ const fftSize=this._node["fftSize"];this._peak=0;let rmsSquaredSum=0;for(let i=0
                 });
         }
         RequestRewardedBreak() {
-            if (!this._pokiSDKLoaded) return {result:false,err:false};
+            if (typeof PokiSDK === "undefined") return {result:false,err:false};
             if (this._gameplayActive) this.NotifyGameplayStop();
             this.PostToRuntime("SuspendRuntime");
             return PokiSDK.rewardedBreak()

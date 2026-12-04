@@ -1,3 +1,4 @@
+var sdk = window.PokiSDK; // Moki: war nirgends gesetzt, daher schlug die Belohnung still fehl
 /// Poki Bacon May Die
 
 var adStarted = false;

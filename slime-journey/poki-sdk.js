@@ -48,6 +48,10 @@
       initBridge = value;
     },
   });
+  // Unity ruft window.rewardedBreak() auf und erwartet die Antwort am Bridge-Objekt.
+  window.rewardedBreak = () => {
+    window.PokiSDK.rewardedBreak().then((ok) => send("rewardedBreakCompleted", ok ? "true" : "false"));
+  };
   window.getUser = () => send("getUserResolved", "{}");
   window.getToken = () => send("getTokenRejected");
   window.login = () => send("loginRejected");
