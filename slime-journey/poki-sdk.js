@@ -40,10 +40,9 @@
   Object.defineProperty(window, "initPokiBridge", {
     configurable: true,
     get: () =>
-      initBridge &&
       function (name, ...rest) {
         bridge = name;
-        return initBridge.call(this, name, ...rest);
+        return initBridge ? initBridge.call(this, name, ...rest) : undefined;
       },
     set(value) {
       initBridge = value;
