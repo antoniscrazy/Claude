@@ -13,14 +13,14 @@
   const PRICE = "0,50 €";
 
   const BEN = [
-    ["🎨", "Zusätzliche Designs", "10 Farbwelten für ganz Moki, dazu 7 animierte Hintergründe."],
-    ["🖼️", "Animierte Profilrahmen", "10 aufwendig animierte Rahmen, Namensfarben und exklusive Titel."],
-    ["👑", "Premium-Leiste im Spiel", "Zeigt dir in der Mitte, wenn jemand zuschaut, dazu deine Spielzeit."],
-    ["📶", "Kein Offline-Bildschirm", "Ohne Internet bekommst du nur einen Hinweis und spielst ohne Unterbrechung weiter."],
-    ["🎮", "Exklusive Spiele", "Spiele, die nur Premium-Mitglieder spielen können."],
-    ["⏩", "Frühzugriff", "Neue Spiele früher spielen, bevor sie für alle erscheinen."],
-    ["☁️", "50 MB Cloud-Speicher", "Mehr als doppelt so viel Platz für deine Spielstände (statt 20 MB)."],
-    ["💡", "Spiele-Wünsche", "Schlage Spiele vor, die wir uns als Erstes ansehen."]
+    ["pal", "Zusätzliche Designs", "10 Farbwelten für ganz Moki, dazu 7 animierte Hintergründe."],
+    ["img", "Animierte Profilrahmen", "10 aufwendig animierte Rahmen, Namensfarben und exklusive Titel."],
+    ["crown", "Premium-Leiste im Spiel", "Zeigt dir in der Mitte, wenn jemand zuschaut, dazu deine Spielzeit."],
+    ["wifi", "Kein Offline-Bildschirm", "Ohne Internet bekommst du nur einen Hinweis und spielst ohne Unterbrechung weiter."],
+    ["gamepad", "Exklusive Spiele", "Spiele, die nur Premium-Mitglieder spielen können."],
+    ["fwd", "Frühzugriff", "Neue Spiele früher spielen, bevor sie für alle erscheinen."],
+    ["cloud", "50 MB Cloud-Speicher", "Mehr als doppelt so viel Platz für deine Spielstände (statt 20 MB)."],
+    ["bulb", "Spiele-Wünsche", "Schlage Spiele vor, die wir uns als Erstes ansehen."]
   ];
   const THEMES = [
     { id: "", n: "Standard", c: ["#0a0d2b", "#00e5a8"] },
@@ -36,8 +36,8 @@
   ];
   THEMES.forEach(t => { if (!t.v) return; t.c = [t.v.bg, t.v.accent]; });
   const BGS = [
-    { id: "", n: "Kein Hintergrund", i: "⬛" }, { id: "stars", n: "Sternenhimmel", i: "✨" }, { id: "aurora", n: "Polarlicht-Wellen", i: "🌌" }, { id: "grid", n: "Synthwave", i: "🌆" },
-    { id: "sakura", n: "Kirschblüten", i: "🌸" }, { id: "embers", n: "Glut", i: "🔥" }, { id: "matrix", n: "Code-Regen", i: "💚" }, { id: "bubbles", n: "Blasen", i: "🫧" }
+    { id: "", n: "Kein Hintergrund", i: "ban" }, { id: "stars", n: "Sternenhimmel", i: "star" }, { id: "aurora", n: "Polarlicht-Wellen", i: "wave" }, { id: "grid", n: "Synthwave", i: "grid" },
+    { id: "sakura", n: "Kirschblüten", i: "flower" }, { id: "embers", n: "Glut", i: "flame" }, { id: "matrix", n: "Code-Regen", i: "code" }, { id: "bubbles", n: "Blasen", i: "bubble" }
   ];
 
   // ---------- Stil ----------
@@ -150,7 +150,7 @@ html.player-open.mk-prem #watch-banner{display:none!important}`;
     if (s.req === "pending") { label = "Anfrage wartet auf Freigabe"; dis = true; sub = "Dein Kauf ist beim Moki-Team eingegangen. Sobald er genehmigt wird, bekommst du Premium."; }
     else if (s.wait > 0) { label = "Neue Anfrage in " + fmtWait(s.wait); dis = true; sub = "Deine letzte Anfrage wurde abgelehnt. Nach 24 Stunden kannst du es erneut versuchen."; }
     const o = modal(`<button class="pm-x" data-a="close" aria-label="Schließen">✕</button><div class="pm-hero">${sparks(14)}${CROWN_SVG}<h3>Moki Premium</h3><p>Mehr Moki für dein Konto: Aussehen, Spiele und Komfort.</p></div>
-      <div class="pm-body"><div class="pm-list">${BEN.map(b => `<div class="pm-it"><span class="ic">${b[0]}</span><div><b>${b[1]}</b><small>${b[2]}</small></div></div>`).join("")}</div>
+      <div class="pm-body"><div class="pm-list">${BEN.map(b => `<div class="pm-it"><span class="ic">${S.ico(b[0], 22)}</span><div><b>${b[1]}</b><small>${b[2]}</small></div></div>`).join("")}</div>
       <div class="pm-price"><b>${PRICE}</b><span>einmalig</span></div><button class="pm-cta" data-a="buy"${dis ? " disabled" : ""}>${label}</button><p class="pm-sub">${sub}</p></div>`);
     o.addEventListener("click", e => { if (e.target.dataset && e.target.dataset.a === "buy" && !e.target.disabled) { o.close(); checkout(); } });
   }
@@ -159,7 +159,7 @@ html.player-open.mk-prem #watch-banner{display:none!important}`;
     const o = modal(`<button class="pm-x" data-a="close" aria-label="Schließen">✕</button><div class="pm-body" style="padding-top:22px">
       <div class="pm-step"><i class="on"></i><i class="on"></i><i></i></div><h3 style="font-size:24px;margin-bottom:12px;color:var(--text)">Kasse</h3>
       <div class="pm-co">
-        <div class="pm-box"><h4>Deine Bestellung</h4><div class="pm-prod"><span class="ic">👑</span><div><b>Moki Premium</b><small>Einmalkauf · gilt für immer</small></div><b style="margin-left:auto">${PRICE}</b></div></div>
+        <div class="pm-box"><h4>Deine Bestellung</h4><div class="pm-prod"><span class="ic">${S.ico("crown", 28)}</span><div><b>Moki Premium</b><small>Einmalkauf · gilt für immer</small></div><b style="margin-left:auto">${PRICE}</b></div></div>
         <div class="pm-box"><h4>Konto</h4><div class="pm-line"><span>Premium geht an</span><b>${esc(A.name)}</b></div></div>
         <div class="pm-box"><h4>Zusammenfassung</h4><div class="pm-line"><span>Moki Premium</span><span>${PRICE}</span></div><div class="pm-line"><span>Lieferung</span><span>sofort nach Freigabe</span></div><div class="pm-line t"><span>Gesamt</span><b>${PRICE}</b></div></div>
         <div class="pm-box"><h4>Bezahlung</h4><p style="font-size:14px;line-height:1.45;color:#dfe5ff">Es gibt keine Online-Zahlung. Deine Bestellung geht an das Moki-Team, das sie prüft und genehmigt oder ablehnt. Bei Genehmigung bekommt dein Konto sofort Premium.</p></div>
@@ -180,18 +180,18 @@ html.player-open.mk-prem #watch-banner{display:none!important}`;
   function sent() {
     LSS("moki-prem-last", "pending");
     const o = modal(`<button class="pm-x" data-a="close" aria-label="Schließen">✕</button><div class="pm-body" style="padding-top:22px"><div class="pm-step"><i class="on"></i><i class="on"></i><i class="on"></i></div>
-      <div class="pm-ok"><span class="big">📨</span><h3 style="font-size:24px;margin:8px 0;color:var(--text)">Bestellung eingegangen</h3><div class="pm-pend"><i></i>Wird vom Moki-Team geprüft</div>
+      <div class="pm-ok"><span class="big">${S.ico("mail", 56)}</span><h3 style="font-size:24px;margin:8px 0;color:var(--text)">Bestellung eingegangen</h3><div class="pm-pend"><i></i>Wird vom Moki-Team geprüft</div>
       <p style="line-height:1.5;color:#dfe5ff;margin:8px 0 16px">Du musst nichts weiter tun. Sobald deine Bestellung genehmigt wird, bekommt dein Konto Premium und du siehst hier eine Meldung. Wird sie abgelehnt, kannst du nach 24 Stunden eine neue Anfrage senden.</p></div><button class="pm-cta" data-a="close">Alles klar</button></div>`);
   }
   function welcome() {
     LSS("moki-prem-last", "prem");
     const o = modal(`<div class="pm-hero">${sparks(16)}${CROWN_SVG}<h3>Willkommen bei Premium!</h3><p>Deine Bestellung wurde genehmigt. Dein Konto ist jetzt Premium, für immer.</p></div>
-      <div class="pm-body"><div class="pm-list">${BEN.slice(0, 4).map(b => `<div class="pm-it"><span class="ic">${b[0]}</span><div><b>${b[1]}</b><small>${b[2]}</small></div></div>`).join("")}</div><button class="pm-cta" data-a="go">Premium entdecken</button></div>`);
+      <div class="pm-body"><div class="pm-list">${BEN.slice(0, 4).map(b => `<div class="pm-it"><span class="ic">${S.ico(b[0], 22)}</span><div><b>${b[1]}</b><small>${b[2]}</small></div></div>`).join("")}</div><button class="pm-cta" data-a="go">Premium entdecken</button></div>`);
     confetti(o); o.addEventListener("click", e => { if (e.target.dataset && e.target.dataset.a === "go") { o.close(); openPage(); } });
   }
   function rejected() {
     LSS("moki-prem-last", "rejected");
-    const o = modal(`<button class="pm-x" data-a="close" aria-label="Schließen">✕</button><div class="pm-body" style="padding-top:26px"><div class="pm-ok"><span class="big">🙁</span><h3 style="font-size:24px;margin:8px 0;color:var(--text)">Anfrage abgelehnt</h3>
+    const o = modal(`<button class="pm-x" data-a="close" aria-label="Schließen">✕</button><div class="pm-body" style="padding-top:26px"><div class="pm-ok"><span class="big">${S.ico("frown", 56)}</span><h3 style="font-size:24px;margin:8px 0;color:var(--text)">Anfrage abgelehnt</h3>
       <p style="line-height:1.5;color:#dfe5ff;margin:8px 0 16px">Deine Premium-Anfrage wurde leider abgelehnt. In 24 Stunden kannst du eine neue Anfrage senden.</p></div><button class="pm-cta" data-a="close">Okay</button></div>`);
   }
 
@@ -254,7 +254,7 @@ html.player-open.mk-prem #watch-banner{display:none!important}`;
   }
 
   // ---------- Premium-Leiste im Spiel ----------
-  const BARCSS = "#bar{border-bottom:1px solid #ffd23f66!important;box-shadow:0 2px 14px #ffd23f22!important}#moki-gt::after{content:' \\1F451';font-size:.9em}#moki-wt{flex:1;display:flex;justify-content:center;align-items:center;min-width:0}#moki-wt b{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:999px;background:#ffffff14;border:1px solid #ffffff22;color:#d9e1ff;font:700 13px 'Segoe UI',system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-variant-numeric:tabular-nums}#moki-wt.w b{background:#ff4d6d33;border-color:#ff4d6d99;color:#ffd0d8;animation:wtp 1.6s ease-in-out infinite}@keyframes wtp{0%,100%{box-shadow:0 0 0 0 #ff4d6d66}50%{box-shadow:0 0 0 8px #ff4d6d00}}@media(max-width:520px){#moki-wt b{font-size:11px;padding:4px 9px}}";
+  const BARCSS = "#bar{border-bottom:1px solid #ffd23f66!important;box-shadow:0 2px 14px #ffd23f22!important}#moki-wt{flex:1;display:flex;justify-content:center;align-items:center;min-width:0}#moki-wt b{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:999px;background:#ffffff14;border:1px solid #ffffff22;color:#d9e1ff;font:700 13px 'Segoe UI',system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-variant-numeric:tabular-nums}#moki-wt.w b{background:#ff4d6d33;border-color:#ff4d6d99;color:#ffd0d8;animation:wtp 1.6s ease-in-out infinite}@keyframes wtp{0%,100%{box-shadow:0 0 0 0 #ff4d6d66}50%{box-shadow:0 0 0 8px #ff4d6d00}}@media(max-width:520px){#moki-wt b{font-size:11px;padding:4px 9px}}";
   let barStart = 0;
   function bar(html) {
     if (!/<span id="moki-gt">/.test(html)) return html;
@@ -267,7 +267,7 @@ html.player-open.mk-prem #watch-banner{display:none!important}`;
       const el = f.contentDocument.getElementById("moki-wt"); if (!el) return;
       const w = window.MOKI_WATCHED && window.MOKI_WATCHED(), b = el.firstElementChild, sec = Math.floor((Date.now() - barStart) / 1000);
       el.classList.toggle("w", !!w);
-      const txt = w ? "👁 Du wirst gerade beobachtet" : "⏱ " + Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+      const txt = w ? "Du wirst gerade beobachtet" : "Zeit " + Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
       if (b && b.textContent !== txt) b.textContent = txt;
     } catch (e) {}
   }, 1000);
@@ -279,7 +279,7 @@ html.player-open.mk-prem #watch-banner{display:none!important}`;
   const fmtMB = n => (n / 1e6).toFixed(1).replace(".0", "") + " MB";
   function gameLocked(pg) {
     const rel = pg.release ? new Date(pg.release + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "long" }) : "";
-    return `<div class="lockt" style="background:linear-gradient(135deg,${(pg.colors || ["#333", "#111"])[0]},${(pg.colors || ["#333", "#111"])[1]})"><span class="em">${pg.emoji || "🎮"}</span><span class="nm">${esc(pg.title)}</span><div class="lk"><b>👑</b>${pg.early ? "Frühzugang" + (rel ? "<br>für alle ab " + rel : "") : "Nur mit Premium"}</div></div>`;
+    return `<div class="lockt" style="background:linear-gradient(135deg,${(pg.colors || ["#333", "#111"])[0]},${(pg.colors || ["#333", "#111"])[1]})">${pg.image ? `<img class="em" src="${pg.image}" alt="" style="width:100%;height:100%;object-fit:cover;opacity:.55">` : ""}<span class="nm">${esc(pg.title)}</span><div class="lk">${S.ico("lock", 26)}${pg.early ? "Frühzugang" + (rel ? "<br>für alle ab " + rel : "") : "Nur mit Premium"}</div></div>`;
   }
   function pageView() {
     const app = document.getElementById("app"); if (!app) return; if (!app.querySelector(".pmx")) { try { scrollTo({ top: 0 }); } catch (e) {} }
@@ -292,9 +292,9 @@ html.player-open.mk-prem #watch-banner{display:none!important}`;
       ${prem ? `<h3 class="sec">Design</h3><p class="hint">Ändert die Farben von ganz Moki. Gilt auf allen deinen Geräten, sobald du angemeldet bist.</p>
         <div class="opts" data-g="pt">${THEMES.map(t => `<button type="button" class="opt${look.pt === t.id ? " on" : ""}" data-v="${t.id}"><span class="sw" style="background:linear-gradient(135deg,${t.c[0]} 55%,${t.c[1]})"></span><span class="l">${esc(t.n)}</span><i class="tick">✓</i></button>`).join("")}</div>
         <h3 class="sec">Hintergrund</h3><p class="hint">Animierte Hintergründe. Sie pausieren im Spiel und wenn der Tab im Hintergrund ist.</p>
-        <div class="opts" data-g="bg">${BGS.map(t => `<button type="button" class="opt${look.bg === t.id ? " on" : ""}" data-v="${t.id}"><span class="bi">${t.i}</span><span class="l">${esc(t.n)}</span><i class="tick">✓</i></button>`).join("")}</div>
+        <div class="opts" data-g="bg">${BGS.map(t => `<button type="button" class="opt${look.bg === t.id ? " on" : ""}" data-v="${t.id}"><span class="bi">${S.ico(t.i, 30)}</span><span class="l">${esc(t.n)}</span><i class="tick">✓</i></button>`).join("")}</div>
         <h3 class="sec">Profil</h3><p class="hint">Animierte Rahmen, Namensfarben und Titel gibt es nur für Premium.</p><div class="row"><button class="btn go" id="pmx-prof" type="button">Profil gestalten</button><button class="btn" id="pmx-me" type="button">Mein Profil ansehen</button></div>`
-      : `<h3 class="sec">Das bekommst du</h3><div class="benc">${BEN.map(x => `<div class="pm-it"><span class="ic">${x[0]}</span><div><b>${x[1]}</b><small>${x[2]}</small></div></div>`).join("")}</div>`}
+      : `<h3 class="sec">Das bekommst du</h3><div class="benc">${BEN.map(x => `<div class="pm-it"><span class="ic">${x[0] ? S.ico(x[0], 22) : ""}</span><div><b>${x[1]}</b><small>${x[2]}</small></div></div>`).join("")}</div>`}
       <h3 class="sec">Exklusive Premium-Spiele</h3><p class="hint">Diese Spiele gibt es nur mit Premium.</p><div class="gm">${excl.map(gl).join("") || '<p class="hint">Bald mehr.</p>'}</div>
       ${early.length ? `<h3 class="sec">Frühzugriff</h3><p class="hint">Neue Spiele, die Premium-Mitglieder vor allen anderen spielen.</p><div class="gm">${early.map(gl).join("")}</div>` : ""}
       <h3 class="sec">Cloud-Speicher</h3><p class="hint">${prem ? "Deine Spielstände haben bis zu 50 MB Platz." : "Mit Premium bekommst du 50 MB statt 20 MB."}</p>
