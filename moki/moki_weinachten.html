@@ -530,16 +530,21 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 
 .tile .xbadge.prm{background:linear-gradient(135deg,#ffd23f,#ff9f1a);border-color:#fff3b0;color:#3a2a00}
 
-/* Touch: Kategorien bleiben beim Scrollen sichtbar, Wischen auf der Leiste scrollt am Ende die Seite weiter (kein Haengenbleiben) */
-@media (hover:none),(pointer:coarse){
-  #side{overscroll-behavior:auto}
-  .grid,.tile{touch-action:pan-y}
-}
-@media (min-width:901px) and ((hover:none),(pointer:coarse)){
-  #side{position:sticky;top:96px;max-height:calc(100vh - 110px);overflow-y:auto;overflow-x:hidden}
-}
-@media (max-width:900px){
+/* Touch */
+@media (hover:none),(pointer:coarse){ .grid,.tile{touch-action:pan-y} }
+/* Handy: Kategorien als Leiste direkt unter der Kopfzeile, bleibt beim Scrollen sichtbar */
+@media (max-width:699px){
   #side{position:sticky;top:var(--hh,56px);z-index:15;flex-direction:row;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:8px 16px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid #ffffff10}
+}
+/* Tablet (Touch ab 700 px): senkrechte Kategorie-Liste fuer sich scrollbar, die Spiele daneben scrollen unabhaengig davon */
+@media (min-width:700px) and (pointer:coarse){
+  .layout,body.side-collapsed .layout{grid-template-columns:210px minmax(0,1fr);gap:20px;padding:22px 18px 70px}
+  #side{position:sticky;top:calc(var(--hh,70px) + 12px);flex-direction:column;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;max-height:calc(100vh - var(--hh,70px) - 28px);max-height:calc(100dvh - var(--hh,70px) - 28px);margin:0;padding:0 2px 14px 0;background:none;backdrop-filter:none;border:0;gap:6px;align-items:stretch}
+  .sidehead{display:flex}.sidehead h3,body.side-collapsed .sidehead h3{display:block}.toggle{display:none}
+  .cat,body.side-collapsed .cat{flex:none;width:auto;height:auto;padding:12px 16px;border-radius:16px;background:transparent;font-size:15px;justify-content:flex-start}
+  .cat.on{background:linear-gradient(90deg,var(--accent),#2fe0c0)}
+  .cat .n,body.side-collapsed .cat .n,body.side-collapsed .cat .lbl{display:block}
+  .cat .i{width:22px;height:22px}
 }
 
 /* Suche: beim Antippen fahren Premium, Konto und Co. weg und die Leiste wird breit */
@@ -7289,7 +7294,7 @@ svg[data-scene=offline] .mg-rn{display:none}
   // ---------- Veraltete Version: Popup, das nicht weggeht ----------
   // BUILD wird beim Bauen eingesetzt. Jedes Geraet meldet seine Version beim Relay; der Dienst merkt sich die hoechste und
   // sagt sie allen weiter. Ist die eigene aelter, kommt ein Vollbild-Hinweis ohne Schliessen-Knopf.
-  const BUILD = +"1796394964" || 0;
+  const BUILD = +"1796395171" || 0;
   let outdated = false;
   function onVer(lv) {
     if (outdated || !BUILD || !(lv > BUILD) || !document.body) return;
