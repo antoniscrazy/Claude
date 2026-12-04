@@ -20,11 +20,16 @@
     ok: '<path d="M5 12.500l4.500 4.500L19 7.500"/>'
   };
   const I = (n, s) => `<svg viewBox="0 0 24 24" width="${s || 22}" height="${s || 22}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[n]}</svg>`;
-  const phone = () => `<div class="ap-phone" aria-hidden="true"><div class="ap-notch"></div><div class="ap-scr">
-      <div class="ap-top"><i></i><b>moki</b><span></span></div>
-      <div class="ap-hero"><em></em><em></em></div>
-      <div class="ap-grid">${[["#ff7a00", "#e11d00"], ["#00e5a8", "#0a5d8f"], ["#8b5cf6", "#3b1d9e"], ["#ffd23f", "#c98a0b"], ["#ff4d8d", "#8b5cf6"], ["#3da5ff", "#00e5a8"]].map((c, i) => `<u style="background:linear-gradient(135deg,${c[0]},${c[1]});animation-delay:${i * .25}s"></u>`).join("")}</div>
-      <div class="ap-bar"></div></div></div>`;
+  // Echtes Moki-Logo aus der Kopfzeile (mit eigener Verlaufs-Kennung, damit es auch ohne sichtbare Kopfzeile farbig bleibt)
+  const logoSvg = () => { try { const l = document.querySelector("header .logo svg"); return l ? l.outerHTML.replace(/mlg/g, "mlgp").replace(/ id="[^"]*"(?![^<]*<\/linearGradient)/g, m => m) : ""; } catch (e) { return ""; } };
+  const PICK = ["crossy-road", "drive-mad", "2048-merge", "cookie-clicker", "doodle-jump", "angry-birds", "cut-the-rope", "eggy-car", "block-blast"];
+  const shots = n => { const all = (window.MOKI_GAMES || []).filter(g => g.image); const pick = PICK.map(id => all.find(g => g.id === id)).filter(Boolean); return pick.concat(all.filter(g => !pick.includes(g))).slice(0, n); };
+  const phone = () => { const L = shots(7), esc2 = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), hero = L[0], tiles = L.slice(1, 7);
+    return `<div class="ap-phone" aria-hidden="true"><div class="ap-notch"></div><div class="ap-scr">
+      <div class="ap-top"><span class="ap-logo">${logoSvg()}</span><span class="ap-srch"></span></div>
+      ${hero ? `<div class="ap-hero" style="--hi:url('${esc2(hero.image)}');background-image:linear-gradient(90deg,#0a0d2bee 35%,#0a0d2b33),url('${esc2(hero.image)}')"><small>Spiel des Tages</small><b>${esc2(hero.title)}</b><i>Jetzt spielen</i></div>` : ""}
+      <div class="ap-grid">${tiles.map((g, i) => `<u style="animation-delay:${i * .25}s"><img src="${esc2(g.image)}" alt=""><b>${esc2(g.title)}</b></u>`).join("")}</div>
+      <div class="ap-bar"><i></i><i></i><i></i><i></i></div></div></div>`; };
 
   const css = `
 .apc{position:relative;display:flex;align-items:center;gap:26px;flex-wrap:wrap;margin:-6px 0 28px;padding:26px 30px;border-radius:28px;overflow:hidden;color:#fff;background:linear-gradient(125deg,#0b3b34 0%,#0e2a5c 55%,#1b1659 100%);border:1px solid #3ddc8455;box-shadow:0 18px 44px #0007}
@@ -35,24 +40,26 @@
 .apc p{margin:0 0 16px;color:#cfe0f7;font-size:15.5px;line-height:1.5;max-width:520px}
 .apc .apb{display:inline-flex;align-items:center;gap:9px;padding:13px 24px;border:0;border-radius:999px;font:inherit;font-weight:900;font-size:16px;color:#032015;cursor:pointer;background:linear-gradient(135deg,#6af5a3,#00e5a8);box-shadow:0 8px 24px #00e5a855;transition:transform .15s}
 .apc .apb:hover{transform:translateY(-2px) scale(1.02)}
-.apc .ap-phone{flex:0 0 auto;width:92px;height:168px;border-radius:20px;transform:rotate(6deg);margin-right:6px}
+.apc .ap-phone{flex:0 0 auto;width:112px;height:206px;border-radius:20px;transform:rotate(6deg);margin-right:6px}
 .ap-phone{position:relative;border-radius:36px;padding:9px;background:linear-gradient(160deg,#2a315f,#0b0f2e);box-shadow:0 20px 50px #000a,inset 0 0 0 2px #4a5290,0 0 60px #00e5a833;animation:apfl 5s ease-in-out infinite}
 .ap-phone .ap-notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:34%;height:12px;border-radius:0 0 10px 10px;background:#0b0f2e;z-index:2}
-.ap-scr{height:100%;border-radius:28px;overflow:hidden;background:radial-gradient(120% 70% at 80% 0,#23307a,#0a0d2b 70%);display:flex;flex-direction:column;gap:7%;padding:11% 8% 6%}
-.ap-top{display:flex;align-items:center;gap:6%;color:#00e5a8;font-weight:900;font-size:clamp(8px,1.2vw,13px)}.ap-top i{width:16%;aspect-ratio:1;border-radius:50%;border:3px solid #00e5a8;border-right-color:#ffd23f;box-sizing:border-box}.ap-top span{margin-left:auto;width:24%;height:8px;border-radius:6px;background:#ffffff22}
-.ap-hero{display:flex;gap:6%;height:19%}.ap-hero em{flex:1;border-radius:12%;background:linear-gradient(135deg,#00e5a855,#8b5cf655);border:1px solid #ffffff18}.ap-hero em+em{flex:.6;background:linear-gradient(135deg,#ffd23f55,#ff4d8d55)}
-.ap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6%;flex:1;align-content:start}.ap-grid u{aspect-ratio:1;border-radius:18%;animation:aptile 2.6s ease-in-out infinite;box-shadow:0 4px 10px #0006}
-.ap-bar{height:7%;border-radius:20px;background:#ffffff14}
+.ap-scr{height:100%;border-radius:28px;overflow:hidden;background:radial-gradient(120% 70% at 80% 0,#23307a,#0a0d2b 70%);display:flex;flex-direction:column;gap:3.5%;padding:9% 6% 4%}
+.ap-top{display:flex;align-items:center;gap:6%}.ap-logo{flex:0 0 36%;display:block}.ap-logo svg{width:100%;height:auto;display:block}.ap-srch{flex:1;height:14px;border-radius:12px;background:#ffffff1c}
+.ap-hero{position:relative;flex:0 0 22%;border-radius:12px;background-size:cover;background-position:center;padding:6% 7%;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;overflow:hidden;box-shadow:0 4px 12px #0006}
+.ap-hero small{font-size:clamp(5px,.9vw,8px);font-weight:800;color:#ffd23f;letter-spacing:.04em;text-transform:uppercase}.ap-hero b{font-size:clamp(8px,1.5vw,14px);font-weight:900;line-height:1.1}.ap-hero i{align-self:flex-start;margin-top:3px;font-style:normal;font-weight:900;font-size:clamp(5px,.9vw,8px);color:#032015;background:#00e5a8;border-radius:10px;padding:2px 7px}
+.ap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5%;flex:1;align-content:start;min-height:0}.ap-grid u{position:relative;display:block;aspect-ratio:1;border-radius:14%;overflow:hidden;animation:aptile 2.6s ease-in-out infinite;box-shadow:0 4px 10px #0007}.ap-grid img{width:100%;height:100%;object-fit:cover;display:block}
+.ap-grid b{position:absolute;left:0;right:0;bottom:0;padding:14% 6% 5%;font-size:clamp(4px,.75vw,7px);line-height:1.1;font-weight:800;text-align:center;background:linear-gradient(0deg,#000c,#0000);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-bar{display:flex;justify-content:space-around;align-items:center;flex:0 0 7%;border-radius:20px;background:#ffffff14}.ap-bar i{width:7px;height:7px;border-radius:50%;background:#ffffff55}.ap-bar i:first-child{background:#00e5a8}
 @keyframes apfl{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-8px) rotate(var(--r,0deg))}}
 @keyframes aptile{0%,100%{transform:scale(1)}50%{transform:scale(.9);filter:brightness(1.25)}}
-.apc .ap-phone{--r:6deg}
+.apc .ap-phone{--r:6deg}.apc .ap-hero small,.apc .ap-hero b,.apc .ap-hero i,.apc .ap-grid b{display:none}.apc .ap-hero{background-image:var(--hi)!important}
 #mapp{position:fixed;inset:0;z-index:940000;overflow:auto;overscroll-behavior:contain;color:#fff;font-family:inherit;background:radial-gradient(900px 520px at 85% -5%,#3ddc8430,transparent 60%),radial-gradient(800px 500px at -5% 35%,#8b5cf630,transparent 60%),#070a24;opacity:0;transition:opacity .3s}
 #mapp.in{opacity:1}#mapp *{box-sizing:border-box}
 #mapp .mw{max-width:1040px;margin:0 auto;padding:0 20px 56px}
 #mapp .mt{position:sticky;top:0;z-index:3;background:#070a24dd;backdrop-filter:blur(10px)}#mapp .mti{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:14px 20px}
 #mapp .mb{display:inline-flex;align-items:center;gap:8px;padding:9px 16px 9px 12px;border:1px solid #ffffff2a;border-radius:999px;background:#ffffff10;color:#fff;font:inherit;font-weight:800;cursor:pointer}
 #mapp .mb:hover{background:#ffffff1c}
-#mapp .mlogo{margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:900;color:#00e5a8;font-size:20px}#mapp .mlogo svg{width:30px;height:30px}
+#mapp .mlogo{margin-left:auto;display:block;width:96px}#mapp .mlogo svg{width:100%;height:auto;display:block}
 #mapp .mh{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;padding:34px 0 20px}
 #mapp .chip{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;background:#3ddc8426;border:1px solid #3ddc8488;color:#9dfac4;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
 #mapp h1{margin:14px 0 12px;font-size:clamp(34px,6vw,60px);line-height:1.04;font-weight:900;letter-spacing:-.02em;background:linear-gradient(135deg,#fff 30%,#9dfac4);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -90,7 +97,7 @@
   // ---------- Seite zum Herunterladen ----------
   let el = null, onKey = null;
   const logo = () => { try { return (typeof MOKI_ICON_SVG === "string") ? MOKI_ICON_SVG.replace(/ id="mig"/g, "").replace(/url\(#mig\)/g, "#00e5a8") : ""; } catch (e) { return ""; } };
-  const page = () => `<div class="mt"><div class="mti"><button type="button" class="mb" data-x>${I("back", 18)}Zurück zu Moki</button><div class="mlogo">${logo()}moki</div></div></div><div class="mw">
+  const page = () => `<div class="mt"><div class="mti"><button type="button" class="mb" data-x>${I("back", 18)}Zurück zu Moki</button><div class="mlogo">${logoSvg()}</div></div></div><div class="mw">
     <section class="mh"><div><span class="chip">${I("phone", 15)}Für Android</span><h1>Moki in deiner Hosentasche</h1>
       <p class="lead">Alle Spiele, dein Konto und Premium als App auf deinem Handy. Einmal installieren, danach ist sie automatisch immer auf dem neuesten Stand.</p>
       <a class="dl off" id="ap-dl" href="#" aria-disabled="true">${I("dl", 22)}<span>Wird geprüft ...</span></a>
