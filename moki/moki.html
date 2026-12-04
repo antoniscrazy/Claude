@@ -3568,7 +3568,8 @@ try { applyPrivate(); } catch (e) {}
       "Moki Premium ist ein einmaliger Kauf für dein Moki-Konto. Der Preis zum Zeitpunkt der Anfrage ist 0,50 €. Es gibt kein Abo und keine automatische Verlängerung.",
       "In Moki gibt es keine Zahlungsart: kein PayPal, keine Karte, keine Eingabe von Zahlungsdaten. Mit „Jetzt kaufen“ sendest du nur eine Anfrage an den Betreiber. Der Betreiber prüft sie und genehmigt oder lehnt sie ab. Ein Anspruch auf Genehmigung besteht nicht. Wird deine Anfrage genehmigt, bekommt dein Konto sofort Premium. Wird sie abgelehnt, kannst du nach 24 Stunden eine neue Anfrage senden.",
       "Premium gilt für das Konto, nicht für ein Gerät, und kann nicht übertragen werden. Zu Premium gehören zum Beispiel zusätzliche Designs und Hintergründe, animierte Profilrahmen, Statistik, exklusive Spiele, Frühzugriff, mehr Cloud-Speicher und Spiele-Wünsche. Welche Funktionen genau dabei sind, kann sich ändern. Der Betreiber kann Funktionen verbessern, austauschen oder ergänzen.",
-      "Der Betreiber kann Premium entziehen, zum Beispiel bei Verstößen gegen diese Bedingungen. In diesem Fall besteht kein Anspruch auf Rückerstattung. Wird Moki eingestellt, endet auch Premium."
+      "Der Betreiber kann Premium entziehen, zum Beispiel bei Verstößen gegen diese Bedingungen. In diesem Fall besteht kein Anspruch auf Rückerstattung. Wird Moki eingestellt, endet auch Premium.",
+      "„Kein Offline-Bildschirm“ heißt nur, dass Moki dich ohne Internet nicht mit einem Sperrbildschirm unterbricht, sondern dir einen kleinen Hinweis zeigt. Es heißt nicht, dass Spiele offline funktionieren. Die meisten Spiele laden ihre Dateien aus dem Internet und brauchen eine Verbindung, damit sie starten und weiterlaufen. Auch Cloud-Speicher, Profile und Bestenlisten gehen nur mit Internet."
     ]],
     ["14. Profile und Bestenlisten", [
       "Mit einem Moki-Konto bekommst du ein Profil mit Name, Avatar, Beschreibung, Rahmen und Titel. Dein Name, deine Spielzeit und, in der Weihnachts-Ausgabe, deine Glücksflocken und Quiz-Sterne erscheinen in den Bestenlisten. Andere angemeldete Nutzer können dein Profil über die Bestenliste ansehen. Es gibt keine privaten Nachrichten zwischen Nutzern. Nicht angemeldete Besucher stehen nicht in den Listen.",
@@ -4924,7 +4925,7 @@ html.player-open #pbg{display:none}
 .pm-prod b{display:block}.pm-prod small{color:var(--muted)}
 .pm-box{padding:15px 16px;border-radius:18px;background:#ffffff0a;border:1px solid #ffffff14}
 .pm-box p{font-size:14px;line-height:1.5;color:#dfe5ff;margin:0}
-.pm-chk{display:flex;gap:11px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:#dfe5ff;cursor:pointer}.pm-tl{color:#ffe9a0;text-decoration:underline;text-underline-offset:3px;font-weight:700}.pm-tl:hover{color:#fff}.pm-chk input{width:20px;height:20px;margin-top:1px;accent-color:#ffd23f;flex:none}
+.pm-chk{display:flex;gap:11px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:#dfe5ff;cursor:pointer}.pm-buy{margin-top:auto;display:grid;gap:12px;padding-top:6px}.pm-tl{color:#ffe9a0;text-decoration:underline;text-underline-offset:3px;font-weight:700}.pm-tl:hover{color:#fff}.pm-chk input{width:20px;height:20px;margin-top:1px;accent-color:#ffd23f;flex:none}
 .pm-ok{text-align:center;padding:38px 30px 28px}
 .pm-ring{width:92px;height:92px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;color:#ffe9a0;background:radial-gradient(circle at 30% 25%,#ffd23f33,#ffffff0a);border:1px solid #ffd23f55;box-shadow:0 0 0 8px #ffd23f10;animation:pm-fl 3s ease-in-out infinite}
 .pm-ok h3{font-size:26px;margin:0 0 8px}.pm-ok p{line-height:1.55;color:#cdd4f7;margin:0 0 18px;font-size:15px}
@@ -5040,8 +5041,8 @@ html.player-open.mk-prem #watch-banner{display:none!important}`;
       <div class="pm-bot" style="padding-top:8px"><div class="pm-line"><span>Zwischensumme</span><span>${PRICE}</span></div><div class="pm-line"><span>Lieferung</span><span>sofort nach Freigabe</span></div><div class="pm-line t"><span>Gesamt</span><b>${PRICE}</b></div></div></div>
       <div class="pm-main"><h4>Konto</h4><div class="pm-box"><div class="pm-line" style="padding:0"><span>Premium geht an</span><b>${esc(A.name)}</b></div></div>
         <h4>Bezahlung</h4><div class="pm-box"><p>Es gibt keine Online-Zahlung. Deine Bestellung geht an das Moki-Team, das sie prüft und genehmigt oder ablehnt. Bei Genehmigung bekommt dein Konto sofort Premium.</p></div>
-        <label class="pm-chk"><input type="checkbox" id="pm-agree"><span>Ich habe die <a href="#" class="pm-tl" data-a="terms">Nutzungsbedingungen</a> gelesen und bestätige das.</span></label>
-        <div class="tf-err" id="pm-e" role="alert"></div><button class="pm-cta" id="pm-go" disabled>Jetzt kaufen · ${PRICE}</button><p class="pm-sub" style="margin-top:0">Einmaliger Kauf, kein Abo. Du kannst die Kasse jederzeit schließen.</p></div></div>`);
+        <div class="pm-buy">        <label class="pm-chk"><input type="checkbox" id="pm-agree"><span>Ich habe die <a href="#" class="pm-tl" data-a="terms">Nutzungsbedingungen</a> gelesen und bestätige das.</span></label>
+        <div class="tf-err" id="pm-e" role="alert"></div><button class="pm-cta" id="pm-go" disabled>Jetzt kaufen · ${PRICE}</button><p class="pm-sub" style="margin-top:0">Einmaliger Kauf, kein Abo. Du kannst die Kasse jederzeit schließen.</p></div></div></div>`);
     const tl = o.querySelector(".pm-tl"); if (tl) tl.onclick = e => { e.preventDefault(); e.stopPropagation(); if (window.MOKI_TERMS_VIEW) MOKI_TERMS_VIEW("prem"); };
     const chk = o.querySelector("#pm-agree"), go = o.querySelector("#pm-go");
     chk.onchange = () => { go.disabled = !chk.checked; };
@@ -5804,7 +5805,7 @@ svg[data-scene=offline] .mg-rn{display:none}
   // ---------- Veraltete Version: Popup, das nicht weggeht ----------
   // BUILD wird beim Bauen eingesetzt. Jedes Geraet meldet seine Version beim Relay; der Dienst merkt sich die hoechste und
   // sagt sie allen weiter. Ist die eigene aelter, kommt ein Vollbild-Hinweis ohne Schliessen-Knopf.
-  const BUILD = +"1796404493" || 0;
+  const BUILD = +"1796404623" || 0;
   let outdated = false;
   function onVer(lv) {
     if (outdated || !BUILD || !(lv > BUILD) || !document.body) return;
