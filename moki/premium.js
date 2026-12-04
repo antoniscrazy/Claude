@@ -16,7 +16,7 @@
     ["pal", "15 Farbwelten", "Eigene Akzentfarbe, drei Kachelgrößen."],
     ["wave", "10 animierte Hintergründe", "Sterne, Polarlicht, Regen und mehr."],
     ["img", "Animierte Profilrahmen", "10 Rahmen, Namensfarben, Titel."],
-    ["crown", "Premium-Abzeichen", "Krone neben deinem Namen."],
+    ["crown", "Premium-Abzeichen", "Edelstein neben deinem Namen."],
     ["target", "Statistik und Verlauf", "Spielzeit pro Tag, Lieblingsspiele."],
     ["gamepad", "Exklusive Spiele", "Nur für Premium-Mitglieder."],
     ["fwd", "Frühzugriff", "Neue Spiele vor allen anderen."],
@@ -87,8 +87,8 @@ html.player-open #pbg{display:none}
 .pm-cta.ghost{background:#ffffff12;color:var(--text);box-shadow:none;border:1px solid #ffffff1f}.pm-cta.ghost::after{display:none}
 @keyframes pm-sh{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
 .pm-sub{text-align:center;color:var(--muted);font-size:12.5px;margin-top:10px;line-height:1.5}
-.pm-crown{display:block;width:80px;height:80px;filter:drop-shadow(0 6px 22px #ffd23faa);animation:pm-fl 3s ease-in-out infinite}
-.pm-crown path{fill:url(#pmg)}
+.pm-crown{display:block;width:80px;height:80px;filter:drop-shadow(0 6px 22px #00e5a8aa);animation:pm-fl 3s ease-in-out infinite}
+.pm-shn{animation:pm-shn 3.6s ease-in-out infinite}@keyframes pm-shn{0%,40%{transform:translateX(0) skewX(-20deg)}100%{transform:translateX(150px) skewX(-20deg)}}.pm-tw1{transform-origin:54px 10px;animation:pm-tws 2.4s ease-in-out infinite}.pm-tw2{transform-origin:9px 10px;animation:pm-tws 2.4s ease-in-out .9s infinite}@keyframes pm-tws{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
 @keyframes pm-fl{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
 .pm-sp{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;opacity:0;animation:pm-tw 3s ease-in-out infinite}
 @keyframes pm-tw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.2)}}
@@ -183,7 +183,7 @@ html.player-open.mk-prem #watch-banner{display:none!important}`;
   // ---------- Zustand ----------
   const st = () => { const p = A.p || {}; const left = p.wait ? Math.max(0, p.wait - Math.floor((Date.now() - (p.waitAt || Date.now())) / 1000)) : 0; return { logged: !!A.name, prem: !!p.prem, req: p.req || "", wait: left }; };
   const fmtWait = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? h + " Std " + m + " Min" : m + " Min"; };
-  const CROWN_SVG = '<svg class="pm-crown" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b0"/><stop offset="1" stop-color="#ff9f1a"/></linearGradient></defs><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg>';
+  const CROWN_SVG = '<svg class="pm-crown" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="pgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eafff9"/><stop offset="1" stop-color="#9dffe6"/></linearGradient><linearGradient id="pgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dffd9"/><stop offset="1" stop-color="#00d9a0"/></linearGradient><linearGradient id="pgC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00d9a0"/><stop offset="1" stop-color="#007a62"/></linearGradient><linearGradient id="pgD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#c98a0b"/></linearGradient><clipPath id="pgK"><polygon points="18,14 46,14 60,26 32,58 4,26"/></clipPath></defs><g clip-path="url(#pgK)"><polygon points="18,14 46,14 38,26 26,26" fill="url(#pgA)"/><polygon points="18,14 26,26 4,26" fill="url(#pgB)"/><polygon points="46,14 60,26 38,26" fill="#00e0a6"/><polygon points="4,26 26,26 32,58" fill="#00c493"/><polygon points="26,26 38,26 32,58" fill="url(#pgC)"/><polygon points="38,26 60,26 32,58" fill="#00ad87"/><rect class="pm-shn" x="-30" y="0" width="14" height="70" fill="#fff" opacity=".55" transform="skewX(-20)"/></g><polygon points="18,14 46,14 60,26 32,58 4,26" fill="none" stroke="url(#pgD)" stroke-width="3.2" stroke-linejoin="round"/><path class="pm-tw1" d="M54 4l1.8 4.6 4.6 1.8-4.6 1.8L54 16.8l-1.8-4.6-4.6-1.8 4.6-1.8z" fill="#fff3b0"/><path class="pm-tw2" d="M9 6l1.2 3 3 1.2-3 1.2L9 14.4l-1.2-3-3-1.2 3-1.2z" fill="#fff3b0"/></svg>';
   const sparks = n => Array.from({ length: n }, (_, i) => `<i class="pm-sp" style="left:${(8 + Math.random() * 84).toFixed(0)}%;top:${(6 + Math.random() * 70).toFixed(0)}%;animation-delay:${(Math.random() * 3).toFixed(1)}s"></i>`).join("");
   function modal(html, cls) {
     const o = S.modal(html, "pmm " + (cls || "")); o.querySelector(".box").style.position = "relative"; return o;
@@ -343,7 +343,7 @@ html.player-open.mk-prem #watch-banner{display:none!important}`;
   }, 1000);
 
   // ---------- Premium-Seite ----------
-  CATLABEL.__prem = "Premium"; CATICON.__prem = "crown"; SVG.crown = '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/>';
+  CATLABEL.__prem = "Premium"; CATICON.__prem = "crown"; SVG.crown = '<path d="M7 3.5h10l4 5L12 20.5 3 8.5z"/><path d="M3 8.5h18M9.5 8.5 12 20.5l2.5-12M7 3.5l2.5 5M17 3.5l-2.5 5"/>';
   window.MOKI_EXT_CATS = ["__prem"].concat((window.MOKI_EXT_CATS || []).filter(c => c !== "__prem"));
   (function () { const prev = window.MOKI_EXT_COUNT; window.MOKI_EXT_COUNT = c => c === "__prem" ? "" : (prev ? prev(c) : null); })();
   const fmtMB = n => (n / 1e6).toFixed(1).replace(".0", "") + " MB";
@@ -461,7 +461,7 @@ html.player-open.mk-prem #watch-banner{display:none!important}`;
   (function () {
     const hd = document.querySelector("header"), acc = document.getElementById("acc"); if (!hd || !acc || document.getElementById("prem")) return;
     const b = document.createElement("button"); b.id = "prem"; b.type = "button"; b.className = "rndbtn"; b.title = "Moki Premium";
-    b.innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg><span>Premium</span>'; acc.parentNode.insertBefore(b, acc);
+    b.innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10l4 5L12 20.5 3 8.5z"/><path d="M3 8.5h18M9.5 8.5 12 20.5l2.5-12M7 3.5l2.5 5M17 3.5l-2.5 5"/></svg><span>Premium</span>'; acc.parentNode.insertBefore(b, acc);
   })();
   function open() { const s = st(); if (!s.logged) return needAccount(); if (s.prem) return openPage(); offer(); }
   document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#prem")) { e.preventDefault(); open(); } });

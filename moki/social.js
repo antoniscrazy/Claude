@@ -45,7 +45,7 @@
     target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
     smile: '<circle cx="12" cy="12" r="9"/><path d="M8 14.5s1.5 2.5 4 2.5 4-2.5 4-2.5"/><circle cx="9" cy="9.5" r=".8"/><circle cx="15" cy="9.5" r=".8"/>',
     trophy: '<path d="M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 15v4M8.5 20h7"/>',
-    crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+    crown: '<path d="M7 3.5h10l4 5L12 20.5 3 8.5z"/><path d="M3 8.5h18M9.5 8.5 12 20.5l2.5-12M7 3.5l2.5 5M17 3.5l-2.5 5"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
@@ -138,7 +138,7 @@
 .nc-fire,.nc-ice{background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:pv-txt 3s linear infinite}
 .nc-fire{background-image:linear-gradient(90deg,#ffec6a,#ff7a00,#e11d00,#ffec6a)}.nc-ice{background-image:linear-gradient(90deg,#fff,#7fd8ff,#fff)}
 @keyframes pv-txt{to{background-position:-200% 0}}
-.pcrown{display:inline-grid;place-items:center;width:1.15em;height:1.15em;margin-left:5px;vertical-align:-.16em;color:#ffd23f;filter:drop-shadow(0 0 5px #ffd23f88)}.pcrown svg{width:100%;height:100%;fill:currentColor}
+.pcrown{display:inline-grid;place-items:center;width:1.15em;height:1.15em;margin-left:5px;vertical-align:-.16em;color:#ffd23f;filter:drop-shadow(0 0 5px #00e5a888)}.pcrown svg{width:100%;height:100%}
 /* Entwickler-Rang */
 .pav[data-f=dev] .rg{background:conic-gradient(#00ff9d,#00c8ff,#7a5cff,#00ff9d,#0a3a2a,#00ff9d);animation:pv-spin 3.2s linear infinite}
 .pav[data-f=dev] .gl{background:radial-gradient(circle,#00ff9d00 52%,#00ff9d66 70%,#00c8ff00 82%);animation:pv-pulse 2s ease-in-out infinite}
@@ -210,7 +210,7 @@
   (function () { const st = document.createElement("style"); st.id = "moki-social-css"; st.textContent = CSS; document.head.appendChild(st); })();
 
   // ---------- Bausteine ----------
-  const CROWN = '<span class="pcrown" title="Moki Premium" aria-label="Premium"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg></span>';
+  const CROWN = '<span class="pcrown" title="Moki Premium" aria-label="Premium"><svg viewBox="0 0 64 64"><polygon points="18,14 46,14 38,26 26,26" fill="#d9fff4"/><polygon points="18,14 26,26 4,26" fill="#7dffd9"/><polygon points="46,14 60,26 38,26" fill="#00d9a0"/><polygon points="4,26 26,26 32,58" fill="#00c493"/><polygon points="26,26 38,26 32,58" fill="#009a78"/><polygon points="38,26 60,26 32,58" fill="#00ad87"/><polygon points="18,14 46,14 60,26 32,58 4,26" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linejoin="round"/></svg></span>';
   const hue = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; };
   function avatar(o, size) {
     o = o || {}; const nm = String(o.name || "?"), h = hue(nm), f = o.frame || "";
