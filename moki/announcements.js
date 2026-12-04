@@ -28,8 +28,8 @@
   function busy() {
     const up = document.querySelector("#upd.open");
     const intro = document.documentElement.classList.contains("intro-on") || document.documentElement.classList.contains("mi-on");
-    const pl = document.getElementById("player"), lu = document.getElementById("lupd");
-    return !!(up || intro || pl || lu);
+    const pl = document.getElementById("player"), lu = document.getElementById("lupd"), pi = document.getElementById("pi");
+    return !!(up || intro || pl || lu || pi);
   }
   function waitFree() {
     return new Promise(res => { const t = setInterval(() => { if (!busy()) { clearInterval(t); res(); } }, 500); });
@@ -44,7 +44,7 @@
       el.innerHTML = `<div class="ann-card">
           <div class="ann-glow" aria-hidden="true"></div>
           <div class="ann-top"><span class="ann-chip">Ankündigung</span></div>
-          <div class="ann-emoji" aria-hidden="true">${esc(a.emoji || "📣")}</div>
+          <div class="ann-emoji" aria-hidden="true">${esc(a.emoji || "★")}</div>
           <h2 class="ann-title">${esc(a.title)}</h2>
           <p class="ann-body">${esc(a.body)}</p>
           <div class="ann-acts">${link}<button type="button" class="ann-close" disabled><span>Schließen</span><i></i></button></div>
