@@ -26,12 +26,13 @@
 <script>
 // Lädt das Spiel direkt aus dem GitHub-Repo (über jsDelivr, mit Commit-Version fest verdrahtet).
 // Kein lokaler Server nötig – die Datei funktioniert auch per Doppelklick.
-const BASE = "https://cdn.jsdelivr.net/gh/antoniscrazy/Claude@c437a16992c009d058073eb1a50453347ca23d79/jetpack-joyride/";
+const BASE = "https://cdn.jsdelivr.net/gh/antoniscrazy/Claude@4b1ceebd7e5c1d77200756cca34f946aeab5a697/jetpack-joyride/";
 const SHIM = '<script>window.__GAME_BASE="' + BASE + '";window.open=function(){return null};<\/script><script>(function(){var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");Object.defineProperty(HTMLImageElement.prototype,"src",Object.assign({},d,{set:function(v){if(this.crossOrigin===null&&!/^(data|blob):/.test(v))this.crossOrigin="anonymous";d.set.call(this,v)}}));var NW=window.Worker;window.Worker=function(u,o){var s=new URL(u,document.baseURI);if(s.origin===location.origin||!/^https?:$/.test(s.protocol))return new NW(u,o);var c=(o&&o.type==="module")?"import "+JSON.stringify(s.href)+";":"importScripts("+JSON.stringify(s.href)+");";return new NW(URL.createObjectURL(new Blob([c],{type:"text/javascript"})),o)};window.Worker.prototype=NW.prototype;if(window.AudioWorklet){var am=AudioWorklet.prototype.addModule;AudioWorklet.prototype.addModule=async function(u,o){var s=new URL(u,document.baseURI);if(s.origin===location.origin||!/^https?:$/.test(s.protocol))return am.call(this,u,o);var b=await(await fetch(s)).blob();return am.call(this,URL.createObjectURL(new Blob([b],{type:"text/javascript"})),o)}}})();<\/script>';
 fetch(BASE + "index.html")
   .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
   .then(html => {
-    html = html.replace("<head>", '<head><base href="' + BASE + '">' + SHIM);
+    var NET = '<script>(' + (function(){var ok=function(u){try{var s=new URL(u,document.baseURI);return s.origin===location.origin||s.protocol==="blob:"||s.protocol==="data:"||s.origin==="https://cdn.jsdelivr.net";}catch(e){return true;}};var f=window.fetch;window.fetch=function(i,o){var u=(i&&i.url)||String(i);if(!ok(u))return Promise.reject(new TypeError('blocked'));return f.apply(this,arguments);};var X=XMLHttpRequest.prototype,xo=X.open,xs=X.send;X.open=function(m,u){this.__blk=!ok(u);return xo.apply(this,arguments);};X.send=function(){if(this.__blk){var x=this;setTimeout(function(){x.dispatchEvent(new Event('error'));x.dispatchEvent(new Event('loadend'));},0);return;}return xs.apply(this,arguments);};navigator.sendBeacon=function(){return false;};window.open=function(){return null;};}).toString() + ')();<\/script>';
+    html = html.replace("<head>", '<head><base href="' + BASE + '">' + NET + SHIM);
     document.getElementById("game").srcdoc = html;
   })
   .catch(e => { document.body.append("Fehler beim Laden: " + e.message); });

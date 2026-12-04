@@ -1342,13 +1342,13 @@ window.MOKI_PRIVATE_GAMES = [
     featured: false
   },
   {
-    id: "badicecream3",
-    title: "Bad Ice Cream 3",
-    url: "#/play/badicecream3",
-    category: "Denken",
-    image: "badicecream3.jpg",
-    colors: ["#79c0e6", "#6a4a8c"],
-    description: "Sammle alle Früchte im Labyrinth, baue Eisblöcke und lass dich nicht von den Monstern erwischen.",
+    id: "digger-escape",
+    title: "Digger Escape",
+    url: "#/play/digger-escape",
+    category: "Abenteuer",
+    image: "digger-escape.jpg",
+    colors: ["#3f8f3a", "#e08a2e"],
+    description: "Grabe dich mit deinem Bohrfahrzeug durch die Erde, sammle Rohstoffe, rüste dein Fahrzeug auf und finde den Weg nach draußen.",
     added: "2026-12-04",
     access: "premium",
     featured: false
