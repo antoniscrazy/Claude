@@ -287,7 +287,7 @@ async function mokiPage(msg, err, showLinux) {
   const testerHtml = (await premiumSection()) + (await statsSection(showLinux)) + (await announcementsSection()) + (await testerSection());
   return shell("Moki-Spiele", `
     <div class="top"><h1>Moki</h1></div>
-    <div class="chips"><a href="#prem">👑 Premium</a><a href="#stat">📊 Statistik</a><a href="#ann">📣 Ankündigungen</a><a href="#test">🧪 Tester</a><a href="#spiele">🎮 Spiele (${list.length})</a><a href="#bans">⛔ Gesperrt (${bans.length})</a></div>
+    <div class="chips"><a href="#prem">Premium</a><a href="#stat">📊 Statistik</a><a href="#ann">📣 Ankündigungen</a><a href="#test">🧪 Tester</a><a href="#spiele">🎮 Spiele (${list.length})</a><a href="#bans">⛔ Gesperrt (${bans.length})</a></div>
     ${testerHtml}
     ${msg ? `<div class="okbox">${esc(msg)}</div>` : ""}${err ? `<div class="err">${esc(err)}</div>` : ""}
     <div class="card" id="spiele"><h2>Selbstgemachte Spiele (${list.length})</h2><div class="scroll"><table><thead><tr><th>Spiel</th><th>Ersteller</th><th>Status</th><th></th></tr></thead>
@@ -910,17 +910,17 @@ async function testerSection() {
 
 // ---------- Moki Premium: Kaufanfragen genehmigen oder ablehnen, Mitglieder, Spiele-Wuensche ----------
 async function premiumSection() {
-  let d; try { d = await rpc("moki_admin_prem_list", { p_admin: DB_SECRET }); } catch (e) { return `<div class="card" id="prem"><h2>👑 Premium</h2><p class="mut">Konnte nicht geladen werden.</p></div>`; }
+  let d; try { d = await rpc("moki_admin_prem_list", { p_admin: DB_SECRET }); } catch (e) { return `<div class="card" id="prem"><h2>Premium</h2><p class="mut">Konnte nicht geladen werden.</p></div>`; }
   const f = (act, id, label, cls, extra) => `<form method="post" action="/moki/prem" style="display:inline"><input type="hidden" name="act" value="${act}"><input type="hidden" name="id" value="${esc(id)}">${extra || ""}<button class="${cls}">${label}</button></form>`;
   const pend = (d.pending || []).map((q) => `<tr><td><b>${esc(q.name)}</b><div class="mut">Konto seit ${esc(dtf.format(Date.parse(q.since)))} · ${Math.round((q.secs || 0) / 60)} Min Spielzeit</div></td>
     <td class="mut">angefragt ${esc(dtf.format(Date.parse(q.at)))}<div><b>0,50 €</b></div></td>
-    <td>${f("approve", q.id, "✅ Genehmigen", "", "")}${f("reject", q.id, "❌ Ablehnen (24 Std Pause)", "bad", "")}</td></tr>`).join("");
+    <td>${f("approve", q.id, " Genehmigen", "", "")}${f("reject", q.id, " Ablehnen (24 Std Pause)", "bad", "")}</td></tr>`).join("");
   const mem = (d.members || []).map((m) => `<tr><td><b>${esc(m.name)}</b></td><td class="mut">seit ${m.at ? esc(dtf.format(Date.parse(m.at))) : "?"}</td>
     <td><form method="post" action="/moki/prem" onsubmit="return confirm('Premium von diesem Konto entziehen?')"><input type="hidden" name="act" value="revoke"><input type="hidden" name="name" value="${esc(m.name)}"><button class="bad">Entziehen</button></form></td></tr>`).join("");
   const rec = (d.recent || []).map((r) => `<tr><td>${esc(r.name)}</td><td><span class="tag ${r.status === "approved" ? "t-ok" : "t-bad"}">${r.status === "approved" ? "genehmigt" : "abgelehnt"}</span></td><td class="mut">${r.at ? esc(dtf.format(Date.parse(r.at))) : ""}</td></tr>`).join("");
   const wish = (d.wishes || []).map((w) => `<tr><td><b>${esc(w.name)}</b> <span class="mut">${esc(dtf.format(Date.parse(w.at)))}</span><div style="white-space:pre-wrap">${esc(w.txt)}</div></td>
     <td>${w.done ? `<span class="tag t-ok">erledigt</span>` : f("wdone", w.id, "Erledigt", "sec", "")}${f("wdel", w.id, "Löschen", "bad", "")}</td></tr>`).join("");
-  return `<div class="card" id="prem" style="border-color:#ffd23f"><h2>👑 Premium-Anfragen (${(d.pending || []).length})</h2>
+  return `<div class="card" id="prem" style="border-color:#ffd23f"><h2>Premium-Anfragen (${(d.pending || []).length})</h2>
     <p class="mut">Jeder Kauf geht als Anfrage hierher. Genehmigst du, bekommt das Konto sofort Premium. Lehnst du ab, kann der Nutzer erst nach 24 Stunden eine neue Anfrage senden.</p>
     <div class="scroll"><table><tbody>${pend || `<tr><td class="mut">Keine offenen Anfragen.</td></tr>`}</tbody></table></div>
     <form method="post" action="/moki/prem" style="margin-top:12px"><input type="hidden" name="act" value="grant"><div class="row"><div><label for="pg-n">Premium direkt vergeben (Kontoname)</label><input id="pg-n" name="name" maxlength="20" placeholder="Name"></div></div><p><button class="sec">Premium vergeben</button></p></form></div>
