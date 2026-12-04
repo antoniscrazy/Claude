@@ -915,15 +915,17 @@ async function premiumSection() {
   const pend = (d.pending || []).map((q) => `<tr><td><b>${esc(q.name)}</b><div class="mut">Konto seit ${esc(dtf.format(Date.parse(q.since)))} · ${Math.round((q.secs || 0) / 60)} Min Spielzeit</div></td>
     <td class="mut">angefragt ${esc(dtf.format(Date.parse(q.at)))}<div><b>0,50 €</b></div></td>
     <td>${f("approve", q.id, " Genehmigen", "", "")}${f("reject", q.id, " Ablehnen (24 Std Pause)", "bad", "")}</td></tr>`).join("");
-  const mem = (d.members || []).map((m) => `<tr><td><b>${esc(m.name)}</b></td><td class="mut">seit ${m.at ? esc(dtf.format(Date.parse(m.at))) : "?"}</td>
-    <td><form method="post" action="/moki/prem" onsubmit="return confirm('Premium von diesem Konto entziehen?')"><input type="hidden" name="act" value="revoke"><input type="hidden" name="name" value="${esc(m.name)}"><button class="bad">Entziehen</button></form></td></tr>`).join("");
+  const mem = (d.members || []).map((m) => `<tr><td><b>${esc(m.name)}</b>${m.dev ? ` <span class="tag t-ok">DEV</span>` : ""}</td><td class="mut">seit ${m.at ? esc(dtf.format(Date.parse(m.at))) : "?"}</td>
+    <td><form method="post" action="/moki/prem" style="display:inline" onsubmit="return confirm('${m.dev ? "Dev-Rang" : "Dev-Rang"} ändern?')"><input type="hidden" name="act" value="${m.dev ? "devoff" : "devon"}"><input type="hidden" name="name" value="${esc(m.name)}"><button class="sec">${m.dev ? "Dev entziehen" : "Dev vergeben"}</button></form>
+    <form method="post" action="/moki/prem" style="display:inline" onsubmit="return confirm('Premium von diesem Konto entziehen?')"><input type="hidden" name="act" value="revoke"><input type="hidden" name="name" value="${esc(m.name)}"><button class="bad">Entziehen</button></form></td></tr>`).join("");
   const rec = (d.recent || []).map((r) => `<tr><td>${esc(r.name)}</td><td><span class="tag ${r.status === "approved" ? "t-ok" : "t-bad"}">${r.status === "approved" ? "genehmigt" : "abgelehnt"}</span></td><td class="mut">${r.at ? esc(dtf.format(Date.parse(r.at))) : ""}</td></tr>`).join("");
   const wish = (d.wishes || []).map((w) => `<tr><td><b>${esc(w.name)}</b> <span class="mut">${esc(dtf.format(Date.parse(w.at)))}</span><div style="white-space:pre-wrap">${esc(w.txt)}</div></td>
     <td>${w.done ? `<span class="tag t-ok">erledigt</span>` : f("wdone", w.id, "Erledigt", "sec", "")}${f("wdel", w.id, "Löschen", "bad", "")}</td></tr>`).join("");
   return `<div class="card" id="prem" style="border-color:#ffd23f"><h2>Premium-Anfragen (${(d.pending || []).length})</h2>
     <p class="mut">Jeder Kauf geht als Anfrage hierher. Genehmigst du, bekommt das Konto sofort Premium. Lehnst du ab, kann der Nutzer erst nach 24 Stunden eine neue Anfrage senden.</p>
     <div class="scroll"><table><tbody>${pend || `<tr><td class="mut">Keine offenen Anfragen.</td></tr>`}</tbody></table></div>
-    <form method="post" action="/moki/prem" style="margin-top:12px"><input type="hidden" name="act" value="grant"><div class="row"><div><label for="pg-n">Premium direkt vergeben (Kontoname)</label><input id="pg-n" name="name" maxlength="20" placeholder="Name"></div></div><p><button class="sec">Premium vergeben</button></p></form></div>
+    <form method="post" action="/moki/prem" style="margin-top:12px"><input type="hidden" name="act" value="grant"><div class="row"><div><label for="pg-n">Premium direkt vergeben (Kontoname)</label><input id="pg-n" name="name" maxlength="20" placeholder="Name"></div></div><p><button class="sec">Premium vergeben</button></p></form>
+    <form method="post" action="/moki/prem" style="margin-top:8px"><input type="hidden" name="act" value="devon"><div class="row"><div><label for="pd-n">Dev-Rang vergeben (Kontoname, gibt auch Premium)</label><input id="pd-n" name="name" maxlength="20" placeholder="Name"></div></div><p><button class="sec">Dev-Rang vergeben</button></p></form></div>
     <div class="card"><h2>Premium-Mitglieder (${(d.members || []).length})</h2><div class="scroll"><table><tbody>${mem || `<tr><td class="mut">Noch keine Mitglieder.</td></tr>`}</tbody></table></div>
       ${rec ? `<h3 style="margin-top:16px">Zuletzt entschieden</h3><div class="scroll"><table><tbody>${rec}</tbody></table></div>` : ""}</div>
     <div class="card"><h2>Spiele-Wünsche (${(d.wishes || []).filter((w) => !w.done).length} offen)</h2><div class="scroll"><table><tbody>${wish || `<tr><td class="mut">Noch keine Wünsche.</td></tr>`}</tbody></table></div></div>`;
@@ -1393,6 +1395,9 @@ const server = http.createServer(async (req, res) => {
         } else if (f.act === "grant" || f.act === "revoke") {
           const r = await rpc("moki_admin_prem_set", { p_admin: DB_SECRET, p_name: String(f.name || "").slice(0, 20), p_on: f.act === "grant" });
           msg = r && r.ok ? (f.act === "grant" ? "Premium vergeben." : "Premium entzogen.") : "Kein Konto mit diesem Namen.";
+        } else if (f.act === "devon" || f.act === "devoff") {
+          const r = await rpc("moki_admin_dev_set", { p_admin: DB_SECRET, p_name: String(f.name || "").slice(0, 20), p_on: f.act === "devon" });
+          msg = r && r.ok ? (f.act === "devon" ? "Dev-Rang vergeben." : "Dev-Rang entzogen.") : "Kein Konto mit diesem Namen.";
         } else if ((f.act === "wdone" || f.act === "wdel") && /^[0-9a-f-]{36}$/.test(f.id || "")) {
           await rpc("moki_admin_wish_set", { p_admin: DB_SECRET, p_id: f.id, p_done: true, p_delete: f.act === "wdel" });
           msg = f.act === "wdel" ? "Wunsch gelöscht." : "Wunsch erledigt.";
