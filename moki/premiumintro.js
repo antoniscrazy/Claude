@@ -27,7 +27,7 @@
   const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 
   // Zeitplan (Sekunden)
-  const T = { BOARD: 5, PROF: 13, PREM: 20, LOOK: 26, GAMES: 32.5, GIVE: 38.5, END: 46 }, DUR = 52;
+  const T = { BOARD: 5, PROF: 13, PREM: 21, LOOK: 27, GAMES: 33.5, GIVE: 39.5, END: 47 }, DUR = 53;
 
   let pi = null, cv, ctx, blocked = [], W = 0, H = 0, dpr = 1, u = 1, ended = false, stopKeys = null;
   const IMG = new Map();
@@ -124,7 +124,7 @@
     bg(tg, [MINT, BLUE]);
     stage(() => {
       const k = back((t - .3) / .7); if (k > 0) { ctx.save(); ctx.translate(0, -40); ctx.scale(k, k); txt("Moki", 0, 0, 150, "#fff", { w: 900, sh: hexA(MINT, .7), shb: 40 }); ctx.restore(); }
-      const k2 = eo((t - 1.1) / .6); if (k2 > 0) txt("Das große Update", 0, 76 + (1 - k2) * 16, 44, GOLD, { w: 900, a: k2 });
+      const k2 = eo((t - 1.1) / .6); if (k2 > 0) txt("Das ist neu", 0, 76 + (1 - k2) * 16, 44, GOLD, { w: 900, a: k2 });
       ["Bestenliste", "Profil", "Premium"].forEach((n, i) => {
         const kk = back((t - 2 - i * .4) / .5); if (kk <= 0) return; ctx.save(); ctx.translate((i - 1) * 190, 160); ctx.scale(kk, kk); ctx.font = "800 20px " + FONT; const w = ctx.measureText(n).width + 44;
         rr(-w / 2, -21, w, 42, 21); ctx.fillStyle = "rgba(10,13,43,.85)"; ctx.fill(); ctx.strokeStyle = hexA([MINT, BLUE, GOLD][i], .9); ctx.lineWidth = 2; ctx.stroke(); txt(n, 0, 1, 20, "#fff", { w: 800 }); ctx.restore();
@@ -153,7 +153,7 @@
     stage(() => {
       caption("Neu für alle", "Dein eigenes Profil", "Avatar, Beschreibung und deine Zahlen", s);
       const a = back((s - .5) / .8); if (a <= 0) return;
-      ctx.save(); ctx.translate(0, 70 + (1 - clamp(a, 0, 1.1)) * 90); ctx.globalAlpha *= clamp(a);
+      ctx.save(); ctx.translate(0, 20 + (1 - clamp(a, 0, 1.1)) * 90); ctx.globalAlpha *= clamp(a);
       const w = 440, h = 330, x = -w / 2, y = -h / 2;
       ctx.save(); ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18; rr(x, y, w, h, 24); ctx.fillStyle = "#141a47"; ctx.fill(); ctx.restore();
       ctx.save(); rr(x, y, w, h, 24); ctx.clip(); const bn = ctx.createLinearGradient(x, y, x + w, y + 110); const fi = Math.floor(s / 1.8) % 3;
@@ -167,10 +167,14 @@
         const bx = x + 24 + i * 138, by = y + 252; rr(bx, by, 128, 62, 12); ctx.fillStyle = "rgba(255,255,255,.07)"; ctx.fill(); txt(q2[0], bx + 64, by + 24, 19, GOLD, { w: 900 }); txt(q2[1], bx + 64, by + 46, 12, "#9fb0d8", { w: 600 });
       });
       ctx.restore();
-      [["Avatar und Beschreibung", -1], ["Spielzeit und Platz", 1], ["Rahmen und Titel mit Premium", -1]].forEach((q2, i) => {
-        const k = eo((s - 2 - i * .6) / .6); if (k <= 0) return; const px = q2[1] * 300, py = 20 + i * 90 - 30;
-        ctx.save(); ctx.globalAlpha *= k; ctx.translate(px + q2[1] * (1 - k) * 40, py + 70); ctx.font = "800 17px " + FONT; const tw = ctx.measureText(q2[0]).width + 34;
-        rr(-tw / 2, -18, tw, 36, 18); ctx.fillStyle = "rgba(10,13,43,.85)"; ctx.fill(); ctx.strokeStyle = hexA(MINT, .7); ctx.lineWidth = 1.5; ctx.stroke(); txt(q2[0], 0, 1, 17, "#fff", { w: 800 }); ctx.restore();
+      const PL = ["Avatar und Beschreibung", "Spielzeit und Platz", "Fremde Profile ansehen", "Namen in der Bestenliste antippen", "Rahmen und Titel mit Premium"];
+      ctx.font = "800 16px " + FONT; const ws = PL.map(n => ctx.measureText(n).width + 30);
+      [[0, 1, 2], [3, 4]].forEach((row, ri) => {
+        const tot = row.reduce((x, i) => x + ws[i], 0) + (row.length - 1) * 12; let px = -tot / 2;
+        row.forEach(i => {
+          const k = eo((s - 2 - i * .9) / .6); const w = ws[i], cx = px + w / 2; px += w + 12; if (k <= 0) return;
+          ctx.save(); ctx.globalAlpha *= k; ctx.translate(cx, 232 + ri * 46 + (1 - k) * 14); rr(-w / 2, -17, w, 34, 17); ctx.fillStyle = "rgba(10,13,43,.88)"; ctx.fill(); ctx.strokeStyle = hexA(i === 4 ? GOLD : MINT, .8); ctx.lineWidth = 1.5; ctx.stroke(); txt(PL[i], 0, 1, 16, "#fff", { w: 800 }); ctx.restore();
+        });
       });
     });
   }
@@ -308,7 +312,7 @@
     pi = document.createElement("div"); pi.id = "pi";
     pi.setAttribute("role", "dialog"); pi.setAttribute("aria-modal", "true"); pi.setAttribute("aria-label", "Moki Premium, Einleitung");
     pi.style.cssText = "position:fixed;inset:0;z-index:2147482900;background:#05060f;transition:opacity .9s ease";
-    pi.innerHTML = '<canvas aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;display:block"></canvas><p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Das große Moki-Update: neue Bestenliste, Profil, Moki Premium mit neuen Farben und exklusive Spiele. Zum Schluss: Wer bis zum 24. Dezember die meisten Glücksflocken sammelt, bekommt Premium gratis. Das dauert etwa 50 Sekunden.</p>';
+    pi.innerHTML = '<canvas aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;display:block"></canvas><p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Neu in Moki: Bestenliste, Profil, Moki Premium mit neuen Farben und exklusive Spiele. Zum Schluss: Wer bis zum 24. Dezember die meisten Glücksflocken sammelt, bekommt Premium gratis. Das dauert etwa 50 Sekunden.</p>';
     const st = document.createElement("style"); st.textContent = "#pi.out{opacity:0;pointer-events:none}"; pi.appendChild(st);
     document.body.appendChild(pi);
     cv = pi.querySelector("canvas"); ctx = cv.getContext("2d"); resize(); addEventListener("resize", resize);
