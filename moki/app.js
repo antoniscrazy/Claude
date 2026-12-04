@@ -552,15 +552,20 @@ addEventListener("message", e => { if (e.data === "moki-close") closePlayer(); }
 addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("player")) closePlayer(); });
 playerFromHash();
 
-// Seitenleiste: Mausrad und Wischen scrollen nur die Leiste, nie die Spiele daneben (auch wenn die Leiste gar nichts zu scrollen hat)
+// Seitenleiste: nur am Computer (Maus) scrollt das Mausrad die Leiste fuer sich. Auf Touch-Geraeten scrollt die ganze Seite ganz normal.
 (function () {
   const side = document.getElementById("side"); if (!side) return;
-  const wide = () => matchMedia("(min-width:901px)").matches;
-  side.addEventListener("wheel", e => { if (!wide() || e.ctrlKey) return; e.preventDefault(); side.scrollTop += e.deltaY * (e.deltaMode === 1 ? 16 : 1); }, { passive: false });
-  let ty = null;
-  side.addEventListener("touchstart", e => { ty = e.touches[0].clientY; }, { passive: true });
-  side.addEventListener("touchmove", e => { if (!wide() || ty == null) return; e.preventDefault(); const y = e.touches[0].clientY; side.scrollTop -= y - ty; ty = y; }, { passive: false });
+  const mouse = () => matchMedia("(min-width:901px) and (hover:hover) and (pointer:fine)").matches;
+  side.addEventListener("wheel", e => { if (!mouse() || e.ctrlKey) return; const max = side.scrollHeight - side.clientHeight; if (max <= 0) return; e.preventDefault(); side.scrollTop += e.deltaY * (e.deltaMode === 1 ? 16 : 1); }, { passive: false });
 })();
 
 // Private Spiele, die schon veroeffentlicht sind, gleich beim Start in die Liste
 try { applyPrivate(); } catch (e) {}
+
+// Suche: Kopfzeile bekommt "searching", solange das Suchfeld Fokus hat
+(function () {
+  const q = document.getElementById("q"), hd = document.querySelector("header"); if (!q || !hd) return;
+  q.addEventListener("focus", () => hd.classList.add("searching"));
+  q.addEventListener("blur", () => hd.classList.remove("searching"));
+  q.addEventListener("keydown", e => { if (e.key === "Escape") q.blur(); });
+})();

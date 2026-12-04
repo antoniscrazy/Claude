@@ -1291,45 +1291,9 @@ window.MOKI_PRIVATE_GAMES = [
     release: "2026-12-24",   // ab diesem Tag steht das Spiel in jeder Liste (vorher nur Admins und Adventskalender)
     splash: { tag: "Moki Original", by: "Von Tim" },
     featured: false
-  },
-  // ---- Moki Premium: exklusive Spiele (access: "premium") und Fruehzugriff (early: true, fuer alle ab release) ----
-  {
-    id: "orbit-dash",
-    title: "Orbit Dash",
-    url: "#/play/orbit-dash",
-    category: "Geschicklichkeit",
-    image: "orbit-dash.jpg",
-    colors: ["#2a1d6e", "#ff7a59"],
-    description: "Kreise um den Planeten, wechsle die Richtung, weiche Meteoren aus und sammle Sterne.",
-    added: "2026-12-04",
-    access: "premium",
-    featured: false
-  },
-  {
-    id: "reaktor",
-    title: "Moki Reaktor",
-    url: "#/play/reaktor",
-    category: "Denken",
-    image: "reaktor.jpg",
-    colors: ["#0d3f8a", "#34d399"],
-    description: "Merke dir die Reihenfolge der leuchtenden Farben und spiele sie nach. Jede Runde wird länger.",
-    added: "2026-12-04",
-    access: "premium",
-    featured: false
-  },
-  {
-    id: "sky-hop",
-    title: "Sky Hop",
-    url: "#/play/sky-hop",
-    category: "Geschicklichkeit",
-    image: "sky-hop.jpg",
-    colors: ["#0a1c4a", "#ffd23f"],
-    description: "Hüpfe von Plattform zu Plattform so hoch du kannst. Frühzugriff für Premium, für alle ab dem 20. Dezember.",
-    added: "2026-12-04",
-    early: true,
-    release: "2026-12-20",
-    featured: false
   }
+  // Premium-Spiele (access: "premium") und Fruehzugriff (early: true, release: "JJJJ-MM-TT") hier eintragen, Launcher in launchers/
+
 ];
 
 // Weitere Seiten (erscheinen als eigener Bereich unter den Spielen)

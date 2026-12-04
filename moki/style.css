@@ -507,3 +507,23 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .tile .xbadge.adm{background:linear-gradient(135deg,#2c4ea8,#15275e);border-color:#8fb0ff;color:#dbe6ff}
 
 .tile .xbadge.prm{background:linear-gradient(135deg,#ffd23f,#ff9f1a);border-color:#fff3b0;color:#3a2a00}
+
+/* Touch: keine eigene Scrollleiste in der Seitenleiste, die Seite scrollt als Ganzes (kein Haengenbleiben, kein Ruckeln) */
+@media (hover:none),(pointer:coarse){
+  #side{position:static;max-height:none;overflow:visible;overscroll-behavior:auto}
+  html,body{overscroll-behavior-y:auto}
+  .grid,.tile{touch-action:pan-y}
+}
+@media (hover:none) and (max-width:900px),(pointer:coarse) and (max-width:900px){
+  #side{flex-direction:row;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+}
+
+/* Suche: beim Antippen fahren Premium, Konto und Co. weg und die Leiste wird breit */
+header{transition:gap .35s ease}
+header>*:not(.logo):not(.search){max-width:260px;transition:max-width .38s ease,opacity .22s ease,padding .38s ease,margin .38s ease,border-width .38s ease,transform .38s ease}
+.search{transition:max-width .4s cubic-bezier(.2,.8,.2,1)}
+header.searching{gap:0}
+header.searching .search{max-width:1200px;margin-left:16px}
+header.searching>*:not(.logo):not(.search){max-width:0!important;opacity:0;padding-left:0!important;padding-right:0!important;margin:0!important;border-width:0!important;overflow:hidden;pointer-events:none;transform:scale(.8);flex-shrink:1}
+header.searching .search input{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
+@media (prefers-reduced-motion:reduce){header,.search,header>*{transition:none!important}}
