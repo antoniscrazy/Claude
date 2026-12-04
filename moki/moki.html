@@ -4925,7 +4925,9 @@ html.player-open #pbg{display:none}
 .pm-prod b{display:block}.pm-prod small{color:var(--muted)}
 .pm-box{padding:15px 16px;border-radius:18px;background:#ffffff0a;border:1px solid #ffffff14}
 .pm-box p{font-size:14px;line-height:1.5;color:#dfe5ff;margin:0}
-.pm-chk{display:flex;gap:11px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:#dfe5ff;cursor:pointer}.pm-sheet.co{min-height:min(580px,88vh)}.pm-buy{margin-top:auto;display:grid;gap:10px;padding-top:6px}.pm-buy .tf-err:empty{display:none}.pm-tl{color:#ffe9a0;text-decoration:underline;text-underline-offset:3px;font-weight:700}.pm-tl:hover{color:#fff}.pm-chk input{width:20px;height:20px;margin-top:1px;accent-color:#ffd23f;flex:none}
+.pm-chk{display:flex;gap:11px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:#dfe5ff;cursor:pointer}.pm-inc{margin:14px 0 0;display:grid;gap:7px}.pm-inc h4{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#aeb7e6;margin:0 0 2px}.pm-inc div{display:flex;align-items:center;gap:10px;font-size:14px;color:#e4e9ff}.pm-inc span{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#3a2a00;background:linear-gradient(135deg,#ffd23f,#ffb347)}.pm-inc .mi{stroke-width:3}
+.pm-flow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:relative}.pm-flow div{padding:12px 10px;border-radius:16px;background:#ffffff0a;border:1px solid #ffffff14;text-align:center}.pm-flow i{display:grid;place-items:center;width:26px;height:26px;margin:0 auto 7px;border-radius:50%;font-style:normal;font-weight:800;font-size:13px;color:#3a2a00;background:linear-gradient(135deg,#ffd23f,#ffb347)}.pm-flow b{display:block;font-size:13.5px;margin-bottom:2px}.pm-flow small{display:block;color:var(--muted);font-size:12px;line-height:1.35}
+.pm-sheet.co{min-height:min(600px,90vh)}.pm-buy{margin-top:auto;display:grid;gap:10px;padding-top:6px}.pm-buy .tf-err:empty{display:none}.pm-tl{color:#ffe9a0;text-decoration:underline;text-underline-offset:3px;font-weight:700}.pm-tl:hover{color:#fff}.pm-chk input{width:20px;height:20px;margin-top:1px;accent-color:#ffd23f;flex:none}
 .pm-ok{text-align:center;padding:38px 30px 28px}
 .pm-ring{width:92px;height:92px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;color:#ffe9a0;background:radial-gradient(circle at 30% 25%,#ffd23f33,#ffffff0a);border:1px solid #ffd23f55;box-shadow:0 0 0 8px #ffd23f10;animation:pm-fl 3s ease-in-out infinite}
 .pm-ok h3{font-size:26px;margin:0 0 8px}.pm-ok p{line-height:1.55;color:#cdd4f7;margin:0 0 18px;font-size:15px}
@@ -5038,9 +5040,11 @@ html.player-open.mk-prem #watch-banner{display:none!important}`;
     const s = st(); if (!s.logged) return needAccount();
     const o = modal(`${xBtn}<div class="pm-sheet co"><div class="pm-side">${sparks(10)}<div class="pm-steps"><i class="on"></i><i class="on"></i><i></i></div><h3 style="font-size:30px">Kasse</h3><p>Bestellung prüfen und abschicken.</p>
       <div class="pm-prod"><span class="ic">${S.ico("crown", 26)}</span><div><b>Moki Premium</b><small>Einmalkauf · gilt für immer</small></div><b style="margin-left:auto">${PRICE}</b></div>
+      <div class="pm-inc"><h4>Inklusive</h4>${BEN.slice(0, 8).map(b => `<div><span>${S.ico("check", 15)}</span>${b[1]}</div>`).join("")}</div>
       <div class="pm-bot" style="padding-top:8px"><div class="pm-line"><span>Zwischensumme</span><span>${PRICE}</span></div><div class="pm-line"><span>Lieferung</span><span>sofort nach Freigabe</span></div><div class="pm-line t"><span>Gesamt</span><b>${PRICE}</b></div></div></div>
       <div class="pm-main"><h4>Konto</h4><div class="pm-box"><div class="pm-line" style="padding:0"><span>Premium geht an</span><b>${esc(A.name)}</b></div></div>
         <h4>Bezahlung</h4><div class="pm-box"><p>Es gibt keine Online-Zahlung. Deine Bestellung geht an das Moki-Team, das sie prüft und genehmigt oder ablehnt. Bei Genehmigung bekommt dein Konto sofort Premium.</p></div>
+        <h4>So läuft es ab</h4><div class="pm-flow"><div><i>1</i><b>Anfrage senden</b><small>Du klickst auf Jetzt kaufen.</small></div><div><i>2</i><b>Prüfung</b><small>Das Moki-Team schaut sie an.</small></div><div><i>3</i><b>Premium aktiv</b><small>Dein Konto bekommt es sofort.</small></div></div>
         <div class="pm-buy">        <label class="pm-chk"><input type="checkbox" id="pm-agree"><span>Ich habe die <a href="#" class="pm-tl" data-a="terms">Nutzungsbedingungen</a> gelesen und bestätige das.</span></label>
         <div class="tf-err" id="pm-e" role="alert"></div><button class="pm-cta" id="pm-go" disabled>Jetzt kaufen · ${PRICE}</button><p class="pm-sub" style="margin-top:0">Einmaliger Kauf, kein Abo. Du kannst die Kasse jederzeit schließen.</p></div></div></div>`);
     const tl = o.querySelector(".pm-tl"); if (tl) tl.onclick = e => { e.preventDefault(); e.stopPropagation(); if (window.MOKI_TERMS_VIEW) MOKI_TERMS_VIEW("prem"); };
@@ -5805,7 +5809,7 @@ svg[data-scene=offline] .mg-rn{display:none}
   // ---------- Veraltete Version: Popup, das nicht weggeht ----------
   // BUILD wird beim Bauen eingesetzt. Jedes Geraet meldet seine Version beim Relay; der Dienst merkt sich die hoechste und
   // sagt sie allen weiter. Ist die eigene aelter, kommt ein Vollbild-Hinweis ohne Schliessen-Knopf.
-  const BUILD = +"1796404701" || 0;
+  const BUILD = +"1796404758" || 0;
   let outdated = false;
   function onVer(lv) {
     if (outdated || !BUILD || !(lv > BUILD) || !document.body) return;
