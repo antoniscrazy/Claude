@@ -26,6 +26,7 @@ Die App ist ein dünner Rahmen um die Web-Seite. Sie lädt **immer live** von `h
 - **Links**: alles auf `mokiorg.netlify.app` bleibt in der App. Alle anderen Webadressen, die als Hauptseite geöffnet werden sollen (nicht eingebettete Spiele-iframes), öffnen im Standard-Browser. Eingebettete Spiele-iframes dürfen nicht blockiert werden, die Navigation innerhalb von Frames also nicht abfangen.
 - **Fehlerseite ohne Internet**: bei `onReceivedError` für die Hauptseite eine kleine lokale Seite aus `assets/offline.html` zeigen (Moki-Logo, Text „Keine Verbindung“, Knopf „Erneut versuchen“ ruft `location.reload` bzw. lädt die Start-URL neu). Diese Seite ist die einzige lokale Seite in der App und enthält keinen Moki-Inhalt.
 - **Vollbild/Immersive**: Statusleiste und Navigationsleiste dunkel `#0a0d2b`, Inhalt darf unter die Systemleisten laufen (Edge-to-Edge) mit korrekten Insets. Bildschirm bleibt an, solange die App im Vordergrund ist (`FLAG_KEEP_SCREEN_ON`), weil man Spiele spielt. Hoch- und Querformat erlauben, `configChanges` für Orientierung und Größe so setzen, dass die Seite beim Drehen **nicht** neu lädt.
+- **User-Agent**: hänge `" MokiApp/1.0"` an den Standard-User-Agent der WebView an (`settings.userAgentString = settings.userAgentString + " MokiApp/1.0"`). Die Seite erkennt daran, dass sie in der App läuft, und blendet dort die Werbekarte für die App aus.
 - Zustand sichern: `onSaveInstanceState` / `webView.saveState` und wiederherstellen, damit Prozess-Tod nicht alles zurücksetzt.
 - Berechtigungen: nur `INTERNET` und `ACCESS_NETWORK_STATE`.
 - Ladeanzeige: dünner Fortschrittsbalken oben in Mint `#00e5a8`, während die Seite lädt. Kein Splash-Bild nötig, aber ein Android-12-Splash mit dem Moki-Icon auf `#0a0d2b`.
@@ -51,7 +52,7 @@ Hintergrund des adaptiven Icons: einfarbig `#0a0d2b`. Daraus bitte alle Mipmap-G
 
 ## Abgabe
 - Projekt in einen eigenen Ordner `moki-android/` im Repository `antoniscrazy/Claude` auf einem **neuen Branch** (nicht in den Ordner `moki/` mischen). Kein Pull Request, außer ich sage es.
-- Die fertige, signierte APK mit `SendUserFile` an mich schicken (Dateiname `Moki.apk`).
+- Die fertige, signierte APK mit `SendUserFile` an mich schicken (Dateiname genau `Moki.apk`). Ich lege sie neben `index.html` in den Netlify-Ordner. Die Download-Seite der Web-Seite (`/mokihandyapp`) verlinkt auf `/Moki.apk`.
 - Kurze Anleitung (5 Zeilen): installieren (unbekannte Quellen erlauben), wie ich die Start-Adresse ändere, wie ich neu baue.
 - Bitte nichts an der Web-Seite selbst ändern. Wenn dir etwas an der Seite fehlt (zum Beispiel ein Web-App-Manifest), schreib es mir als Vorschlag.
 

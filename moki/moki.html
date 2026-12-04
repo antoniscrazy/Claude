@@ -2164,7 +2164,7 @@ function home() {
       ${cm.length > 5 ? `<button class="btn more" data-cat="__cre" type="button">Alle ${cm.length} Kreationen ansehen</button>` : ""}
     </section>`;
   app.innerHTML = `
-    ${!q && category === "Alle" ? (window.MOKI_XMAS_HOME ? window.MOKI_XMAS_HOME() : "") + heroHtml() + challengeHtml() : ""}
+    ${!q && category === "Alle" ? (window.MOKI_APP_CARD ? window.MOKI_APP_CARD() : "") + (window.MOKI_XMAS_HOME ? window.MOKI_XMAS_HOME() : "") + heroHtml() + challengeHtml() : ""}
     ${!q && category === "Alle" && rec.length ? `<section>
       <h2>${icon("clock")}Zuletzt gespielt</h2>
       <div class="grid">${rec.map(tile).join("")}</div>
@@ -3348,8 +3348,6 @@ try { applyPrivate(); } catch (e) {}
 })();
 
 </script>
-<script src="premiumintro.js"></script>
-<script src="nocopy.js"></script>
 <script>
 // Kreationen: Spiele aus dem Moki Studio. Liste laden und Spiele IN Moki öffnen (mit Moki-Animation und "Made by").
 (function () {
@@ -5802,6 +5800,166 @@ html.player-open.mk-prem #watch-banner{display:none!important}`;
 
 </script>
 <script>
+// Android-App: grosse Karte oben auf der Startseite (ueber dem Adventskalender) und eine eigene Seite zum Herunterladen der APK.
+// Erreichbar ueber moki.html#/app oder die Adresse /mokihandyapp. Die APK liegt als Moki.apk neben der Seite (oder MOKI_CFG.apkUrl).
+// In der App selbst (WebView) bleibt die Karte weg.
+(function () {
+  "use strict";
+  const CFG = window.MOKI_CFG || {};
+  const inApp = /MokiApp|; wv\)/i.test(navigator.userAgent || "");
+  const APK = CFG.apkUrl || (location.protocol === "file:" ? "Moki.apk" : "/Moki.apk");
+  const PATHS = /^\/(mokihandyapp|app)\/?$/i;
+  const wants = () => PATHS.test(location.pathname) || /^#\/app\/?$/.test(location.hash);
+  const ico = {
+    phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+    dl: '<path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 19.5h16"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    bolt: '<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',
+    tap: '<path d="M9 11V5.5a1.8 1.8 0 013.6 0V11m0-1.5a1.8 1.8 0 013.6 0V12m0-1a1.8 1.8 0 013.4.8V15c0 3.5-2.5 6-6 6h-1.5c-2 0-3.4-1-4.4-2.6L4.4 14.6a1.7 1.7 0 012.8-1.9L9 15"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 21c.8-4 3.7-6 7.5-6s6.700 2 7.500 6"/>',
+    shield: '<path d="M12 2.500l8 3v6c0 5-3.500 8.500-8 10.500-4.500-2-8-5.500-8-10.500v-6z"/><path d="M8.500 12l2.500 2.500 4.500-5"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M18.700 5.300l-2.100 2.100M7.400 16.600l-2.100 2.100"/>',
+    ok: '<path d="M5 12.500l4.500 4.500L19 7.500"/>'
+  };
+  const I = (n, s) => `<svg viewBox="0 0 24 24" width="${s || 22}" height="${s || 22}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[n]}</svg>`;
+  const phone = () => `<div class="ap-phone" aria-hidden="true"><div class="ap-notch"></div><div class="ap-scr">
+      <div class="ap-top"><i></i><b>moki</b><span></span></div>
+      <div class="ap-hero"><em></em><em></em></div>
+      <div class="ap-grid">${[["#ff7a00", "#e11d00"], ["#00e5a8", "#0a5d8f"], ["#8b5cf6", "#3b1d9e"], ["#ffd23f", "#c98a0b"], ["#ff4d8d", "#8b5cf6"], ["#3da5ff", "#00e5a8"]].map((c, i) => `<u style="background:linear-gradient(135deg,${c[0]},${c[1]});animation-delay:${i * .25}s"></u>`).join("")}</div>
+      <div class="ap-bar"></div></div></div>`;
+
+  const css = `
+.apc{position:relative;display:flex;align-items:center;gap:26px;flex-wrap:wrap;margin:-6px 0 28px;padding:26px 30px;border-radius:28px;overflow:hidden;color:#fff;background:linear-gradient(125deg,#0b3b34 0%,#0e2a5c 55%,#1b1659 100%);border:1px solid #3ddc8455;box-shadow:0 18px 44px #0007}
+.apc::before{content:"";position:absolute;inset:0;background:radial-gradient(520px 200px at 12% -10%,#3ddc8433,transparent 70%),radial-gradient(420px 240px at 100% 120%,#00e5a833,transparent 70%);pointer-events:none}
+.apc>*{position:relative}.apc .apt{flex:1 1 320px;min-width:0}
+.apc .chip{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:#3ddc8426;border:1px solid #3ddc8488;color:#9dfac4;font-weight:800;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
+.apc h2{margin:10px 0 6px;font-size:clamp(22px,3.6vw,32px);line-height:1.12;font-weight:900;letter-spacing:-.01em}
+.apc p{margin:0 0 16px;color:#cfe0f7;font-size:15.5px;line-height:1.5;max-width:520px}
+.apc .apb{display:inline-flex;align-items:center;gap:9px;padding:13px 24px;border:0;border-radius:999px;font:inherit;font-weight:900;font-size:16px;color:#032015;cursor:pointer;background:linear-gradient(135deg,#6af5a3,#00e5a8);box-shadow:0 8px 24px #00e5a855;transition:transform .15s}
+.apc .apb:hover{transform:translateY(-2px) scale(1.02)}
+.apc .ap-phone{flex:0 0 auto;width:92px;height:168px;border-radius:20px;transform:rotate(6deg);margin-right:6px}
+.ap-phone{position:relative;border-radius:36px;padding:9px;background:linear-gradient(160deg,#2a315f,#0b0f2e);box-shadow:0 20px 50px #000a,inset 0 0 0 2px #4a5290,0 0 60px #00e5a833;animation:apfl 5s ease-in-out infinite}
+.ap-phone .ap-notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:34%;height:12px;border-radius:0 0 10px 10px;background:#0b0f2e;z-index:2}
+.ap-scr{height:100%;border-radius:28px;overflow:hidden;background:radial-gradient(120% 70% at 80% 0,#23307a,#0a0d2b 70%);display:flex;flex-direction:column;gap:7%;padding:11% 8% 6%}
+.ap-top{display:flex;align-items:center;gap:6%;color:#00e5a8;font-weight:900;font-size:clamp(8px,1.2vw,13px)}.ap-top i{width:16%;aspect-ratio:1;border-radius:50%;border:3px solid #00e5a8;border-right-color:#ffd23f;box-sizing:border-box}.ap-top span{margin-left:auto;width:24%;height:8px;border-radius:6px;background:#ffffff22}
+.ap-hero{display:flex;gap:6%;height:19%}.ap-hero em{flex:1;border-radius:12%;background:linear-gradient(135deg,#00e5a855,#8b5cf655);border:1px solid #ffffff18}.ap-hero em+em{flex:.6;background:linear-gradient(135deg,#ffd23f55,#ff4d8d55)}
+.ap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6%;flex:1;align-content:start}.ap-grid u{aspect-ratio:1;border-radius:18%;animation:aptile 2.6s ease-in-out infinite;box-shadow:0 4px 10px #0006}
+.ap-bar{height:7%;border-radius:20px;background:#ffffff14}
+@keyframes apfl{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-8px) rotate(var(--r,0deg))}}
+@keyframes aptile{0%,100%{transform:scale(1)}50%{transform:scale(.9);filter:brightness(1.25)}}
+.apc .ap-phone{--r:6deg}
+#mapp{position:fixed;inset:0;z-index:940000;overflow:auto;overscroll-behavior:contain;color:#fff;font-family:inherit;background:radial-gradient(900px 520px at 85% -5%,#3ddc8430,transparent 60%),radial-gradient(800px 500px at -5% 35%,#8b5cf630,transparent 60%),#070a24;opacity:0;transition:opacity .3s}
+#mapp.in{opacity:1}#mapp *{box-sizing:border-box}
+#mapp .mw{max-width:1040px;margin:0 auto;padding:0 20px 56px}
+#mapp .mt{position:sticky;top:0;z-index:3;background:#070a24dd;backdrop-filter:blur(10px)}#mapp .mti{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:14px 20px}
+#mapp .mb{display:inline-flex;align-items:center;gap:8px;padding:9px 16px 9px 12px;border:1px solid #ffffff2a;border-radius:999px;background:#ffffff10;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+#mapp .mb:hover{background:#ffffff1c}
+#mapp .mlogo{margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:900;color:#00e5a8;font-size:20px}#mapp .mlogo svg{width:30px;height:30px}
+#mapp .mh{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;padding:34px 0 20px}
+#mapp .chip{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;background:#3ddc8426;border:1px solid #3ddc8488;color:#9dfac4;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+#mapp h1{margin:14px 0 12px;font-size:clamp(34px,6vw,60px);line-height:1.04;font-weight:900;letter-spacing:-.02em;background:linear-gradient(135deg,#fff 30%,#9dfac4);-webkit-background-clip:text;background-clip:text;color:transparent}
+#mapp .lead{margin:0 0 22px;color:#c3cdf0;font-size:clamp(16px,2.2vw,19px);line-height:1.55;max-width:520px}
+#mapp .dl{display:inline-flex;align-items:center;gap:12px;padding:17px 30px;border-radius:999px;border:0;font:inherit;font-weight:900;font-size:18px;color:#032015;cursor:pointer;text-decoration:none;background:linear-gradient(135deg,#6af5a3,#00e5a8 60%,#18c7c0);box-shadow:0 12px 34px #00e5a866,inset 0 -3px 0 #0003;transition:transform .15s}
+#mapp .dl:hover{transform:translateY(-3px) scale(1.02)}#mapp .dl.off{background:#2a3068;color:#aab4e6;box-shadow:none;cursor:default;transform:none}
+#mapp .meta{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 18px;color:#9fb0d8;font-size:14px}#mapp .meta span{display:inline-flex;align-items:center;gap:6px}
+#mapp .mph{display:grid;place-items:center;padding:10px}#mapp .ap-phone{width:min(260px,62vw);aspect-ratio:9/18.5;--r:-4deg}
+#mapp h2{margin:48px 0 18px;font-size:clamp(24px,3.6vw,34px);font-weight:900;letter-spacing:-.01em}
+#mapp .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+#mapp .fc{padding:20px;border-radius:20px;background:linear-gradient(160deg,#171d54,#10143f);border:1px solid #2b3270}
+#mapp .fc .fi{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;margin-bottom:12px;color:#00e5a8;background:#00e5a81c;border:1px solid #00e5a855}
+#mapp .fc h3{margin:0 0 6px;font-size:18px;font-weight:800}#mapp .fc p{margin:0;color:#b4c0ea;font-size:14.5px;line-height:1.55}
+#mapp .sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;counter-reset:s}
+#mapp .sc{position:relative;padding:22px 20px 20px;border-radius:20px;background:#10143f;border:1px solid #2b3270;counter-increment:s}
+#mapp .sc::before{content:counter(s);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;margin-bottom:12px;font-weight:900;color:#032015;background:linear-gradient(135deg,#6af5a3,#00e5a8)}
+#mapp .sc b{display:block;font-size:17px;margin-bottom:5px}#mapp .sc span{color:#b4c0ea;font-size:14.5px;line-height:1.55}
+#mapp .note{margin-top:16px;padding:16px 18px;border-radius:16px;background:#ffd23f14;border:1px solid #ffd23f55;color:#ffe9a3;font-size:14.5px;line-height:1.55}
+#mapp details{border-radius:16px;background:#10143f;border:1px solid #2b3270;margin-bottom:10px;overflow:hidden}
+#mapp summary{cursor:pointer;padding:16px 18px;font-weight:800;font-size:16px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#mapp summary::-webkit-details-marker{display:none}#mapp summary::after{content:"+";font-size:22px;color:#00e5a8;font-weight:700;transition:transform .2s}#mapp details[open] summary::after{transform:rotate(45deg)}
+#mapp details p{margin:0;padding:0 18px 16px;color:#b4c0ea;font-size:14.5px;line-height:1.6}
+#mapp .end{margin-top:46px;text-align:center;padding:34px 20px;border-radius:26px;background:linear-gradient(125deg,#0b3b34,#0e2a5c 60%,#1b1659);border:1px solid #3ddc8455}
+#mapp .end h2{margin:0 0 8px}#mapp .end p{margin:0 0 20px;color:#cfe0f7}
+@media (max-width:760px){#mapp .mh{grid-template-columns:1fr;text-align:center}#mapp .lead{margin-left:auto;margin-right:auto}#mapp .meta{justify-content:center}.apc{padding:22px 20px}.apc .ap-phone{display:none}#mapp .mph{order:2}#mapp .ap-phone{width:min(210px,56vw)}#mapp .mh{padding-top:22px}}
+`;
+  const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+
+  // ---------- Karte auf der Startseite ----------
+  window.MOKI_APP_CARD = () => inApp ? "" : `<section class="apc" aria-label="Moki für Android">${phone()}<div class="apt"><span class="chip">${I("phone", 15)}Neu für Android</span>
+    <h2>Moki gibt es jetzt als Android-App</h2><p>Einmal installieren und immer auf dem neuesten Stand. Die App holt sich alles live von Moki, du musst nie wieder etwas aktualisieren.</p>
+    <button type="button" class="apb" data-moki-app>${I("dl", 20)}Zur App-Seite</button></div></section>`;
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-moki-app]"); if (b) { e.preventDefault(); open(); } });
+
+  // ---------- Seite zum Herunterladen ----------
+  let el = null, onKey = null;
+  const logo = () => { try { return (typeof MOKI_ICON_SVG === "string") ? MOKI_ICON_SVG.replace(/ id="mig"/g, "").replace(/url\(#mig\)/g, "#00e5a8") : ""; } catch (e) { return ""; } };
+  const page = () => `<div class="mt"><div class="mti"><button type="button" class="mb" data-x>${I("back", 18)}Zurück zu Moki</button><div class="mlogo">${logo()}moki</div></div></div><div class="mw">
+    <section class="mh"><div><span class="chip">${I("phone", 15)}Für Android</span><h1>Moki in deiner Hosentasche</h1>
+      <p class="lead">Alle Spiele, dein Konto und Premium als App auf deinem Handy. Einmal installieren, danach ist sie automatisch immer auf dem neuesten Stand.</p>
+      <a class="dl off" id="ap-dl" href="#" aria-disabled="true">${I("dl", 22)}<span>Wird geprüft ...</span></a>
+      <div class="meta"><span>${I("ok", 16)}Kostenlos</span><span>${I("ok", 16)}Android 7 oder neuer</span><span id="ap-sz"></span></div></div>
+      <div class="mph">${phone()}</div></section>
+    <h2>Das bringt dir die App</h2>
+    <div class="fg">
+      <div class="fc"><div class="fi">${I("bolt")}</div><h3>Immer aktuell</h3><p>Die App lädt Moki live. Neue Spiele und neue Funktionen sind sofort da, ohne dass du etwas installierst.</p></div>
+      <div class="fc"><div class="fi">${I("tap")}</div><h3>Ein Fingertipp</h3><p>Ein Icon auf deinem Startbildschirm. Moki startet im Vollbild, wie eine richtige App.</p></div>
+      <div class="fc"><div class="fi">${I("user")}</div><h3>Dein Konto dabei</h3><p>Melde dich an, und deine Spielstände, dein Profil und Premium sind da wie im Browser.</p></div>
+      <div class="fc"><div class="fi">${I("shield")}</div><h3>Schlank und sicher</h3><p>Die App braucht nur Internet. Kein Zugriff auf Kamera, Kontakte oder Standort.</p></div>
+    </div>
+    <h2>So installierst du sie</h2>
+    <div class="sg">
+      <div class="sc"><b>Herunterladen</b><span>Tippe oben auf den grünen Knopf. Die Datei heißt Moki.apk.</span></div>
+      <div class="sc"><b>Datei öffnen</b><span>Öffne die Datei aus der Benachrichtigung oder aus dem Ordner „Downloads“.</span></div>
+      <div class="sc"><b>Installation erlauben</b><span>Android fragt einmal nach, ob dein Browser Apps installieren darf. Tippe auf „Einstellungen“ und erlaube es.</span></div>
+      <div class="sc"><b>Installieren und öffnen</b><span>Tippe auf „Installieren“, danach auf „Öffnen“. Fertig.</span></div>
+    </div>
+    <div class="note">Android zeigt bei Apps, die nicht aus dem Play Store kommen, eine Warnung. Das ist normal. Die App lädt nur Moki und sonst nichts.</div>
+    <h2>Fragen</h2>
+    <details><summary>Muss ich die App später aktualisieren?</summary><p>Nein. Die App zeigt immer die aktuelle Version von Moki. Eine neue APK brauchst du nur, falls sich an der App selbst etwas Grundsätzliches ändert. Dann sagen wir es hier.</p></details>
+    <details><summary>Geht Moki in der App auch ohne Internet?</summary><p>Nein, Moki und die Spiele brauchen eine Internetverbindung. Ohne Verbindung zeigt die App eine Hinweis-Seite mit einem Knopf zum erneuten Versuchen.</p></details>
+    <details><summary>Kostet die App etwas?</summary><p>Nein, die App ist kostenlos. Moki Premium ist ein eigener Kauf und funktioniert in der App genauso wie im Browser.</p></details>
+    <details><summary>Gibt es die App auch für iPhone?</summary><p>Noch nicht. Auf dem iPhone kannst du Moki im Browser öffnen und über „Teilen“ und „Zum Home-Bildschirm“ als Symbol ablegen.</p></details>
+    <div class="end"><h2>Bereit für Moki auf dem Handy?</h2><p>Ein Download, eine Installation, und du hast alle Spiele immer dabei.</p><a class="dl off" id="ap-dl2" href="#" aria-disabled="true">${I("dl", 22)}<span>Wird geprüft ...</span></a></div></div>`;
+
+  function setDl(url, size) {
+    ["ap-dl", "ap-dl2"].forEach(id => {
+      const a = document.getElementById(id); if (!a) return; const s = a.querySelector("span");
+      if (url) { a.classList.remove("off"); a.removeAttribute("aria-disabled"); a.href = url; a.setAttribute("download", "Moki.apk"); s.textContent = "Moki für Android herunterladen"; a.onclick = () => { try { if (window.mokiStat) window.mokiStat("app", "download"); } catch (e) {} }; }
+      else { a.classList.add("off"); a.setAttribute("aria-disabled", "true"); a.removeAttribute("href"); s.textContent = "Download folgt in Kürze"; a.onclick = e => e.preventDefault(); }
+    });
+    const sz = document.getElementById("ap-sz"); if (sz && size) sz.innerHTML = I("ok", 16) + size;
+  }
+  async function check() {
+    try {
+      const r = await fetch(APK, { method: "HEAD", cache: "no-store" });
+      const ct = (r.headers.get("content-type") || "").toLowerCase(), len = +r.headers.get("content-length") || 0;
+      // Netlify liefert bei fehlender Datei die Startseite (HTML) mit 200 aus, das zaehlt nicht als APK
+      if (r.ok && !/html/.test(ct)) return setDl(APK, len ? (len / 1048576).toFixed(1).replace(".", ",") + " MB" : "");
+    } catch (e) {}
+    setDl(null);
+  }
+  function open() {
+    if (el) return;
+    el = document.createElement("div"); el.id = "mapp"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Moki für Android");
+    el.innerHTML = page(); document.body.appendChild(el); document.documentElement.style.overflow = "hidden";
+    if (!wants()) { try { history.pushState(null, "", location.pathname + location.search + "#/app"); } catch (e) {} }
+    requestAnimationFrame(() => el.classList.add("in"));
+    el.addEventListener("click", e => { if (e.target.closest("[data-x]")) close(); });
+    onKey = e => { if (e.key === "Escape") close(); }; addEventListener("keydown", onKey);
+    check(); try { if (window.mokiStat) window.mokiStat("app", "view"); } catch (e) {}
+  }
+  function close() {
+    if (!el) return; const e2 = el; el = null; removeEventListener("keydown", onKey); document.documentElement.style.overflow = "";
+    e2.classList.remove("in"); setTimeout(() => e2.remove(), 300);
+    try { history.replaceState(null, "", (PATHS.test(location.pathname) ? "/" : location.pathname) + location.search); } catch (e) {}
+  }
+  addEventListener("hashchange", () => { if (wants()) open(); else if (el) { const e2 = el; el = null; removeEventListener("keydown", onKey); document.documentElement.style.overflow = ""; e2.remove(); } });
+  const boot = () => { try { if (typeof home === "function" && typeof category !== "undefined" && category === "Alle") home(); } catch (e) {} if (wants()) open(); };
+  if (document.readyState === "loading") addEventListener("DOMContentLoaded", boot); else boot();
+  window.MOKI_APP_PAGE = { open, close };
+})();
+
+</script>
+<script>
 // Moki-Geist: gemeinsames Maskottchen fuer den Offline-Bildschirm und die 404-Seite.
 // Stimmungen: sad (offline), happy (wieder online), confused (404), idle. Augen folgen dem Zeiger oder wandern von selbst.
 (function () {
@@ -5991,8 +6149,8 @@ svg[data-scene=offline] .mg-rn{display:none}
   var file = /\.html?$/i.test(location.pathname);
   function bad() {
     var p = location.pathname, h = location.hash;
-    var okPath = file || /^\/?(index)?$/.test(p) || (!STUDIO && /^\/spiel\/[a-z0-9-]{1,80}\/?$/i.test(p));
-    var okHash = STUDIO || /^(#\/?)?$/.test(h) || /^#\/spiel\/[a-z0-9-]{1,80}\/?$/i.test(h) || /^#\/g\/[a-z0-9-]{1,60}\/?$/i.test(h) || /^#\/play\/[a-z0-9-]{1,60}\/?$/i.test(h) || /^#\/geschenk\/[a-z0-9-]{1,60}\/?[^\/]{0,120}$/i.test(h);
+    var okPath = file || /^\/?(index)?$/.test(p) || (!STUDIO && (/^\/spiel\/[a-z0-9-]{1,80}\/?$/i.test(p) || /^\/(mokihandyapp|app)\/?$/i.test(p)));
+    var okHash = STUDIO || /^(#\/?)?$/.test(h) || /^#\/app\/?$/.test(h) || /^#\/spiel\/[a-z0-9-]{1,80}\/?$/i.test(h) || /^#\/g\/[a-z0-9-]{1,60}\/?$/i.test(h) || /^#\/play\/[a-z0-9-]{1,60}\/?$/i.test(h) || /^#\/geschenk\/[a-z0-9-]{1,60}\/?[^\/]{0,120}$/i.test(h);
     return !(okPath && okHash);
   }
   var css = '#nf{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:24px;overflow:hidden;color:#fff;font-family:"Segoe UI",system-ui,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#23307a66,transparent 60%),radial-gradient(800px 500px at -10% 90%,#0a7a7a44,transparent 60%),#0a0d2b}' +
@@ -6201,7 +6359,7 @@ svg[data-scene=offline] .mg-rn{display:none}
   // ---------- Veraltete Version: Popup, das nicht weggeht ----------
   // BUILD wird beim Bauen eingesetzt. Jedes Geraet meldet seine Version beim Relay; der Dienst merkt sich die hoechste und
   // sagt sie allen weiter. Ist die eigene aelter, kommt ein Vollbild-Hinweis ohne Schliessen-Knopf.
-  const BUILD = +"1796409140" || 0;
+  const BUILD = +"1796411118" || 0;
   let outdated = false;
   function onVer(lv) {
     if (outdated || !BUILD || !(lv > BUILD) || !document.body) return;
