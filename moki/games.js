@@ -1291,9 +1291,68 @@ window.MOKI_PRIVATE_GAMES = [
     release: "2026-12-24",   // ab diesem Tag steht das Spiel in jeder Liste (vorher nur Admins und Adventskalender)
     splash: { tag: "Moki Original", by: "Von Tim" },
     featured: false
-  }
+  },
   // Premium-Spiele (access: "premium") und Fruehzugriff (early: true, release: "JJJJ-MM-TT") hier eintragen, Launcher in launchers/
-
+  {
+    id: "jetpack-joyride",
+    title: "Jetpack Joyride",
+    url: "#/play/jetpack-joyride",
+    category: "Geschicklichkeit",
+    image: "jetpack-joyride.jpg",
+    colors: ["#6b4ea8", "#f5a623"],
+    description: "Flieg mit dem Jetpack durch das Labor, sammle Münzen, weiche Lasern und Raketen aus und stelle neue Rekorde auf.",
+    added: "2026-12-04",
+    access: "premium",
+    featured: false
+  },
+  {
+    id: "bacon-survivor",
+    title: "Bacon Survivor",
+    url: "#/play/bacon-survivor",
+    category: "Kampf & Schießen",
+    image: "bacon-survivor.jpg",
+    colors: ["#7bd44a", "#f2c230"],
+    description: "Überlebe endlose Gegnerwellen, schieße automatisch und wähle nach jedem Level neue Waffen und Aufwertungen.",
+    added: "2026-12-04",
+    access: "premium",
+    featured: false
+  },
+  {
+    id: "slime-journey",
+    title: "Slime Journey",
+    url: "#/play/slime-journey",
+    category: "Geschicklichkeit",
+    image: "slime-journey.jpg",
+    colors: ["#ff8a1f", "#7a4cff"],
+    description: "Lenke deinen Schleim durch rasante Strecken, weiche den Hindernissen aus und knacke deine Bestzeit.",
+    added: "2026-12-04",
+    access: "premium",
+    featured: false
+  },
+  {
+    id: "astrosurvivor",
+    title: "AstroSurvivor",
+    url: "#/play/astrosurvivor",
+    category: "Kampf & Schießen",
+    image: "astrosurvivor.jpg",
+    colors: ["#e88bd4", "#3a3a5e"],
+    description: "Pilotiere dein Raumschiff durch das All, besiege Gegnerschwärme und rüste dein Schiff mit neuen Fähigkeiten auf.",
+    added: "2026-12-04",
+    access: "premium",
+    featured: false
+  },
+  {
+    id: "badicecream3",
+    title: "Bad Ice Cream 3",
+    url: "#/play/badicecream3",
+    category: "Denken",
+    image: "badicecream3.jpg",
+    colors: ["#79c0e6", "#6a4a8c"],
+    description: "Sammle alle Früchte im Labyrinth, baue Eisblöcke und lass dich nicht von den Monstern erwischen.",
+    added: "2026-12-04",
+    access: "premium",
+    featured: false
+  }
 ];
 
 // Weitere Seiten (erscheinen als eigener Bereich unter den Spielen)
