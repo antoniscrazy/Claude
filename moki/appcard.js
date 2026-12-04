@@ -5,7 +5,7 @@
   "use strict";
   const CFG = window.MOKI_CFG || {};
   const BR = () => window.MokiApp || null;   // Schnittstelle der Android-App (nur dort vorhanden)
-  const inApp = () => /MokiApp|; wv\)/i.test(navigator.userAgent || "") || !!BR();
+  const inApp = () => /MokiApp/i.test(navigator.userAgent || "");   // nur die eigene App (User-Agent-Zusatz)
   const APK = CFG.apkUrl || (location.protocol === "file:" ? "Moki.apk" : "/Moki.apk");
   const PATHS = /^\/(mokihandyapp|app)\/?$/i;
   const wants = () => PATHS.test(location.pathname) || /^#\/app\/?$/.test(location.hash);
@@ -120,7 +120,7 @@
   const appSetCard = () => `<section class="apn" aria-label="App-Einstellungen"><span class="apn-i">${I("bell", 22)}</span><div><b>Benachrichtigungen und Ton</b><small>Sag der App, worüber sie dich informieren soll.</small></div><button type="button" class="apb" data-moki-appset>Einstellungen</button></section>`;
   const SW = [["push", "Benachrichtigungen", "Alle Meldungen der App ein oder aus."], ["updates", "Neue Updates", "Wenn es ein neues Update von Moki gibt."], ["games", "Neue Spiele", "Wenn neue Spiele dazukommen."], ["announce", "Ankündigungen", "Wichtige Mitteilungen von uns."], ["sound", "Ton", "Meldungen mit Ton abspielen."], ["vibrate", "Vibration", "Beim Eintreffen kurz vibrieren."]];
   function appSettings() {
-    const br = BR(); if (!br || !window.MOKI_SOCIAL) return;
+    const br = inApp() ? BR() : null; if (!br || !window.MOKI_SOCIAL) return;
     const get = () => { try { return JSON.parse(br.getSettings() || "{}"); } catch (e) { return {}; } };
     const perm = () => { try { return String(br.getPermission ? br.getPermission() : "granted"); } catch (e) { return "granted"; } };
     const html = () => { const st = get(), pm = perm();
@@ -187,6 +187,7 @@
     setDl(null);
   }
   function open() {
+    if (inApp()) return;   // In der App gibt es keine Download-Seite
     if (el) return;
     el = document.createElement("div"); el.id = "mapp"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Moki für Android");
     el.innerHTML = page(); document.body.appendChild(el); document.documentElement.style.overflow = "hidden";

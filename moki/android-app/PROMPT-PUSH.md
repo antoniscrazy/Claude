@@ -7,7 +7,7 @@ Kopiere alles unter der Linie in dieselbe Session, die die APK baut (oder in ein
 Erweitere die Moki-Android-App (`moki-android/`) um **Benachrichtigungen mit Ton**. Antworte auf Deutsch, kurz und ehrlich. Keine Emojis in der App-Oberfläche.
 
 ## Was die Web-Seite schon kann (nicht ändern)
-Die Seite erkennt die App am User-Agent (`MokiApp/1.0`) und an einem JavaScript-Objekt namens **`MokiApp`**. Wenn dieses Objekt da ist, zeigt Moki auf der Startseite eine Karte „Benachrichtigungen und Ton“ mit einem Fenster „App-Einstellungen“. Dieses Fenster ruft **genau diese Methoden** auf. Bitte exakt so umsetzen (`webView.addJavascriptInterface(MokiBridge(...), "MokiApp")`, alle Methoden mit `@JavascriptInterface`, nur Strings zurückgeben, kein Objekt):
+Die Seite erkennt die App am User-Agent (`MokiApp/1.0`, Pflicht) und an einem JavaScript-Objekt namens **`MokiApp`**. Nur in der App (beides vorhanden) gibt es diese Funktionen, im Browser sieht man nichts davon. Wenn das Objekt da ist, zeigt Moki auf der Startseite eine Karte „Benachrichtigungen und Ton“ mit einem Fenster „App-Einstellungen“. Dieses Fenster ruft **genau diese Methoden** auf. Bitte exakt so umsetzen (`webView.addJavascriptInterface(MokiBridge(...), "MokiApp")`, alle Methoden mit `@JavascriptInterface`, nur Strings zurückgeben, kein Objekt):
 
 | Methode | Rückgabe / Wirkung |
 |---|---|
@@ -23,14 +23,14 @@ Das Manifest bekommt `POST_NOTIFICATIONS` (und weiterhin nur `INTERNET`, `ACCESS
 ## Wie die App Neuigkeiten erfährt (ohne Firebase, ohne Konto, ohne Schlüssel)
 Die App fragt im Hintergrund selbst nach. **WorkManager**, `PeriodicWorkRequest` alle **15 Minuten** (das ist das Minimum von Android), Bedingung `NetworkType.CONNECTED`. Ein Lauf macht:
 
-1. **Feed** laden: `GET https://mokiorg.netlify.app/app-feed.json?t=<Zeit>` (Cache umgehen). Format:
+1. **Feed** laden: Es gibt **keine Extra-Datei**. Der Feed steckt in der Startseite selbst. Lade `GET https://mokiorg.netlify.app/?t=<Zeit>` (Cache umgehen, als Text) und lies mit dem regulären Ausdruck `<script type="application/json" id="moki-app-feed">(.*?)</script>` (DOTALL) den JSON-Block. Format:
    ```json
    { "v": 1,
      "update": { "id": "2026-12-04-premium", "title": "Moki Premium ist da", "text": "..." },
      "games": [ { "id": "zilcargo", "title": "Zilcargo", "added": "2026-12-01" }, ... ],
      "total": 111 }
    ```
-   Die Datei erzeugt `build.py` der Seite, sie liegt neben `index.html`. `games` enthält die 12 neuesten öffentlichen Spiele, neueste zuerst.
+   Den Block erzeugt `build.py` und baut ihn in `moki.html` ein. `games` enthält die 12 neuesten öffentlichen Spiele, neueste zuerst.
 2. **Ankündigungen** laden: Supabase-Funktion `moki_announcements_active` per `POST {sbUrl}/rest/v1/rpc/moki_announcements_active` mit Body `{}` und den Headern `apikey` und `Authorization: Bearer` mit dem öffentlichen `sbKey`. `sbUrl` und `sbKey` stehen in der Datei `moki/config.js` des Repositories `antoniscrazy/Claude` (Branch `claude/eloquent-gates-edpxtc`). Es ist der öffentliche Anon-Schlüssel, den jeder Browser sowieso bekommt, er darf in der App stehen. Antwort: Liste mit `id`, `title`, `body`, `emoji`, `link_url`, `link_label`. Zeige nur `title` und `body`, **keinen** Emoji-Wert aus dem Feld.
 3. **Vergleichen** mit dem zuletzt Gesehenen (SharedPreferences):
    - `update.id` anders als gespeichert → Meldung „Neues Update“ (`update.title`, `update.text`), Kanal „Updates“.
@@ -48,5 +48,5 @@ Die App fragt im Hintergrund selbst nach. **WorkManager**, `PeriodicWorkRequest`
 
 ## Danach
 - Neu bauen, wieder signieren **mit demselben Schlüssel wie vorher** (sonst kann die App nicht über die alte hinweg aktualisiert werden), `versionCode` erhöhen, APK als `Moki.apk` schicken.
-- Prüfen, was du kannst: Bridge-Methoden, Kanäle, Worker-Logik gegen eine Test-`app-feed.json` (lokaler Server), Erst-Lauf-Verhalten. Sag ehrlich, was du **nicht** testen konntest (zum Beispiel echtes Gerät, Doze-Modus, Verzögerungen im Hintergrund).
+- Prüfen, was du kannst: Bridge-Methoden, Kanäle, Worker-Logik gegen eine Test-Startseite mit diesem Block (lokaler Server), Erst-Lauf-Verhalten. Sag ehrlich, was du **nicht** testen konntest (zum Beispiel echtes Gerät, Doze-Modus, Verzögerungen im Hintergrund).
 - **Wichtig, ehrlich dem Nutzer sagen:** Die Abfrage alle 15 Minuten ist **keine** Sofort-Push-Nachricht. Android kann sie im Energiesparmodus verzögern. Echte Sofort-Pushs gehen nur mit Firebase Cloud Messaging (Firebase-Projekt, `google-services.json` und ein Sende-Schlüssel auf dem Server). Das ist eine mögliche zweite Ausbaustufe. Mach es **nicht** ungefragt, aber nenne es als Option.

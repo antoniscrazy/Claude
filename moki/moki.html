@@ -3488,6 +3488,7 @@ try { applyPrivate(); } catch (e) {}
 })();
 
 </script>
+<script type="application/json" id="moki-app-feed">{"v":1,"update":{"id":"2026-12-04-premium","title":"Moki Premium ist da","text":"Neue Bestenliste, eigene Profile und Moki Premium mit exklusiven Spielen. Schau gleich rein."},"games":[{"id":"zilcargo","title":"ZilCargo","added":"2026-12-01"},{"id":"fishing-game","title":"Fishing Game","added":"2026-12-01"},{"id":"zombie-highway","title":"Zombie-Highway","added":"2026-11-29"},{"id":"keyboard-escape","title":"Keyboard Escape","added":"2026-11-29"},{"id":"granny2","title":"Granny 2","added":"2026-11-27"},{"id":"granny-original","title":"Granny Original","added":"2026-11-26"},{"id":"granny3","title":"Granny 3","added":"2026-11-25"},{"id":"helix-jump","title":"Helix Jump","added":"2026-11-19"},{"id":"stackball","title":"Stackball","added":"2026-11-19"},{"id":"cut-the-rope","title":"Cut the Rope","added":"2026-11-19"},{"id":"snake-pivot","title":"Snake Pivot","added":"2026-11-19"},{"id":"gym-stack","title":"Gym Stack","added":"2026-11-19"}],"total":111}</script>
 <script>
 // Nutzungsbedingungen: erscheinen beim naechsten Besuch bei JEDEM Nutzer und muessen angenommen werden, sonst gibt es keinen Zugang.
 // Die Zustimmung wird je Geraet im Browser gemerkt (Version unten). Wird der Text geaendert, TERMS_V erhoehen: dann muss jeder erneut zustimmen.
@@ -5807,7 +5808,7 @@ html.player-open.mk-prem #watch-banner{display:none!important}`;
   "use strict";
   const CFG = window.MOKI_CFG || {};
   const BR = () => window.MokiApp || null;   // Schnittstelle der Android-App (nur dort vorhanden)
-  const inApp = () => /MokiApp|; wv\)/i.test(navigator.userAgent || "") || !!BR();
+  const inApp = () => /MokiApp/i.test(navigator.userAgent || "");   // nur die eigene App (User-Agent-Zusatz)
   const APK = CFG.apkUrl || (location.protocol === "file:" ? "Moki.apk" : "/Moki.apk");
   const PATHS = /^\/(mokihandyapp|app)\/?$/i;
   const wants = () => PATHS.test(location.pathname) || /^#\/app\/?$/.test(location.hash);
@@ -5922,7 +5923,7 @@ html.player-open.mk-prem #watch-banner{display:none!important}`;
   const appSetCard = () => `<section class="apn" aria-label="App-Einstellungen"><span class="apn-i">${I("bell", 22)}</span><div><b>Benachrichtigungen und Ton</b><small>Sag der App, worüber sie dich informieren soll.</small></div><button type="button" class="apb" data-moki-appset>Einstellungen</button></section>`;
   const SW = [["push", "Benachrichtigungen", "Alle Meldungen der App ein oder aus."], ["updates", "Neue Updates", "Wenn es ein neues Update von Moki gibt."], ["games", "Neue Spiele", "Wenn neue Spiele dazukommen."], ["announce", "Ankündigungen", "Wichtige Mitteilungen von uns."], ["sound", "Ton", "Meldungen mit Ton abspielen."], ["vibrate", "Vibration", "Beim Eintreffen kurz vibrieren."]];
   function appSettings() {
-    const br = BR(); if (!br || !window.MOKI_SOCIAL) return;
+    const br = inApp() ? BR() : null; if (!br || !window.MOKI_SOCIAL) return;
     const get = () => { try { return JSON.parse(br.getSettings() || "{}"); } catch (e) { return {}; } };
     const perm = () => { try { return String(br.getPermission ? br.getPermission() : "granted"); } catch (e) { return "granted"; } };
     const html = () => { const st = get(), pm = perm();
@@ -5989,6 +5990,7 @@ html.player-open.mk-prem #watch-banner{display:none!important}`;
     setDl(null);
   }
   function open() {
+    if (inApp()) return;   // In der App gibt es keine Download-Seite
     if (el) return;
     el = document.createElement("div"); el.id = "mapp"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Moki für Android");
     el.innerHTML = page(); document.body.appendChild(el); document.documentElement.style.overflow = "hidden";
@@ -6410,7 +6412,7 @@ svg[data-scene=offline] .mg-rn{display:none}
   // ---------- Veraltete Version: Popup, das nicht weggeht ----------
   // BUILD wird beim Bauen eingesetzt. Jedes Geraet meldet seine Version beim Relay; der Dienst merkt sich die hoechste und
   // sagt sie allen weiter. Ist die eigene aelter, kommt ein Vollbild-Hinweis ohne Schliessen-Knopf.
-  const BUILD = +"1796411766" || 0;
+  const BUILD = +"1796412091" || 0;
   let outdated = false;
   function onVer(lv) {
     if (outdated || !BUILD || !(lv > BUILD) || !document.body) return;
