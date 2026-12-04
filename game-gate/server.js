@@ -284,10 +284,10 @@ async function mokiPage(msg, err, showLinux) {
   const banRows = bans.map((b) => `<tr><td>${esc(b.creator || "(ohne Name)")}<div class="mut">Gerät ${esc(b.owner)}</div></td>
       <td>${esc(b.reason || "")}</td><td class="mut">${esc(dtf.format(Date.parse(b.banned_at)))}</td><td>${b.games} Spiele</td>
       <td><form method="post" action="/moki/act">${hid(b.id, "unban")}<button class="sec">Entsperren</button></form></td></tr>`).join("");
-  const testerHtml = (await statsSection(showLinux)) + (await announcementsSection()) + (await testerSection());
+  const testerHtml = (await premiumSection()) + (await statsSection(showLinux)) + (await announcementsSection()) + (await testerSection());
   return shell("Moki-Spiele", `
     <div class="top"><h1>Moki</h1></div>
-    <div class="chips"><a href="#stat">📊 Statistik</a><a href="#ann">📣 Ankündigungen</a><a href="#test">🧪 Tester</a><a href="#spiele">🎮 Spiele (${list.length})</a><a href="#bans">⛔ Gesperrt (${bans.length})</a></div>
+    <div class="chips"><a href="#prem">👑 Premium</a><a href="#stat">📊 Statistik</a><a href="#ann">📣 Ankündigungen</a><a href="#test">🧪 Tester</a><a href="#spiele">🎮 Spiele (${list.length})</a><a href="#bans">⛔ Gesperrt (${bans.length})</a></div>
     ${testerHtml}
     ${msg ? `<div class="okbox">${esc(msg)}</div>` : ""}${err ? `<div class="err">${esc(err)}</div>` : ""}
     <div class="card" id="spiele"><h2>Selbstgemachte Spiele (${list.length})</h2><div class="scroll"><table><thead><tr><th>Spiel</th><th>Ersteller</th><th>Status</th><th></th></tr></thead>
@@ -908,6 +908,27 @@ async function testerSection() {
     <div class="card"><h2>Gerade in Prüfung (${(o.claims || []).length})</h2><div class="scroll"><table><tbody>${claims || none("Keine laufenden Prüfungen.")}</tbody></table></div></div>`;
 }
 
+// ---------- Moki Premium: Kaufanfragen genehmigen oder ablehnen, Mitglieder, Spiele-Wuensche ----------
+async function premiumSection() {
+  let d; try { d = await rpc("moki_admin_prem_list", { p_admin: DB_SECRET }); } catch (e) { return `<div class="card" id="prem"><h2>👑 Premium</h2><p class="mut">Konnte nicht geladen werden.</p></div>`; }
+  const f = (act, id, label, cls, extra) => `<form method="post" action="/moki/prem" style="display:inline"><input type="hidden" name="act" value="${act}"><input type="hidden" name="id" value="${esc(id)}">${extra || ""}<button class="${cls}">${label}</button></form>`;
+  const pend = (d.pending || []).map((q) => `<tr><td><b>${esc(q.name)}</b><div class="mut">Konto seit ${esc(dtf.format(Date.parse(q.since)))} · ${Math.round((q.secs || 0) / 60)} Min Spielzeit</div></td>
+    <td class="mut">angefragt ${esc(dtf.format(Date.parse(q.at)))}<div><b>0,50 €</b></div></td>
+    <td>${f("approve", q.id, "✅ Genehmigen", "", "")}${f("reject", q.id, "❌ Ablehnen (24 Std Pause)", "bad", "")}</td></tr>`).join("");
+  const mem = (d.members || []).map((m) => `<tr><td><b>${esc(m.name)}</b></td><td class="mut">seit ${m.at ? esc(dtf.format(Date.parse(m.at))) : "?"}</td>
+    <td><form method="post" action="/moki/prem" onsubmit="return confirm('Premium von diesem Konto entziehen?')"><input type="hidden" name="act" value="revoke"><input type="hidden" name="name" value="${esc(m.name)}"><button class="bad">Entziehen</button></form></td></tr>`).join("");
+  const rec = (d.recent || []).map((r) => `<tr><td>${esc(r.name)}</td><td><span class="tag ${r.status === "approved" ? "t-ok" : "t-bad"}">${r.status === "approved" ? "genehmigt" : "abgelehnt"}</span></td><td class="mut">${r.at ? esc(dtf.format(Date.parse(r.at))) : ""}</td></tr>`).join("");
+  const wish = (d.wishes || []).map((w) => `<tr><td><b>${esc(w.name)}</b> <span class="mut">${esc(dtf.format(Date.parse(w.at)))}</span><div style="white-space:pre-wrap">${esc(w.txt)}</div></td>
+    <td>${w.done ? `<span class="tag t-ok">erledigt</span>` : f("wdone", w.id, "Erledigt", "sec", "")}${f("wdel", w.id, "Löschen", "bad", "")}</td></tr>`).join("");
+  return `<div class="card" id="prem" style="border-color:#ffd23f"><h2>👑 Premium-Anfragen (${(d.pending || []).length})</h2>
+    <p class="mut">Jeder Kauf geht als Anfrage hierher. Genehmigst du, bekommt das Konto sofort Premium. Lehnst du ab, kann der Nutzer erst nach 24 Stunden eine neue Anfrage senden.</p>
+    <div class="scroll"><table><tbody>${pend || `<tr><td class="mut">Keine offenen Anfragen.</td></tr>`}</tbody></table></div>
+    <form method="post" action="/moki/prem" style="margin-top:12px"><input type="hidden" name="act" value="grant"><div class="row"><div><label for="pg-n">Premium direkt vergeben (Kontoname)</label><input id="pg-n" name="name" maxlength="20" placeholder="Name"></div></div><p><button class="sec">Premium vergeben</button></p></form></div>
+    <div class="card"><h2>Premium-Mitglieder (${(d.members || []).length})</h2><div class="scroll"><table><tbody>${mem || `<tr><td class="mut">Noch keine Mitglieder.</td></tr>`}</tbody></table></div>
+      ${rec ? `<h3 style="margin-top:16px">Zuletzt entschieden</h3><div class="scroll"><table><tbody>${rec}</tbody></table></div>` : ""}</div>
+    <div class="card"><h2>Spiele-Wünsche (${(d.wishes || []).filter((w) => !w.done).length} offen)</h2><div class="scroll"><table><tbody>${wish || `<tr><td class="mut">Noch keine Wünsche.</td></tr>`}</tbody></table></div></div>`;
+}
+
 // ---------- Ankuendigungen fuer Moki (Popup beim naechsten Oeffnen) ----------
 async function announcementsSection() {
   const list = await rpc("moki_admin_announcements", { p_admin: DB_SECRET });
@@ -1360,6 +1381,24 @@ const server = http.createServer(async (req, res) => {
       catch (e) { try { list = await rpc("moki_watch_list", { p_admin: DB_SECRET }); } catch (e2) { res.writeHead(502, { "content-type": "application/json" }); return res.end("[]"); } }
       res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
       return res.end(JSON.stringify(list || []));
+    }
+    if (p === "/moki/prem" && req.method === "POST") {
+      if (!admin) return redirect(res, "/");
+      const f = await readForm(req);
+      let msg = "";
+      try {
+        if ((f.act === "approve" || f.act === "reject") && /^[0-9a-f-]{36}$/.test(f.id || "")) {
+          const r = await rpc("moki_admin_prem_decide", { p_admin: DB_SECRET, p_id: f.id, p_ok: f.act === "approve" });
+          msg = r && r.ok ? (f.act === "approve" ? "Premium genehmigt." : "Anfrage abgelehnt. Neue Anfrage frühestens in 24 Stunden.") : "Die Anfrage gab es nicht mehr.";
+        } else if (f.act === "grant" || f.act === "revoke") {
+          const r = await rpc("moki_admin_prem_set", { p_admin: DB_SECRET, p_name: String(f.name || "").slice(0, 20), p_on: f.act === "grant" });
+          msg = r && r.ok ? (f.act === "grant" ? "Premium vergeben." : "Premium entzogen.") : "Kein Konto mit diesem Namen.";
+        } else if ((f.act === "wdone" || f.act === "wdel") && /^[0-9a-f-]{36}$/.test(f.id || "")) {
+          await rpc("moki_admin_wish_set", { p_admin: DB_SECRET, p_id: f.id, p_done: true, p_delete: f.act === "wdel" });
+          msg = f.act === "wdel" ? "Wunsch gelöscht." : "Wunsch erledigt.";
+        }
+      } catch (e) { return redirect(res, "/moki?err=" + encodeURIComponent("Das hat nicht geklappt.")); }
+      return redirect(res, "/moki?msg=" + encodeURIComponent(msg) + "#prem");
     }
     if (p === "/moki/ann" && req.method === "POST") {
       if (!admin) return redirect(res, "/");
