@@ -178,6 +178,13 @@
     const sz = document.getElementById("ap-sz"); if (sz && size) sz.innerHTML = I("ok", 16) + size;
   }
   async function check() {
+    try {   // Die APK steckt in der Seite selbst (base64), daraus wird beim Oeffnen ein Download gebaut
+      const t = document.getElementById("moki-apk");
+      if (t && t.textContent.length > 1000) {
+        if (!window.__mokiApkUrl) { const b = atob(t.textContent.trim()), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); window.__mokiApkUrl = URL.createObjectURL(new Blob([u], { type: "application/vnd.android.package-archive" })); window.__mokiApkMb = (u.length / 1048576).toFixed(1).replace(".", ",") + " MB"; }
+        return setDl(window.__mokiApkUrl, window.__mokiApkMb);
+      }
+    } catch (e) {}
     try {
       const r = await fetch(APK, { method: "HEAD", cache: "no-store" });
       const ct = (r.headers.get("content-type") || "").toLowerCase(), len = +r.headers.get("content-length") || 0;
