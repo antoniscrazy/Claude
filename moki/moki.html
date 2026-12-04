@@ -4953,7 +4953,7 @@ html.player-open #pbg{display:none}
 .pm-sheet.co{min-height:min(600px,90vh)}.pm-buy{margin-top:auto;display:grid;gap:10px;padding-top:6px}.pm-buy .tf-err:empty{display:none}.pm-tl{color:#ffe9a0;text-decoration:underline;text-underline-offset:3px;font-weight:700}.pm-tl:hover{color:#fff}.pm-chk input{width:20px;height:20px;margin-top:1px;accent-color:#ffd23f;flex:none}
 .pm-ok{text-align:center;padding:38px 30px 28px}
 .pm-ring{width:92px;height:92px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;color:#ffe9a0;background:radial-gradient(circle at 30% 25%,#ffd23f33,#ffffff0a);border:1px solid #ffd23f55;box-shadow:0 0 0 8px #ffd23f10;animation:pm-fl 3s ease-in-out infinite}
-.pm-ok h3{font-size:26px;margin:0 0 8px}.pm-ok p{line-height:1.55;color:#cdd4f7;margin:0 0 18px;font-size:15px}
+.modal .pm-ok h3{display:block;text-align:center;color:#fff;font-size:26px;font-weight:900;letter-spacing:-.01em;margin:0 0 10px}.pm-ok p{line-height:1.55;color:#cdd4f7;margin:0 0 18px;font-size:15px}
 .pm-pend{display:inline-flex;align-items:center;gap:9px;padding:9px 16px;border-radius:999px;background:#ffd23f1f;border:1px solid #ffd23f55;color:#ffe9a0;font-weight:700;margin:2px 0 14px;font-size:14px}
 .pm-pend i{width:9px;height:9px;border-radius:50%;background:#ffd23f;animation:pm-pu 1.4s infinite}
 @keyframes pm-pu{0%{box-shadow:0 0 0 0 #ffd23f99}70%{box-shadow:0 0 0 9px #ffd23f00}100%{box-shadow:0 0 0 0 #ffd23f00}}
@@ -6174,7 +6174,7 @@ svg[data-scene=offline] .mg-rn{display:none}
   // ---------- Veraltete Version: Popup, das nicht weggeht ----------
   // BUILD wird beim Bauen eingesetzt. Jedes Geraet meldet seine Version beim Relay; der Dienst merkt sich die hoechste und
   // sagt sie allen weiter. Ist die eigene aelter, kommt ein Vollbild-Hinweis ohne Schliessen-Knopf.
-  const BUILD = +"1796407324" || 0;
+  const BUILD = +"1796408892" || 0;
   let outdated = false;
   function onVer(lv) {
     if (outdated || !BUILD || !(lv > BUILD) || !document.body) return;
