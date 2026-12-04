@@ -530,14 +530,16 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 
 .tile .xbadge.prm{background:linear-gradient(135deg,#ffd23f,#ff9f1a);border-color:#fff3b0;color:#3a2a00}
 
-/* Touch: keine eigene Scrollleiste in der Seitenleiste, die Seite scrollt als Ganzes (kein Haengenbleiben, kein Ruckeln) */
+/* Touch: Kategorien bleiben beim Scrollen sichtbar, Wischen auf der Leiste scrollt am Ende die Seite weiter (kein Haengenbleiben) */
 @media (hover:none),(pointer:coarse){
-  #side{position:static;max-height:none;overflow:visible;overscroll-behavior:auto}
-  html,body{overscroll-behavior-y:auto}
+  #side{overscroll-behavior:auto}
   .grid,.tile{touch-action:pan-y}
 }
-@media (hover:none) and (max-width:900px),(pointer:coarse) and (max-width:900px){
-  #side{flex-direction:row;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+@media (min-width:901px) and ((hover:none),(pointer:coarse)){
+  #side{position:sticky;top:96px;max-height:calc(100vh - 110px);overflow-y:auto;overflow-x:hidden}
+}
+@media (max-width:900px){
+  #side{position:sticky;top:var(--hh,56px);z-index:15;flex-direction:row;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:8px 16px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid #ffffff10}
 }
 
 /* Suche: beim Antippen fahren Premium, Konto und Co. weg und die Leiste wird breit */
@@ -2767,6 +2769,13 @@ try { applyPrivate(); } catch (e) {}
   q.addEventListener("keydown", e => { if (e.key === "Escape") q.blur(); });
 })();
 
+// Hoehe der Kopfzeile merken, damit die Kategorie-Leiste auf dem Handy direkt darunter klebt
+(function () {
+  const hd = document.querySelector("header"); if (!hd) return;
+  const set = () => document.documentElement.style.setProperty("--hh", hd.offsetHeight + "px");
+  set(); addEventListener("resize", set); if (window.ResizeObserver) new ResizeObserver(set).observe(hd);
+})();
+
 </script>
 <script>
 // Zufallsspiel mit Animation: Der "Zufallsgenerator" laeuft ueber alle Spiele, die Kacheln in seiner Naehe werden groesser,
@@ -3477,7 +3486,11 @@ window.MOKI_LAUNCH=Object.assign(window.MOKI_LAUNCH||{},{"blastar": "\u003c!DOCT
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const cv = document.createElement("canvas"); cv.id = "xm-snow"; cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv);
     const x = cv.getContext("2d"); let W = 0, H = 0, flakes = [];
-    const resize = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; const n = Math.round(Math.min(W < 700 ? 60 : 130, W / 9)); flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.6, v: 20 + Math.random() * 50, p: Math.random() * 6.28, a: .35 + Math.random() * .55 })); };
+    const resize = () => {
+      const nw = innerWidth, nh = innerHeight;
+      if (flakes.length && Math.abs(nw - W) < 2) { H = cv.height = nh; return; }   // nur die Hoehe aendert sich (Adressleiste am Handy): Flocken bleiben, wo sie sind
+      W = cv.width = nw; H = cv.height = nh; const n = Math.round(Math.min(W < 700 ? 60 : 130, W / 9)); flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.6, v: 20 + Math.random() * 50, p: Math.random() * 6.28, a: .35 + Math.random() * .55 }));
+    };
     resize(); addEventListener("resize", resize);
     let last = performance.now();
     (function frame(now) {
@@ -7276,7 +7289,7 @@ svg[data-scene=offline] .mg-rn{display:none}
   // ---------- Veraltete Version: Popup, das nicht weggeht ----------
   // BUILD wird beim Bauen eingesetzt. Jedes Geraet meldet seine Version beim Relay; der Dienst merkt sich die hoechste und
   // sagt sie allen weiter. Ist die eigene aelter, kommt ein Vollbild-Hinweis ohne Schliessen-Knopf.
-  const BUILD = +"1796394487" || 0;
+  const BUILD = +"1796394964" || 0;
   let outdated = false;
   function onVer(lv) {
     if (outdated || !BUILD || !(lv > BUILD) || !document.body) return;

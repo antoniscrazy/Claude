@@ -569,3 +569,10 @@ try { applyPrivate(); } catch (e) {}
   q.addEventListener("blur", () => hd.classList.remove("searching"));
   q.addEventListener("keydown", e => { if (e.key === "Escape") q.blur(); });
 })();
+
+// Hoehe der Kopfzeile merken, damit die Kategorie-Leiste auf dem Handy direkt darunter klebt
+(function () {
+  const hd = document.querySelector("header"); if (!hd) return;
+  const set = () => document.documentElement.style.setProperty("--hh", hd.offsetHeight + "px");
+  set(); addEventListener("resize", set); if (window.ResizeObserver) new ResizeObserver(set).observe(hd);
+})();

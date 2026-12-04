@@ -508,14 +508,16 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 
 .tile .xbadge.prm{background:linear-gradient(135deg,#ffd23f,#ff9f1a);border-color:#fff3b0;color:#3a2a00}
 
-/* Touch: keine eigene Scrollleiste in der Seitenleiste, die Seite scrollt als Ganzes (kein Haengenbleiben, kein Ruckeln) */
+/* Touch: Kategorien bleiben beim Scrollen sichtbar, Wischen auf der Leiste scrollt am Ende die Seite weiter (kein Haengenbleiben) */
 @media (hover:none),(pointer:coarse){
-  #side{position:static;max-height:none;overflow:visible;overscroll-behavior:auto}
-  html,body{overscroll-behavior-y:auto}
+  #side{overscroll-behavior:auto}
   .grid,.tile{touch-action:pan-y}
 }
-@media (hover:none) and (max-width:900px),(pointer:coarse) and (max-width:900px){
-  #side{flex-direction:row;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+@media (min-width:901px) and ((hover:none),(pointer:coarse)){
+  #side{position:sticky;top:96px;max-height:calc(100vh - 110px);overflow-y:auto;overflow-x:hidden}
+}
+@media (max-width:900px){
+  #side{position:sticky;top:var(--hh,56px);z-index:15;flex-direction:row;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:8px 16px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid #ffffff10}
 }
 
 /* Suche: beim Antippen fahren Premium, Konto und Co. weg und die Leiste wird breit */

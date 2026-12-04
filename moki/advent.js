@@ -349,7 +349,11 @@
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const cv = document.createElement("canvas"); cv.id = "xm-snow"; cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv);
     const x = cv.getContext("2d"); let W = 0, H = 0, flakes = [];
-    const resize = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; const n = Math.round(Math.min(W < 700 ? 60 : 130, W / 9)); flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.6, v: 20 + Math.random() * 50, p: Math.random() * 6.28, a: .35 + Math.random() * .55 })); };
+    const resize = () => {
+      const nw = innerWidth, nh = innerHeight;
+      if (flakes.length && Math.abs(nw - W) < 2) { H = cv.height = nh; return; }   // nur die Hoehe aendert sich (Adressleiste am Handy): Flocken bleiben, wo sie sind
+      W = cv.width = nw; H = cv.height = nh; const n = Math.round(Math.min(W < 700 ? 60 : 130, W / 9)); flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.6, v: 20 + Math.random() * 50, p: Math.random() * 6.28, a: .35 + Math.random() * .55 }));
+    };
     resize(); addEventListener("resize", resize);
     let last = performance.now();
     (function frame(now) {
