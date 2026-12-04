@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Moki</string>
+    <!-- Start-Adresse: einzige Stelle, an der die URL steht. -->
+    <string name="start_url" translatable="false">https://mokiorg.netlify.app</string>
+    <!-- Host, der in der App bleibt (alles andere oeffnet im Browser). -->
+    <string name="start_host" translatable="false">mokiorg.netlify.app</string>
+</resources>
