@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"><title>Orbit Dash</title><style>html,body{margin:0;height:100%;background:#0b0f2a;color:#fff;font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+body{display:flex;flex-direction:column}
+#bar{flex:0 0 auto;display:flex;justify-content:flex-end;padding:6px 12px;background:#111}
+#moki-back{padding:9px 16px;border-radius:999px;background:linear-gradient(90deg,#00e5a8,#ffd23f);color:#04201a;font:800 14px "Segoe UI",system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 12px rgba(0,0,0,.5);opacity:.92}
+#moki-back:hover{opacity:1}
+#wrap{flex:1 1 auto;position:relative;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="bar"><a id="moki-back" href="#" onclick="parent.postMessage('moki-close','*');return false;">&larr; Back to Moki</a></div>
+<div id="wrap"><canvas id="c"></canvas></div>
+<script>
+const cv=document.getElementById("c"),g=cv.getContext("2d"),wrap=document.getElementById("wrap");let W=0,H=0,DPR=1;
+function fit(){DPR=Math.min(2,devicePixelRatio||1);W=wrap.clientWidth;H=wrap.clientHeight;cv.width=W*DPR;cv.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener("resize",fit);fit();
+const LSK="moki-orbit-best";let best=0;try{best=+localStorage.getItem(LSK)||0}catch(e){}
+function saveBest(s){if(s>best){best=s;try{localStorage.setItem(LSK,String(best))}catch(e){}}}
+function txt(s,x,y,sz,col,al){g.font="800 "+sz+"px 'Segoe UI',system-ui,sans-serif";g.fillStyle=col||"#fff";g.textAlign=al||"center";g.fillText(s,x,y)}
+
+let st="ready",a=0,dir=1,sp=2.1,score=0,t=0,meteors=[],stars=[],spawn=0,starT=2,parts=[],shake=0,bgs=[];
+for(let i=0;i<90;i++)bgs.push({x:Math.random(),y:Math.random(),r:Math.random()*1.5+.3,p:Math.random()*6});
+function R(){return Math.min(W,H)*.27}
+function reset(){st="play";a=-1.57;dir=1;sp=2.1;score=0;t=0;meteors=[];stars=[];spawn=.8;starT=1.5;parts=[];shake=0}
+function flip(){if(st==="play"){dir=-dir;burst(sx(),sy(),6,"#8fdcff")}else if(st==="ready"||st==="over"&&t>.5)reset()}
+function sx(){return W/2+Math.cos(a)*R()}function sy(){return H/2+Math.sin(a)*R()}
+function burst(x,y,n,c){for(let i=0;i<n;i++){const an=Math.random()*6.28,v=40+Math.random()*120;parts.push({x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,l:.6,c})}}
+addEventListener("pointerdown",e=>{e.preventDefault();flip()});addEventListener("keydown",e=>{if(e.code==="Space"||e.key==="ArrowLeft"||e.key==="ArrowRight"||e.key==="Enter"){e.preventDefault();flip()}});
+function upd(d){
+ t+=d;
+ if(st==="play"){
+  a+=dir*sp*d;sp=Math.min(3.6,2.1+score/60*.18);score+=d*1;
+  spawn-=d;if(spawn<=0){spawn=Math.max(.35,1.1-score/90);const an=Math.random()*6.28,far=Math.hypot(W,H)*.55;meteors.push({an,r:far,v:120+Math.random()*90+score*2,s:9+Math.random()*9})}
+  starT-=d;if(starT<=0&&stars.length<2){starT=2+Math.random()*2;stars.push({an:Math.random()*6.28,l:6})}
+  meteors.forEach(m=>{m.r-=m.v*d});meteors=meteors.filter(m=>m.r>-30);
+  const px=sx(),py=sy();
+  for(const m of meteors){const mx=W/2+Math.cos(m.an)*m.r,my=H/2+Math.sin(m.an)*m.r;if(Math.hypot(mx-px,my-py)<m.s+9){st="over";t=0;shake=.4;burst(px,py,40,"#ff7a59");saveBest(Math.floor(score));break}}
+  stars.forEach(s=>{s.l-=d;const x=W/2+Math.cos(s.an)*R(),y=H/2+Math.sin(s.an)*R();if(Math.hypot(x-px,y-py)<22){s.l=-1;score+=5;burst(x,y,14,"#ffd23f")}});stars=stars.filter(s=>s.l>0);
+ }
+ parts.forEach(p=>{p.x+=p.vx*d;p.y+=p.vy*d;p.l-=d});parts=parts.filter(p=>p.l>0);shake=Math.max(0,shake-d);
+}
+function draw(){
+ g.setTransform(DPR,0,0,DPR,0,0);const gr=g.createRadialGradient(W/2,H/2,10,W/2,H/2,Math.max(W,H)*.7);gr.addColorStop(0,"#1c1650");gr.addColorStop(1,"#070a1c");g.fillStyle=gr;g.fillRect(0,0,W,H);
+ bgs.forEach(s=>{g.globalAlpha=.3+.7*Math.abs(Math.sin(t*.8+s.p));g.fillStyle="#fff";g.beginPath();g.arc(s.x*W,s.y*H,s.r,0,6.28);g.fill()});g.globalAlpha=1;
+ if(shake>0)g.translate((Math.random()-.5)*10,(Math.random()-.5)*10);
+ const r=R();g.strokeStyle="#ffffff22";g.lineWidth=2;g.setLineDash([6,8]);g.beginPath();g.arc(W/2,H/2,r,0,6.28);g.stroke();g.setLineDash([]);
+ const pg=g.createRadialGradient(W/2-8,H/2-8,4,W/2,H/2,r*.38);pg.addColorStop(0,"#ffd9a0");pg.addColorStop(1,"#ff7a59");g.fillStyle=pg;g.beginPath();g.arc(W/2,H/2,r*.34,0,6.28);g.fill();
+ stars.forEach(s=>{const x=W/2+Math.cos(s.an)*r,y=H/2+Math.sin(s.an)*r;g.save();g.translate(x,y);g.rotate(t*2);g.fillStyle="#ffd23f";g.shadowColor="#ffd23f";g.shadowBlur=14;g.beginPath();for(let i=0;i<10;i++){const rr=i%2?7:16,an=i*Math.PI/5;g.lineTo(Math.cos(an)*rr,Math.sin(an)*rr)}g.closePath();g.fill();g.restore()});
+ meteors.forEach(m=>{const x=W/2+Math.cos(m.an)*m.r,y=H/2+Math.sin(m.an)*m.r;g.strokeStyle="#ff7a5966";g.lineWidth=m.s*.7;g.lineCap="round";g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(m.an)*m.s*5,y+Math.sin(m.an)*m.s*5);g.stroke();g.fillStyle="#c9b6a0";g.beginPath();g.arc(x,y,m.s,0,6.28);g.fill();g.fillStyle="#8a7766";g.beginPath();g.arc(x-m.s*.3,y-m.s*.2,m.s*.3,0,6.28);g.fill()});
+ if(st!=="over"){const x=sx(),y=sy();for(let i=1;i<=7;i++){const aa=a-dir*i*.07*sp/2.1;g.globalAlpha=.5-i*.06;g.fillStyle="#8fdcff";g.beginPath();g.arc(W/2+Math.cos(aa)*r,H/2+Math.sin(aa)*r,9-i,0,6.28);g.fill()}g.globalAlpha=1;g.fillStyle="#fff";g.shadowColor="#00e5a8";g.shadowBlur=18;g.beginPath();g.arc(x,y,10,0,6.28);g.fill();g.shadowBlur=0}
+ parts.forEach(p=>{g.globalAlpha=Math.max(0,p.l*1.6);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,3,0,6.28);g.fill()});g.globalAlpha=1;
+ txt(String(Math.floor(score)),W/2,56,40,"#fff");txt("Bestwert "+best,W/2,82,14,"#a3abe0");
+ if(st==="ready"){txt("ORBIT DASH",W/2,H*.2,36,"#ffd23f");txt("Tippe, um die Richtung zu wechseln",W/2,H*.2+34,16,"#dfe5ff");txt("Weiche den Meteoren aus und sammle Sterne",W/2,H*.2+58,14,"#a3abe0");txt("Tippen zum Starten",W/2,H*.88,20,"#00e5a8")}
+ if(st==="over"){txt("Getroffen!",W/2,H*.2,38,"#ff7a59");txt(Math.floor(score)+" Punkte",W/2,H*.2+36,22,"#fff");txt("Tippen für neuen Versuch",W/2,H*.88,20,"#00e5a8")}
+}
+let last=performance.now();function loop(n){const d=Math.min(.05,(n-last)/1000);last=n;upd(d);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+
+</script>
+</body></html>

@@ -2,7 +2,7 @@
 // Die Zustimmung wird je Geraet im Browser gemerkt (Version unten). Wird der Text geaendert, TERMS_V erhoehen: dann muss jeder erneut zustimmen.
 (function () {
   "use strict";
-  var TERMS_V = "2026-12-03";
+  var TERMS_V = "2026-12-04";
   var KEY = "moki-terms";
   var ID = "moki-terms";
   function ok() {
@@ -79,7 +79,15 @@
     ["12. Verstöße und Sperrung", [
       "Verstößt du gegen diese Bedingungen, kann der Betreiber dir den Zugang ohne Vorwarnung sperren, Konten, Spiele und Inhalte löschen und bei schweren Verstößen, etwa bei Angriffen oder dem Veröffentlichen verbotener Inhalte, die Schule oder die Eltern informieren."
     ]],
-    ["13. Änderungen und Zustimmung", [
+    ["13. Moki Premium", [
+      "Moki Premium ist ein einmaliger Kauf für dein Moki-Konto (Preis zum Zeitpunkt der Anfrage: 0,50 €). Es gibt keine Zahlung im Spiel. Mit „Jetzt kaufen“ sendest du eine Anfrage an den Betreiber, der sie prüft und genehmigt oder ablehnt. Ein Anspruch auf Genehmigung besteht nicht. Nach einer Ablehnung kannst du erst nach 24 Stunden eine neue Anfrage senden.",
+      "Premium gilt für das Konto, nicht für ein Gerät, und kann nicht übertragen werden. Der Betreiber kann Premium entziehen, zum Beispiel bei Verstößen gegen diese Bedingungen. Premium-Funktionen (Designs, Rahmen, exklusive Spiele, Frühzugriff, mehr Speicher) können sich ändern. Wer unter 18 ist, braucht für einen Kauf die Erlaubnis der Eltern."
+    ]],
+    ["14. Profile und Bestenlisten", [
+      "Mit einem Moki-Konto bekommst du ein Profil mit Name, Avatar, Beschreibung, Rahmen und Titel. Dein Name, deine Spielzeit und, in der Weihnachts-Ausgabe, deine Glücksflocken und Quiz-Sterne erscheinen in den Bestenlisten. Andere angemeldete Nutzer können dein Profil über die Bestenliste ansehen. Es gibt keine privaten Nachrichten zwischen Nutzern. Nicht angemeldete Besucher stehen nicht in den Listen.",
+      "Wähle keinen Namen und keine Beschreibung, die beleidigen, andere bloßstellen oder persönliche Daten (zum Beispiel Adresse, Telefonnummer, Schule) enthalten. Der Betreiber kann Namen und Texte ändern oder löschen und Konten sperren. Spielzeit wird nur gezählt, solange du ein Spiel offen hast; Manipulationsversuche führen zum Ausschluss aus den Listen."
+    ]],
+    ["15. Änderungen und Zustimmung", [
       "Der Betreiber kann diese Bedingungen ändern, zum Beispiel wenn neue Funktionen dazukommen. Bei wesentlichen Änderungen musst du erneut zustimmen, bevor du Moki weiter nutzen kannst.",
       "Deine Zustimmung wird in deinem Browser gespeichert (mit Version dieser Bedingungen). Löschst du die Browser-Daten oder nutzt ein anderes Gerät oder einen anderen Browser, wirst du erneut gefragt. Stand dieser Bedingungen: 3. Dezember 2026."
     ]]

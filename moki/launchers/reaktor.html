@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"><title>Moki Reaktor</title><style>html,body{margin:0;height:100%;background:#0b0f2a;color:#fff;font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+body{display:flex;flex-direction:column}
+#bar{flex:0 0 auto;display:flex;justify-content:flex-end;padding:6px 12px;background:#111}
+#moki-back{padding:9px 16px;border-radius:999px;background:linear-gradient(90deg,#00e5a8,#ffd23f);color:#04201a;font:800 14px "Segoe UI",system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 12px rgba(0,0,0,.5);opacity:.92}
+#moki-back:hover{opacity:1}
+#wrap{flex:1 1 auto;position:relative;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="bar"><a id="moki-back" href="#" onclick="parent.postMessage('moki-close','*');return false;">&larr; Back to Moki</a></div>
+<div id="wrap"><canvas id="c"></canvas></div>
+<script>
+const cv=document.getElementById("c"),g=cv.getContext("2d"),wrap=document.getElementById("wrap");let W=0,H=0,DPR=1;
+function fit(){DPR=Math.min(2,devicePixelRatio||1);W=wrap.clientWidth;H=wrap.clientHeight;cv.width=W*DPR;cv.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener("resize",fit);fit();
+const LSK="moki-reaktor-best";let best=0;try{best=+localStorage.getItem(LSK)||0}catch(e){}
+function saveBest(s){if(s>best){best=s;try{localStorage.setItem(LSK,String(best))}catch(e){}}}
+function txt(s,x,y,sz,col,al){g.font="800 "+sz+"px 'Segoe UI',system-ui,sans-serif";g.fillStyle=col||"#fff";g.textAlign=al||"center";g.fillText(s,x,y)}
+
+const COL=[["#34d399","#0b6b4a",329.6],["#ff5a6e","#7a1626",261.6],["#ffd23f","#8a6a00",220],["#4da6ff","#0d3f8a",164.8]];
+let seq=[],pos=0,st="ready",lit=-1,lock=true,t=0,ac=null,msg="",flash=0;
+function tone(i,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),gn=ac.createGain();o.type="triangle";o.frequency.value=COL[i][2];gn.gain.setValueAtTime(.0001,ac.currentTime);gn.gain.exponentialRampToValueAtTime(.3,ac.currentTime+.02);gn.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(gn);gn.connect(ac.destination);o.start();o.stop(ac.currentTime+d+.05)}catch(e){}}
+function light(i,ms){return new Promise(r=>{lit=i;tone(i,ms/1000);setTimeout(()=>{lit=-1;setTimeout(r,ms*.35)},ms)})}
+async function play(){lock=true;msg="Merke dir die Reihenfolge";await new Promise(r=>setTimeout(r,700));const ms=Math.max(210,520-seq.length*18);for(const i of seq){await light(i,ms);if(st!=="play")return}pos=0;lock=false;msg="Du bist dran"}
+function start(){seq=[Math.random()*4|0];st="play";play()}
+function more(){seq.push(Math.random()*4|0);play()}
+function pad(x,y){const cx=W/2,cy=H/2,dx=x-cx,dy=y-cy,r=Math.min(W,H)*.4;if(Math.hypot(dx,dy)>r||Math.hypot(dx,dy)<r*.22)return -1;return dx<0?(dy<0?1:2):(dy<0?0:3)}
+addEventListener("pointerdown",e=>{e.preventDefault();const b=cv.getBoundingClientRect();if(st!=="play"){if(t>.4)start();return}if(lock)return;const i=pad(e.clientX-b.left,e.clientY-b.top);if(i<0)return;tap(i)});
+addEventListener("keydown",e=>{const k={"1":0,"2":1,"3":2,"4":3,"ArrowUp":0,"ArrowLeft":1,"ArrowDown":2,"ArrowRight":3}[e.key];if(e.code==="Space"&&st!=="play"){e.preventDefault();start();return}if(k!==undefined&&st==="play"&&!lock){e.preventDefault();tap(k)}});
+async function tap(i){lock=true;lit=i;tone(i,.25);setTimeout(()=>{lit=-1},180);
+ if(seq[pos]!==i){st="over";t=0;saveBest(seq.length-1);flash=.6;tone(2,.6);msg="Falsch!";return}
+ pos++;if(pos>=seq.length){msg="Richtig!";saveBest(seq.length);await new Promise(r=>setTimeout(r,650));if(st==="play")more()}else lock=false}
+function upd(d){t+=d;flash=Math.max(0,flash-d)}
+function draw(){g.setTransform(DPR,0,0,DPR,0,0);const gr=g.createRadialGradient(W/2,H/2,10,W/2,H/2,Math.max(W,H)*.7);gr.addColorStop(0,"#181d4a");gr.addColorStop(1,"#070a1c");g.fillStyle=gr;g.fillRect(0,0,W,H);
+ const cx=W/2,cy=H/2,r=Math.min(W,H)*.4;
+ for(let i=0;i<4;i++){const a0=[-1.5708,3.1416,1.5708,0][i],on=lit===i;g.save();g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,r,a0,a0+1.5708);g.closePath();g.fillStyle=on?COL[i][0]:COL[i][1];if(on){g.shadowColor=COL[i][0];g.shadowBlur=36}g.fill();g.restore();g.save();g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,r,a0,a0+1.5708);g.closePath();g.strokeStyle="#0b0f2a";g.lineWidth=6;g.stroke();g.restore()}
+ g.fillStyle="#0b0f2a";g.beginPath();g.arc(cx,cy,r*.24,0,6.28);g.fill();txt(String(Math.max(0,seq.length-(st==="over"?1:0))),cx,cy+12,34,"#ffd23f");
+ if(flash>0){g.fillStyle="rgba(255,60,60,"+flash*.5+")";g.fillRect(0,0,W,H)}
+ txt("MOKI REAKTOR",W/2,40,22,"#ffd23f");txt("Bestwert "+best,W/2,64,14,"#a3abe0");
+ if(st==="ready"){txt("Merke dir die Reihenfolge der Farben",W/2,H-60,16,"#dfe5ff");txt("Tippen zum Starten",W/2,H-30,20,"#00e5a8")}
+ else if(st==="over"){txt("Runde "+(seq.length-1)+" geschafft",W/2,H-60,18,"#ff7a59");txt("Tippen für neuen Versuch",W/2,H-30,20,"#00e5a8")}else txt(msg,W/2,H-34,20,"#dfe5ff")}
+let last=performance.now();function loop(n){const d=Math.min(.05,(n-last)/1000);last=n;upd(d);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+
+</script>
+</body></html>

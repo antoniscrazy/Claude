@@ -175,6 +175,7 @@
   let rate = 0, wid = 320, ctlAt = 0, relayFails = 0, snapP = null, snapMode = null, inflight = 0;
   const isGame = () => !!document.querySelector("#player iframe");
   const relayAlive = () => Date.now() - ctlAt < 6000 && relayFails < 5;
+  window.MOKI_WATCHED = () => active && rate > 0 && Date.now() - ctlAt < 6000;   // fuer die Premium-Leiste im Spiel: wird gerade zugeschaut?
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   function toBlob(url) { const b = atob(url.split(",")[1]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: "image/jpeg" }); }
   async function pollCtl() {

@@ -7,7 +7,7 @@
   if (!CFG.sbUrl) return;
   const LS = localStorage;
   const KEY = "moki-acc", SNAP = "moki-acc-snap", SEQ = "moki-acc-seq";
-  const SKIP_LS = /^(moki-acc|moki-terms|moki-tester|moki-intro|moki-xmas-intro|moki-first|moki-ss|moki-side|moki-close|moki-ann-seen|moki-men)/;
+  const SKIP_LS = /^(moki-acc|moki-terms|moki-tester|moki-intro|moki-xmas-intro|moki-first|moki-ss|moki-side|moki-close|moki-ann-seen|moki-men|moki-prem-last)/;
   const SKIP_DB = /cache|workbox|firebase|google|analytics|tracking|sentry/i;
   const J = { get(k, d) { try { const v = JSON.parse(LS.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { LS.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -17,6 +17,13 @@
   let acct = J.get(KEY, null), snap = J.get(SNAP, {}), seq = +LS.getItem(SEQ) || 0, busy = false, lastPush = 0, lastRun = 0, nextPull = 0, hold = 0, holdN = 0, warned = false, sent = [];
   const SKIP = {};
 
+  // Premium und Profil (vom Server bestaetigt; die Anzeige im Browser merkt es sich nur, damit es auch offline stimmt)
+  function setProf(w) {
+    if (!acct || !w) return;
+    const p = { prem: !!w.premium, avatar: w.avatar || "", frame: w.frame || "", title: w.title || "", ncol: w.ncol || "", bio: w.bio || "", secs: w.secs | 0, flakes: w.flakes | 0, stars: w.stars | 0, req: w.req || "", wait: w.wait | 0, waitAt: Date.now() };
+    const was = JSON.stringify(acct.p || null); acct.p = p;
+    if (JSON.stringify(p) !== was) { try { dispatchEvent(new Event("moki-acc")); } catch (e) {} }
+  }
   async function rpc(fn, args) {
     const r = await fetch(CFG.sbUrl + "/rest/v1/rpc/" + fn, { method: "POST", headers: { "Content-Type": "application/json", apikey: CFG.sbKey, Authorization: "Bearer " + CFG.sbKey }, body: JSON.stringify(args) });
     if (!r.ok) throw new Error("http " + r.status);
@@ -149,7 +156,7 @@
     if (!acct) return 0;
     const w = await rpc("moki_acc_who", { p_token: acct.token });
     if (w.err === "session") { logoutLocal(); toast("Du wurdest abgemeldet. Bitte melde dich neu an."); return 0; }
-    setAdmin(w.admin, w.owner); acct.name = w.name; acct.bytes = w.bytes; acct.quota = w.quota || acct.quota; J.set(KEY, acct); renderBtn();
+    setAdmin(w.admin, w.owner); acct.name = w.name; acct.bytes = w.bytes; acct.quota = w.quota || acct.quota; setProf(w); J.set(KEY, acct); renderBtn();
     if (!(w.seq > seq)) return 0;
     const r = await rpc("moki_sync_pull", { p_token: acct.token, p_since: seq });
     if (!r.ok) return 0;
@@ -188,7 +195,7 @@
     }
     busy = false; renderBtn();
   }
-  function logoutLocal() { acct = null; setAdmin(false, false); LS.removeItem(KEY); renderBtn(); }
+  function logoutLocal() { acct = null; setAdmin(false, false); LS.removeItem(KEY); renderBtn(); try { dispatchEvent(new Event("moki-acc")); } catch (e) {} }
   setInterval(() => { if (acct && !document.hidden) sync({ deep: !!document.getElementById("player"), gap: 110000 }); }, 120000);
   document.addEventListener("visibilitychange", () => { if (!acct) return; if (document.hidden) sync({ deep: true, gap: 30000, noPull: true }); else sync({ gap: 110000 }); });
   addEventListener("pagehide", () => { if (acct) sync({ deep: true, gap: 30000, noPull: true }); });
@@ -240,7 +247,7 @@
         const r = await rpc(mode === "in" ? "moki_acc_login" : "moki_acc_register", { p_name: name, p_pw: pw });
         if (!r.ok) { $("#ac-e").textContent = ERR[r.err] || "Das hat nicht geklappt."; bt.disabled = false; bt.textContent = mode === "in" ? "Anmelden" : "Konto erstellen"; return; }
         setAdmin(r.admin, r.owner); acct = { name: r.name, token: r.token, bytes: r.bytes || 0, quota: r.quota || 20000000 }; J.set(KEY, acct); seq = 0; LS.setItem(SEQ, "0"); snap = {}; J.set(SNAP, snap);
-        renderBtn(); o.close(); toast(mode === "in" ? "Angemeldet als " + r.name : "Konto erstellt. Willkommen, " + r.name + "!"); hold = 0; warned = false; sync({ deep: true, first: true, force: true });
+        renderBtn(); try { dispatchEvent(new Event("moki-acc")); } catch (e) {} o.close(); toast(mode === "in" ? "Angemeldet als " + r.name : "Konto erstellt. Willkommen, " + r.name + "!"); hold = 0; warned = false; sync({ deep: true, first: true, force: true });
       } catch (e) { $("#ac-e").textContent = ERR.net; bt.disabled = false; bt.textContent = mode === "in" ? "Anmelden" : "Konto erstellen"; }
     };
     $("#ac-go").addEventListener("click", go); o.querySelectorAll("input").forEach(i => i.addEventListener("keydown", e => { if (e.key === "Enter") go(); }));
@@ -257,8 +264,11 @@
       row.querySelector("#ac-dgo").addEventListener("click", async () => { try { const r = await rpc("moki_acc_delete", { p_token: acct.token, p_pw: $("#ac-dp").value }); if (r.ok) { logoutLocal(); o.close(); toast("Konto gelöscht."); } else $("#ac-e").textContent = r.err === "bad" ? "Das Passwort stimmt nicht." : ERR.session; } catch (e) { $("#ac-e").textContent = ERR.net; } });
     });
   }
-  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#acc"); if (!b) return; e.preventDefault(); if (acct) menuDialog(); else authDialog("in"); });
-  renderBtn(); setTimeout(renderBtn, 600);
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#acc"); if (!b) return; e.preventDefault(); if (acct) { if (window.MOKI_SOCIAL) MOKI_SOCIAL.me(); else menuDialog(); } else authDialog("in"); });
+  renderBtn(); setTimeout(renderBtn, 600); setTimeout(() => { try { dispatchEvent(new Event("moki-acc")); } catch (e) {} }, 0);
   if (acct) setTimeout(() => sync({ first: true, force: true }), 1200);
-  window.MOKI_ACC = { html: { auth: authHtml, menu: menuHtml }, get name() { return acct && acct.name; }, get admin() { return !!(acct && isAdmin); }, get owner() { return !!(acct && isOwner); }, sync: () => sync({ deep: true, force: true }) };
+  window.MOKI_ACC = { menu: () => { if (acct) menuDialog(); }, auth: t => authDialog(t || "in"), get token() { return acct && acct.token; }, get prem() { return !!(acct && acct.p && acct.p.prem); }, get p() { return acct && acct.p || null; }, get quota() { return acct && acct.quota; }, get bytes() { return acct && acct.bytes; },
+    call: (fn, a) => acct ? rpc(fn, Object.assign({ p_token: acct.token }, a || {})) : Promise.reject(new Error("kein Konto")), callAnon: (fn, a) => rpc(fn, a || {}),
+    refresh: async () => { if (!acct) return; try { const w = await rpc("moki_acc_who", { p_token: acct.token }); if (w.ok) { acct.quota = w.quota || acct.quota; acct.bytes = w.bytes; setProf(w); J.set(KEY, acct); } else if (w.err === "session") { logoutLocal(); } } catch (e) {} },
+    html: { auth: authHtml, menu: menuHtml }, get name() { return acct && acct.name; }, get admin() { return !!(acct && isAdmin); }, get owner() { return !!(acct && isOwner); }, sync: () => sync({ deep: true, force: true }) };
 })();

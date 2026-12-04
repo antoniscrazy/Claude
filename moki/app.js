@@ -65,7 +65,7 @@ const shareBtn = g => `<span class="shr" role="button" tabindex="0" data-share="
 let category = "Alle";
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const tile = g => `<a class="tile${g.wide ? " wide" : ""}" href="${g.url}" data-id="${g.id}" aria-label="${esc(g.title)}" title="${esc(g.title)}" style="background:linear-gradient(135deg,${g.colors[0]},${g.colors[1]})">${g.image ? `<img src="${g.image}" alt="" loading="lazy" decoding="async">` : `<span class="em">${g.emoji}</span>`}<span class="name">${esc(g.title)}</span>${isNew(g) ? `<span class="new">NEU</span>` : ""}${g.admin ? `<span class="xbadge adm" title="Nur für Admins sichtbar">🔒 Admin</span>` : g.xmas ? `<span class="xbadge" title="Aus dem Adventskalender">🎄 Advent</span>` : ""}${g.category ? favBtn(g) + shareBtn(g) : ""}</a>`;
+const tile = g => `<a class="tile${g.wide ? " wide" : ""}" href="${g.url}" data-id="${g.id}" aria-label="${esc(g.title)}" title="${esc(g.title)}" style="background:linear-gradient(135deg,${g.colors[0]},${g.colors[1]})">${g.image ? `<img src="${g.image}" alt="" loading="lazy" decoding="async">` : `<span class="em">${g.emoji}</span>`}<span class="name">${esc(g.title)}</span>${isNew(g) ? `<span class="new">NEU</span>` : ""}${g.premium ? `<span class="xbadge prm" title="${g.early ? "Frühzugang für Premium" : "Exklusiv für Premium"}">👑 ${g.early ? "Früh" : "Premium"}</span>` : g.admin ? `<span class="xbadge adm" title="Nur für Admins sichtbar">🔒 Admin</span>` : g.xmas ? `<span class="xbadge" title="Aus dem Adventskalender">🎄 Advent</span>` : ""}${g.category ? favBtn(g) + shareBtn(g) : ""}</a>`;
 
 // ---- Spiel des Tages: wechselt jeden Tag um Mitternacht (deutsche Zeit), für alle gleich ----
 function berlinDay() {
@@ -364,6 +364,7 @@ function releasedPrivate(pg) {   // ab dem Veroeffentlichungstag (deutsche Zeit)
 function privateOk(id) {
   try { const pg = (window.MOKI_PRIVATE_GAMES || []).find(p => p.id === id); if (pg && pg.access !== "owner" && releasedPrivate(pg)) return "public"; } catch (e) {}
   try { const pg0 = (window.MOKI_PRIVATE_GAMES || []).find(q => q.id === id); if (pg0 && pg0.access === "owner") return window.MOKI_ACC && window.MOKI_ACC.owner ? "admin" : ""; } catch (e) {}   // nur der Besitzer: auch kein Adventskalender, kein Geschenk, keine Freigabe per Datum
+  try { const pgp = (window.MOKI_PRIVATE_GAMES || []).find(q => q.id === id); if (pgp && (pgp.access === "premium" || pgp.early)) { if (window.MOKI_ACC && (window.MOKI_ACC.prem || window.MOKI_ACC.admin)) return "premium"; return ""; } } catch (e) {}   // Premium: exklusiv oder Frühzugang (nach dem Veröffentlichungstag für alle)
   try { if (window.MOKI_ACC && window.MOKI_ACC.admin) return "admin"; } catch (e) {}
   try { if (window.MOKI_GIFT_OK === id) return "gift"; if (window.MOKI_XMAS_PRIVATE_OK && window.MOKI_XMAS_PRIVATE_OK(id)) return "xmas"; } catch (e) {}
   return "";
@@ -372,13 +373,14 @@ function applyPrivate() {
   let changed = false;
   (window.MOKI_PRIVATE_GAMES || []).forEach(pg => {
     let ok = privateOk(pg.id); if (ok === "gift") ok = "";   // ein Geschenk erlaubt nur das Spielen, es kommt nicht in die Liste
-    const i = games.findIndex(x => x.id === pg.id), flags = { admin: ok === "admin", xmas: ok === "xmas" };
+    const i = games.findIndex(x => x.id === pg.id), flags = { admin: ok === "admin", xmas: ok === "xmas", premium: ok === "premium", early: ok === "premium" && !!pg.early };
     if (ok && i < 0) { games.push(Object.assign({ colors: ["#2b2b2b", "#8b0000"] }, pg, flags)); known.add(pg.id); changed = true; }
-    else if (ok && i >= 0) { const g = games[i]; if (!!g.admin !== flags.admin || !!g.xmas !== flags.xmas) { g.admin = flags.admin; g.xmas = flags.xmas; changed = true; } }
+    else if (ok && i >= 0) { const g = games[i]; if (!!g.admin !== flags.admin || !!g.xmas !== flags.xmas || !!g.premium !== flags.premium) { g.admin = flags.admin; g.xmas = flags.xmas; g.premium = flags.premium; g.early = flags.early; changed = true; } }
     else if (!ok && i >= 0) { games.splice(i, 1); changed = true; }
   });
   if (changed) { try { renderSide(); } catch (e) {} try { home(); } catch (e) {} }
 }
+addEventListener("moki-acc", () => { try { applyPrivate(); if (location.hash.startsWith("#/play/") && !document.getElementById("player")) playerFromHash(); } catch (e) {} });
 addEventListener("moki-priv", () => { applyPrivate(); if (location.hash.startsWith("#/play/")) playerFromHash(); });
 // Fuer "Wer ist da?" (watch.js): zwingt WebGL-Leinwaende, ihren Inhalt zu behalten (sonst beim Lesen von aussen
 // schwarz), und traegt sich selbst in jede verschachtelte Spiel-Ebene weiter (ueber den eigenen <script>-Text,
@@ -508,6 +510,7 @@ function openPlayer(id) {
         .replace("</head>", () => "<style>#bar{justify-content:space-between!important;align-items:center!important;gap:12px}#moki-gt{color:#fff;font:800 15px 'Segoe UI',system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;opacity:.92}#moki-back{flex:none}" + (window.MOKI_XMAS_BARCSS || "") + "</style></head>");
     }
     html = html.replace(/<head[^>]*>/i, m => m + MOKI_SNIP);
+    try { if (window.MOKI_PREMIUM && MOKI_PREMIUM.active()) html = MOKI_PREMIUM.bar(html); } catch (e) {}
   }
   if (!html) { if (location.hash.startsWith("#/play/")) history.replaceState(null, "", location.pathname + location.search); return; }
   closePlayer(true);

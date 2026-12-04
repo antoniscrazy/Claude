@@ -133,7 +133,24 @@
     for (let i = 0; i < 22; i++) { const c = document.createElement("i"); c.className = "mof-conf"; const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 150; c.style.cssText = "background:" + cols[i % 4] + ";--dx:" + Math.round(Math.cos(a) * d) + "px;--dy:" + Math.round(Math.sin(a) * d - 30) + "px;--r:" + Math.round(Math.random() * 540 - 270) + "deg;animation-delay:" + (1.1 + Math.random() * 0.2).toFixed(2) + "s"; e.appendChild(c); }
     tHide = setTimeout(() => { e.classList.add("mof-out"); setTimeout(() => { try { e.remove(); } catch (x) {} if (el === e) el = null; }, 450); }, 3200);
   }
-  function update() { if (navigator.onLine === false) show(); else hide(); }
+  // Premium: kein Offline-Bildschirm. Nur ein kleiner Hinweis, das Spiel laeuft ohne Unterbrechung weiter.
+  const prem = () => { try { return !!(window.MOKI_PREMIUM && window.MOKI_PREMIUM.active()); } catch (e) { return false; } };
+  let softEl = null, softOff = false, softT = 0;
+  function softShow() {
+    if (softEl || !document.body) return; clearTimeout(softT); softOff = true;
+    softEl = document.createElement("div"); softEl.id = "moki-offsoft"; softEl.setAttribute("role", "status");
+    softEl.innerHTML = "<i></i><span>Kein Internet. Du kannst ganz normal weiterspielen, Moki sichert wieder, sobald du online bist.</span>"; document.body.appendChild(softEl);
+  }
+  function softHide() {
+    if (!softEl || !softOff) return; softOff = false; softEl.classList.add("ok"); softEl.querySelector("span").textContent = "Wieder online";
+    const e = softEl; softT = setTimeout(() => { try { e.remove(); } catch (x) {} if (softEl === e) softEl = null; }, 2200);
+  }
+  function update() {
+    const off = navigator.onLine === false;
+    if (prem()) { if (el) { try { el.remove(); } catch (e) {} el = null; clearInterval(tClock); } if (off) softShow(); else softHide(); return; }
+    if (softEl) { try { softEl.remove(); } catch (e) {} softEl = null; softOff = false; }
+    if (off) show(); else hide();
+  }
 
   addEventListener("offline", update);
   addEventListener("online", update);
