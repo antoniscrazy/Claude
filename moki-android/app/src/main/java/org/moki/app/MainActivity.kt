@@ -33,6 +33,8 @@ import android.graphics.Color
 import android.graphics.drawable.ClipDrawable
 import android.graphics.drawable.ColorDrawable
 import android.view.Gravity
+import android.Manifest
+import android.os.Build
 
 class MainActivity : ComponentActivity() {
 
@@ -43,6 +45,11 @@ class MainActivity : ComponentActivity() {
     private var customView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
     private var fileCallback: ValueCallback<Array<Uri>>? = null
+
+    private lateinit var appSettings: AppSettings
+
+    private val permissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { notifyPermissionResult() }
 
     private val startUrl by lazy { getString(R.string.start_url) }
     private val startHost by lazy { getString(R.string.start_host) }
@@ -102,12 +109,14 @@ class MainActivity : ComponentActivity() {
             WindowInsetsCompat.CONSUMED
         }
 
+        appSettings = AppSettings(this)
         configureWebView()
+        FeedWorker.schedule(this)
 
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState)
         } else {
-            webView.loadUrl(startUrl)
+            webView.loadUrl(targetUrl(intent) ?: startUrl)
         }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -127,6 +136,9 @@ class MainActivity : ComponentActivity() {
         WebView.setWebContentsDebuggingEnabled(debuggable)
 
         webView.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+        // Die Seite erkennt die App am User-Agent und am Objekt MokiApp.
+        webView.settings.userAgentString = webView.settings.userAgentString + " MokiApp/1.0"
+        webView.addJavascriptInterface(MokiBridge(this, appSettings), "MokiApp")
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -245,6 +257,34 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    /** Ziel aus dem Tipp auf eine Meldung; null, wenn der Start nicht von einer Meldung kommt. */
+    private fun targetUrl(i: Intent?): String? {
+        if (i == null || !i.hasExtra(Notifier.EXTRA_TARGET)) return null
+        val t = i.getStringExtra(Notifier.EXTRA_TARGET).orEmpty()
+        return if (t.isEmpty()) startUrl else startUrl.trimEnd('/') + "/" + t
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        targetUrl(intent)?.let { webView.loadUrl(it) }
+    }
+
+    fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            appSettings.permissionAsked = true
+            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            notifyPermissionResult()
+        }
+    }
+
+    private fun notifyPermissionResult() {
+        webView.evaluateJavascript("window.dispatchEvent(new Event('moki-app-permission'))", null)
     }
 
     private fun isInternal(uri: Uri): Boolean {

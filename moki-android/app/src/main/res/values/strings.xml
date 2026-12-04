@@ -5,4 +5,7 @@
     <string name="start_url" translatable="false">https://mokiorg.netlify.app</string>
     <!-- Host, der in der App bleibt (alles andere oeffnet im Browser). -->
     <string name="start_host" translatable="false">mokiorg.netlify.app</string>
+    <!-- Oeffentlicher Supabase-Anon-Schluessel (steht auch in moki/config.js und im Browser). -->
+    <string name="sb_url" translatable="false">https://lgztiptcaqjxufbmvpcv.supabase.co</string>
+    <string name="sb_key" translatable="false">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxnenRpcHRjYXFqeHVmYm12cGN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgxOTAxNzUsImV4cCI6MjEwMzc2NjE3NX0.eKyv1VjyR57eYyWSoOf2AG1xO7QZq3KvbQ6cqTbjBuQ</string>
 </resources>
