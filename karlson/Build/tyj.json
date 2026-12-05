@@ -1,0 +1,19 @@
+{
+ "companyName": "Dani",
+ "productName": "Karlson",
+ "productVersion": "0.1",
+ "dataUrl": "https://raw.githubusercontent.com/antoniscrazy/Claude/f317dca6eea5fd72e08478995590a65d80f62ef2/karlson/Build/tyj.data",
+ "wasmCodeUrl": "https://raw.githubusercontent.com/antoniscrazy/Claude/f317dca6eea5fd72e08478995590a65d80f62ef2/karlson/Build/tyj.wasm.code",
+ "wasmFrameworkUrl": "https://raw.githubusercontent.com/antoniscrazy/Claude/f317dca6eea5fd72e08478995590a65d80f62ef2/karlson/Build/tyj.wasm.framework",
+ "graphicsAPI": [
+  "WebGL 2.0"
+ ],
+ "webglContextAttributes": {
+  "preserveDrawingBuffer": false
+ },
+ "splashScreenStyle": "Dark",
+ "backgroundColor": "#231F20",
+ "developmentBuild": false,
+ "multithreading": false,
+ "unityVersion": "2019.2.6f1"
+}
