@@ -125,6 +125,7 @@
   const setJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   let qres = getJ("moki-advent-quiz", {}), flakes = +getJ("moki-advent-flakes", 0) || 0;
   const stars = () => Object.values(qres).filter(v => v === 1).length;
+  window.MOKI_XMAS_FLAKES_ADD = n => { flakes += n; setJ("moki-advent-flakes", flakes); return flakes; };   // z. B. Nikolaus-Stiefel
   const gifts = () => Math.min(5, Math.floor(flakes / 5));
   const stat = (m, k) => { try { if (window.mokiStat) window.mokiStat(m, k || ""); } catch (e) {} };
 

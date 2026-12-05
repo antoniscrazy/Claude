@@ -14,12 +14,12 @@
     { id: "", n: "Kein Rahmen", free: 1 }, { id: "mint", n: "Mint", free: 1 }, { id: "sky", n: "Himmel", free: 1 }, { id: "rose", n: "Rosé", free: 1 }, { id: "sun", n: "Sonne", free: 1 },
     { id: "aurora", n: "Polarlicht" }, { id: "inferno", n: "Inferno" }, { id: "galaxy", n: "Galaxie" }, { id: "neon", n: "Neon" }, { id: "gold", n: "Gold" },
     { id: "sakura", n: "Kirschblüte" }, { id: "glitch", n: "Glitch" }, { id: "ocean", n: "Ozean" }, { id: "rainbow", n: "Regenbogen" }, { id: "frost", n: "Frost" },
-    { id: "dev", n: "Entwickler", dev: 1 }
+    { id: "nikolaus", n: "Nikolaus", nik: 1 }, { id: "dev", n: "Entwickler", dev: 1 }
   ];
   const TITLES = [{ n: "", free: 1 }, { n: "Neuling", free: 1 }, { n: "Zocker", free: 1 }, { n: "Entdecker", free: 1 }, { n: "Rätselfan", free: 1 }, { n: "Legende" }, { n: "VIP" }, { n: "Champion" }, { n: "Meister" }, { n: "Sammler" }, { n: "Nachteule" }, { n: "Rekordjäger" }, { n: "Entwickler", dev: 1 }, { n: "Moki Dev", dev: 1 }, { n: "Gründer", dev: 1 }];
   const NCOLS = [{ id: "", n: "Normal", c: "#fff", free: 1 }, { id: "gold", n: "Gold", c: "#ffd23f" }, { id: "mint", n: "Mint", c: "#00e5a8" }, { id: "rose", n: "Rosé", c: "#ff7eb3" }, { id: "sky", n: "Himmel", c: "#5cc0ff" }, { id: "violet", n: "Violett", c: "#b48cff" }, { id: "fire", n: "Feuer", c: "#ff7a1a" }, { id: "ice", n: "Eis", c: "#bfefff" }, { id: "dev", n: "Entwickler", c: "#00ff9d", dev: 1 }];
-  const BANNER = { aurora: ["#00ffa3", "#9b5cff"], inferno: ["#ff7a00", "#e11d00"], galaxy: ["#2a0e7a", "#6a2cff"], neon: ["#ff2bd6", "#00f0ff"], gold: ["#b8860b", "#ffd23f"], sakura: ["#ff9ec4", "#ffd6e8"], glitch: ["#ff004c", "#00fff0"], ocean: ["#0a3d91", "#00b4ff"], rainbow: ["#ff4d4d", "#4d79ff"], frost: ["#8fdcff", "#e8fbff"], dev: ["#00ff9d", "#0a2e4a"], mint: ["#00e5a8", "#0f6b55"], sky: ["#3da5ff", "#1b3a8a"], rose: ["#ff6b9a", "#8a1c4e"], sun: ["#ffd23f", "#c97a00"] };
-  const PREMF = id => { const f = FRAMES.find(x => x.id === id); return !!f && !f.free && !f.dev; };
+  const BANNER = { aurora: ["#00ffa3", "#9b5cff"], inferno: ["#ff7a00", "#e11d00"], galaxy: ["#2a0e7a", "#6a2cff"], neon: ["#ff2bd6", "#00f0ff"], gold: ["#b8860b", "#ffd23f"], sakura: ["#ff9ec4", "#ffd6e8"], glitch: ["#ff004c", "#00fff0"], ocean: ["#0a3d91", "#00b4ff"], rainbow: ["#ff4d4d", "#4d79ff"], frost: ["#8fdcff", "#e8fbff"], dev: ["#00ff9d", "#0a2e4a"], nikolaus: ["#c8102e", "#0f5c3a"], mint: ["#00e5a8", "#0f6b55"], sky: ["#3da5ff", "#1b3a8a"], rose: ["#ff6b9a", "#8a1c4e"], sun: ["#ffd23f", "#c97a00"] };
+  const PREMF = id => { const f = FRAMES.find(x => x.id === id); return !!f && !f.free && !f.dev && !f.nik; };
 
   // ---------- Symbole (gezeichnet, keine Emojis) ----------
   const IC = {
@@ -132,6 +132,18 @@
 .pav[data-f=frost] .gl{background:radial-gradient(circle,#9fe3ff00 55%,#bfefff88 72%,#bfefff00 82%);animation:pv-pulse 3.4s ease-in-out infinite}
 .pav[data-f=frost] .p1,.pav[data-f=frost] .p2,.pav[data-f=frost] .p3{display:block;width:12%;height:12%;z-index:4;background:radial-gradient(circle,#fff 0 24%,#fff0 28%),linear-gradient(90deg,#fff0 44%,#fff 50%,#fff0 56%),linear-gradient(0deg,#fff0 44%,#fff 50%,#fff0 56%),linear-gradient(45deg,#fff0 46%,#fff 50%,#fff0 54%),linear-gradient(-45deg,#fff0 46%,#fff 50%,#fff0 54%);animation:pv-tw 3s ease-in-out infinite}
 .pav[data-f=frost] .p1{left:4%;top:16%}.pav[data-f=frost] .p2{right:2%;top:46%;animation-delay:-1s}.pav[data-f=frost] .p3{left:34%;bottom:-3%;animation-delay:-2s}
+/* Nikolaus-Rahmen (Geschenk vom Nikolaus-Stiefel): Zuckerstange, blinkende Lichter, Zipfelmuetze */
+.pav[data-f=nikolaus]{margin-top:calc(var(--s)*.14)}
+.pav[data-f=nikolaus] .rg{background:repeating-conic-gradient(#d4142f 0 12deg,#fff 12deg 24deg);animation:pv-spin 7s linear infinite}
+.pav[data-f=nikolaus] .gl{background:radial-gradient(circle,#c8102e00 52%,#ffd23f88 70%,#0f5c3a00 82%);animation:pv-pulse 2.6s ease-in-out infinite}
+.pav[data-f=nikolaus] .p1,.pav[data-f=nikolaus] .p2,.pav[data-f=nikolaus] .p3,.pav[data-f=nikolaus] .p4{display:block;width:11%;height:11%;border-radius:50%;z-index:4;animation:pv-nl 1.8s ease-in-out infinite}
+.pav[data-f=nikolaus] .p1{left:6%;top:14%;background:#ffd23f;box-shadow:0 0 8px #ffd23f}
+.pav[data-f=nikolaus] .p2{right:3%;top:30%;background:#3ddc84;box-shadow:0 0 8px #3ddc84;animation-delay:-.45s}
+.pav[data-f=nikolaus] .p3{right:12%;bottom:6%;background:#ff4d6d;box-shadow:0 0 8px #ff4d6d;animation-delay:-.9s}
+.pav[data-f=nikolaus] .p4{left:12%;bottom:8%;background:#5cc0ff;box-shadow:0 0 8px #5cc0ff;animation-delay:-1.35s}
+.pav[data-f=nikolaus]::after{content:"";position:absolute;z-index:6;width:46%;height:40%;left:50%;top:-17%;transform:translateX(-18%) rotate(14deg);background:radial-gradient(circle at 88% 82%,#fff 0 11%,#fff0 12%),linear-gradient(160deg,#e3112f,#a80c22);clip-path:polygon(0 100%,18% 20%,60% 0,100% 55%,100% 100%);filter:drop-shadow(0 2px 3px #0008)}
+@keyframes pv-nl{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+.pthm{display:flex;gap:8px;margin:2px 0 4px}.pthm button{flex:1;padding:10px 12px;border-radius:12px;border:2px solid #ffffff22;background:#ffffff0d;color:#fff;font-weight:800;cursor:pointer}.pthm button.on{border-color:var(--accent);background:#ffffff1c;box-shadow:0 0 0 2px var(--accent) inset}
 @media (prefers-reduced-motion:reduce){.pav *{animation:none!important}}
 /* Namen und Abzeichen */
 .pn{font-weight:800}.nc-gold{color:#ffd23f;text-shadow:0 0 12px #ffd23f66}.nc-mint{color:#00e5a8}.nc-rose{color:#ff7eb3}.nc-sky{color:#5cc0ff}.nc-violet{color:#b48cff}
@@ -254,15 +266,16 @@
   }
 
   // ---------- Profil bearbeiten ----------
-  function edit() {
+  function edit(opts) {
     const p = me(); if (!p) return A.auth("in");
     const st = { avatar: p.avatar, frame: p.frame, title: p.title, ncol: p.ncol }, prem = A.prem, dev = A.dev;
+    if (opts && typeof opts.frame === "string" && (opts.frame !== "nikolaus" || A.nik)) st.frame = opts.frame;   // z. B. vom Nikolaus-Geschenk: Rahmen vorausgewaehlt
     const o = modal("", "pedit-m"); const box = o.querySelector(".box");
     const draw = () => {
       box.innerHTML = `<div class="pedit"><h3>Profil bearbeiten</h3>
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:6px">${avatar({ name: p.name, avatar: st.avatar, frame: st.frame }, 84)}<div><div style="font-size:20px">${nameHtml({ name: p.name, ncol: st.ncol, prem, dev })}</div>${titleHtml(st.title, "margin:4px 0 0")}</div></div>
         <span class="plab">Avatar</span><div class="pgrid" data-g="avatar"><button type="button" data-v="" class="${st.avatar === "" ? "on" : ""}" title="Buchstabe">${esc(p.name.charAt(0).toUpperCase())}</button>${dev ? `<button type="button" data-v="i:dev" title="Entwickler" class="${st.avatar === "i:dev" ? "on" : ""}">${avatar({ name: p.name, avatar: "i:dev" }, 34)}</button>` : ""}${AVATARS.map(e => `<button type="button" data-v="i:${e}" title="${e}" class="${st.avatar === "i:" + e ? "on" : ""}">${ico(e, 24)}</button>`).join("")}</div>
-        <span class="plab">Rahmen ${prem ? "" : '<span style="text-transform:none;letter-spacing:0;font-weight:600">· animierte Rahmen gibt es mit Premium</span>'}</span><div class="pgrid fr" data-g="frame">${FRAMES.filter(f => !f.dev || dev).map(f => `<button type="button" data-v="${f.id}" class="${st.frame === f.id ? "on" : ""}${!f.free && !prem ? " lk" : ""}">${avatar({ name: p.name, avatar: st.avatar, frame: f.id }, 46)}<span>${esc(f.n)}</span>${!f.free && !prem ? `<i class="lock">${ico("lock", 13)}</i>` : ""}</button>`).join("")}</div>
+        <span class="plab">Rahmen ${prem ? "" : '<span style="text-transform:none;letter-spacing:0;font-weight:600">· animierte Rahmen gibt es mit Premium</span>'}</span><div class="pgrid fr" data-g="frame">${FRAMES.filter(f => (!f.dev || dev) && (!f.nik || A.nik)).map(f => `<button type="button" data-v="${f.id}" class="${st.frame === f.id ? "on" : ""}${!f.free && !f.nik && !prem ? " lk" : ""}">${avatar({ name: p.name, avatar: st.avatar, frame: f.id }, 46)}<span>${esc(f.n)}</span>${!f.free && !f.nik && !prem ? `<i class="lock">${ico("lock", 13)}</i>` : ""}</button>`).join("")}</div>${A.nik && window.MOKI_NIK ? `<span class="plab">Moki-Design</span><div class="pthm" data-g="theme"><button type="button" data-th="" class="${MOKI_NIK.theme() ? "" : "on"}">Standard</button><button type="button" data-th="nik" class="${MOKI_NIK.theme() ? "on" : ""}">Nikolaus</button></div>` : ""}
         <span class="plab">Titel</span><select data-g="title">${TITLES.filter(t => !t.dev || dev).map(t => `<option value="${esc(t.n)}"${st.title === t.n ? " selected" : ""}${!t.free && !prem ? " disabled" : ""}>${t.n ? esc(t.n) : "Kein Titel"}${!t.free && !prem ? " (Premium)" : ""}</option>`).join("")}</select>
         <span class="plab">Namensfarbe</span><div class="pnc" data-g="ncol">${NCOLS.filter(c => !c.dev || dev).map(c => `<button type="button" data-v="${c.id}" class="${st.ncol === c.id ? "on" : ""}${!c.free && !prem ? " lk" : ""}" style="color:${c.c}">${esc(c.n)}${!c.free && !prem ? " (Premium)" : ""}</button>`).join("")}</div>
         <span class="plab">Über mich</span><textarea id="pe-bio" maxlength="140" placeholder="Schreib etwas über dich …">${esc(p.bio)}</textarea><div class="pcnt"><span id="pe-n">0</span> / 140</div>
@@ -274,9 +287,11 @@
     };
     let bioKeep = p.bio;
     draw();
+    if (opts && opts.frame) setTimeout(() => { const on = box.querySelector(".pgrid.fr .on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "center" }); }, 60);
     box.addEventListener("click", async e => {
       const b = e.target.closest("button"); if (!b) return;
       const g = b.parentElement && b.parentElement.dataset.g;
+      if (g === "theme" && window.MOKI_NIK) { bioKeep = box.querySelector("#pe-bio").value; MOKI_NIK.setTheme(b.dataset.th); draw(); box.querySelector("#pe-bio").value = bioKeep; box.querySelector("#pe-n").textContent = bioKeep.length; return; }
       if (g && (g === "avatar" || g === "frame" || g === "ncol")) {
         const v = b.dataset.v, locked = b.classList.contains("lk");
         if (locked) { o.close(); if (window.MOKI_PREMIUM) MOKI_PREMIUM.open(); return; }

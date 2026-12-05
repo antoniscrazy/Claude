@@ -24,6 +24,19 @@ window.MOKI_GAMES = [
     featured: false
   },
   {
+    id: "hill-climb-racing",
+    title: "Hill Climb Racing",
+    url: "#/play/hill-climb-racing",
+    category: "Fahren",
+    image: "hill-climb-racing.jpg",
+    emoji: "🚙",
+    colors: ["#2f8fe0", "#e07a1e"],
+    description: "Fahre mit deinem Jeep über wilde Hügel, sammle Münzen, achte auf den Sprit und komm so weit wie möglich. Das Nikolaus-Geschenk für alle.",
+    featured: false,
+    added: "2026-12-06",
+    from: "2026-12-06"
+  },
+  {
     id: "hills-of-steel",
     title: "Hills of Steel",
     url: "#/play/hills-of-steel",

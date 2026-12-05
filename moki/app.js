@@ -1,4 +1,6 @@
 const games = window.MOKI_GAMES;
+// Spiele mit "from": erscheinen erst ab diesem Datum (Ortszeit), z. B. das Nikolaus-Geschenk am 6. Dezember
+for (let i = games.length - 1; i >= 0; i--) { if (games[i].from && Date.now() < new Date(games[i].from + "T00:00:00").getTime()) games.splice(i, 1); }
 const sites = window.MOKI_SITES || [];
 const app = document.getElementById("app");
 const side = document.getElementById("side");
@@ -145,7 +147,7 @@ function home() {
       ${cm.length > 5 ? `<button class="btn more" data-cat="__cre" type="button">Alle ${cm.length} Kreationen ansehen</button>` : ""}
     </section>`;
   app.innerHTML = `
-    ${!q && category === "Alle" ? (window.MOKI_APP_CARD ? window.MOKI_APP_CARD() : "") + (window.MOKI_XMAS_HOME ? window.MOKI_XMAS_HOME() : "") + heroHtml() + challengeHtml() : ""}
+    ${!q && category === "Alle" ? (window.MOKI_NIK_CARD ? window.MOKI_NIK_CARD() : "") + (window.MOKI_APP_CARD ? window.MOKI_APP_CARD() : "") + (window.MOKI_XMAS_HOME ? window.MOKI_XMAS_HOME() : "") + heroHtml() + challengeHtml() : ""}
     ${!q && category === "Alle" && rec.length ? `<section>
       <h2>${icon("clock")}Zuletzt gespielt</h2>
       <div class="grid">${rec.map(tile).join("")}</div>
