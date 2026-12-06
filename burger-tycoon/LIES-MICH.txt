@@ -1,0 +1,10 @@
+﻿Burger Tycoon - Browser-Version
+================================
+Alles in diesem Ordner auf einen Webserver hochladen (index.html muss oben liegen, Ordner Build/ daneben).
+Zum lokalen Testen: python -m http.server 8080 in diesem Ordner, dann http://localhost:8080 oeffnen.
+
+Die Dateien in Build/ sind Brotli-komprimiert mit Fallback (.unityweb), der Server braucht keine Sonderkonfiguration.
+Das Spiel speichert im Browser (IndexedDB), nichts auf dem Server.
+
+Vor einer Veroeffentlichung beachten: admin.js ist die Admin-Schnittstelle (siehe ADMIN.md).
+Jeder kann sie in der Browser-Konsole aufrufen. Zum Abschalten bei mir melden, dann wird sie aus dem Spiel entfernt.
