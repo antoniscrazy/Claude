@@ -36,6 +36,18 @@ window.MOKI_GAMES = [
     added: "2026-12-06",
     from: "2026-12-06"
   },
+  // Burger Tycoon: Spiel fuer alle. Die Admin-Schnittstelle im Spiel (admin.js) ist nur fuer den Besitzer (Anton) aktiv, siehe launchers/burger-tycoon.html.
+  {
+    id: "burger-tycoon",
+    title: "Burger Tycoon",
+    url: "#/play/burger-tycoon",
+    category: "Simulation",
+    image: "burger-tycoon.jpg",
+    colors: ["#ff9a2e", "#8a2a10"],
+    description: "Führe dein Burger-Restaurant: bediene Gäste, baue aus und verdiene dein erstes Vermögen.",
+    added: "2026-12-06",
+    featured: false
+  },
   {
     id: "hills-of-steel",
     title: "Hills of Steel",
